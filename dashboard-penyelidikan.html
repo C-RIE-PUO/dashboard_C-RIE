@@ -114,13 +114,13 @@
                         🔄
                     </button>
                     
-                    <button onclick="downloadCSV()" class="bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 px-3 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm cursor-pointer shrink-0">
-                        📊 CSV
-                    </button>
+                    <button id="btnCSV" onclick="downloadCSV()" class="hidden bg-emerald-600 text-white hover:bg-emerald-700 active:scale-95 px-3 py-2 rounded-xl text-sm font-bold items-center justify-center gap-1.5 transition-all duration-200 shadow-sm cursor-pointer shrink-0">
+					📊 CSV
+					</button>
                     
-                    <button onclick="muatTurunPDFLaporan()" class="bg-red-600 text-white hover:bg-red-700 active:scale-95 px-3 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-1.5 transition-all duration-200 shadow-sm cursor-pointer shrink-0" title="Muat Turun Laporan PDF">
-                        📄 Laporan
-                    </button>
+                    <button id="btnLaporan" onclick="muatTurunPDFLaporan()" class="hidden bg-red-600 text-white hover:bg-red-700 active:scale-95 px-3 py-2 rounded-xl text-sm font-bold items-center justify-center gap-1.5 transition-all duration-200 shadow-sm cursor-pointer shrink-0" title="Muat Turun Laporan PDF">
+					📄 Laporan
+					</button>
 
                     <button id="btnDownloadZIP" onclick="muatTurunZipKPI()" class="hidden bg-purple-600 text-white hover:bg-purple-700 active:scale-95 px-3 py-2 rounded-xl text-sm font-bold items-center justify-center gap-1.5 transition-all duration-200 shadow-sm cursor-pointer shrink-0" title="Muat turun fail dokumen KPI yang dipilih dalam format ZIP">
                         📦 MUAT TURUN FAIL BUKTI 
@@ -375,6 +375,44 @@ document.getElementById('jabatanPengguna').innerText = userJabatan;
 
 // Semakan akses authorization untuk peranan ADMIN, KUPIK, PENYELARAS INOVASI & PENYELARAS PENYELIDIKAN
 const isAuthorized = perananUpper.includes("INOVASI") || perananUpper === "KUPIK" || perananUpper === "ADMIN" || perananUpper.includes("PENYELIDIKAN");
+
+// --- MULA PENAMBAHBAIKAN KOD: Kawalan Peranan Butang CSV & Laporan --- //
+const perananLayakCSV = [
+    "ADMIN", 
+    "KUPIK", 
+    "PENYELARAS INOVASI (C-RIE)", 
+    "PENYELARAS PENYELIDIKAN (C-RIE)"
+];
+
+const perananLayakLaporan = [
+    "ADMIN", 
+    "KUPIK", 
+    "PENYELARAS INOVASI (C-RIE)", 
+    "PENYELARAS PENYELIDIKAN (C-RIE)", 
+    "PENYELARAS JABATAN"
+];
+
+const btnCSV = document.getElementById('btnCSV');
+if (btnCSV) {
+    if (perananLayakCSV.includes(perananUpper.trim())) {
+        btnCSV.classList.remove('hidden');
+        btnCSV.classList.add('flex');
+    } else {
+        btnCSV.classList.add('hidden');
+        btnCSV.classList.remove('flex');
+    }
+}
+
+const btnLaporan = document.getElementById('btnLaporan');
+if (btnLaporan) {
+    if (perananLayakLaporan.includes(perananUpper.trim())) {
+        btnLaporan.classList.remove('hidden');
+        btnLaporan.classList.add('flex');
+    } else {
+        btnLaporan.classList.add('hidden');
+        btnLaporan.classList.remove('flex');
+    }
+}
 
 if (isAuthorized) {
     const btnSahkan = document.getElementById('btnPengesahanKPI');
@@ -860,6 +898,11 @@ function tukarMukaSurat(arah) {
 }
 
 function downloadCSV() {
+
+    if (!perananLayakCSV.includes(perananUpper.trim())) {
+        alert("Akses ditolak! Hanya ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE) dan PENYELARAS PENYELIDIKAN (C-RIE) sahaja dibenarkan memuat turun fail CSV.");
+        return;
+    }
     if(rekodDitapis.length === 0) {
         alert("Tiada data untuk dieksport.");
         return;
@@ -1930,6 +1973,10 @@ function paparModalPilihan(callbackTeruskan) {
     };
 }
 function muatTurunPDFLaporan() {
+    if (!perananLayakLaporan.includes(perananUpper.trim())) {
+        alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun Laporan PDF.");
+        return;
+    }
     let dataUntukEksport = typeof rekodDitapis !== 'undefined' ? rekodDitapis : [];
     
     if (dataUntukEksport.length === 0) {
