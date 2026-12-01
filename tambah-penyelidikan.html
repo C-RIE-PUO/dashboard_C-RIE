@@ -6,6 +6,9 @@
     <title>Tambah KPI Penyelidikan</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+    <!-- Pustaka jsPDF & AutoTable untuk menjana Slip Penghantaran PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
     <script>
         if (sessionStorage.getItem("userLulus") !== "YA") {
             alert("Akses ditolak! Sila log masuk terlebih dahulu.");
@@ -45,20 +48,18 @@
                         <div class="border-b pb-4">
                             <h2 class="text-lg font-bold text-gray-800 mb-4">A. Maklumat Utama Penerbitan</h2>
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Tajuk Penyelidikan / Artikel:</label>
+                                    <textarea id="tajuk" required rows="2" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none font-medium"></textarea>
+                                </div>
 
-								
-								<div>
-									<label class="block font-bold text-gray-700 mb-1">Tajuk Penyelidikan / Artikel:</label>
-									<textarea id="tajuk" required rows="2" class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none font-medium"></textarea>
-								</div>
-
-								<div>
-									<label class="block font-bold text-gray-700 mb-1">Nama Jurnal / Prosiding:</label>
-									<input type="text" id="namaJurnal" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none font-medium" placeholder="Contoh: Jurnal Teknologi / IEEE International Conference Proceedings">
-								</div>
+                                <div>
+                                    <label class="block font-bold text-gray-700 mb-1">Nama Jurnal / Prosiding:</label>
+                                    <input type="text" id="namaJurnal" required class="w-full p-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none font-medium" placeholder="Contoh: Jurnal Teknologi / IEEE International Conference Proceedings">
+                                </div>
                                 
                                 <div class="bg-purple-50 p-3 rounded-lg border border-purple-100">
-									<label class="block font-bold text-purple-800 mb-1">Bilangan Penulis:</label>
+                                    <label class="block font-bold text-purple-800 mb-1">Bilangan Penulis:</label>
                                     <select id="bilPenulis" onchange="janakanInputPenulis()" class="w-full border border-gray-300 px-4 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
                                         <option value="1">1 Orang</option>
                                         <option value="2">2 Orang</option>
@@ -76,24 +77,24 @@
                                         <label class="block text-sm font-bold text-gray-700 mb-1">Nama Penulis 1 <span class="text-red-500">*</span></label>
                                         <input type="text" id="penulis_1" required class="w-full border border-gray-300 px-4 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none">
                                     </div>
-									
                                 </div>
-								
-								<!-- Masukkan blok ini di bawah ruangan nama Penulis 1 dalam borang HTML -->
-<div class="md:col-span-2 bg-purple-50 p-4 rounded-xl border border-purple-100 grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
-    <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">No. IC Ketua (Penulis 1) <span class="text-red-500">*</span></label>
-        <input type="text" id="noIcKetua" required placeholder="Contoh: 850101015566" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
-    </div>
-    <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">No. HP Ketua (Penulis 1) <span class="text-red-500">*</span></label>
-        <input type="text" id="noHpKetua" required placeholder="Contoh: 0123456789" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
-    </div>
-    <div>
-        <label class="block text-xs font-bold text-gray-700 mb-1">Email Ketua (Penulis 1) <span class="text-red-500">*</span></label>
-        <input type="email" id="emailKetua" required placeholder="Contoh: nama@domain.com" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
-    </div>
-</div>
+                                
+                                <!-- Maklumat Ketua (Penulis 1) -->
+                                <div class="md:col-span-2 bg-purple-50 p-4 rounded-xl border border-purple-100 grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1">No. IC Ketua (Penulis 1) <span class="text-red-500">*</span></label>
+                                        <input type="text" id="noIcKetua" required maxlength="14" placeholder="Contoh: 820618016121" oninput="semakFormatIcRealtime(this)" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
+                                        <p id="amaranIc" class="text-[11px] text-red-600 font-semibold mt-1 hidden">⚠️ No. IC mesti lengkap 12 digit!</p>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1">No. HP Ketua (Penulis 1) <span class="text-red-500">*</span></label>
+                                        <input type="text" id="noHpKetua" required placeholder="Contoh: 0123257824" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-700 mb-1">Email Ketua (Penulis 1) <span class="text-red-500">*</span></label>
+                                        <input type="email" id="emailKetua" required placeholder="Contoh: nama@domain.com" class="w-full border border-gray-300 px-3 py-2 rounded-lg focus:ring-2 focus:ring-purple-500 focus:outline-none text-sm font-medium">
+                                    </div>
+                                </div>
 
                                 <div>
                                     <label class="block text-sm font-bold text-gray-700 mb-1">Publisher (Penerbit) <span class="text-red-500">*</span></label>
@@ -190,7 +191,7 @@
                         <ul class="list-disc pl-5 space-y-1">
                             <li>Pastikan fail anda berformat <strong>.csv</strong>.</li>
                             <li>Baris pertama (Header) <strong>WAJIB</strong> mengikut susunan ini tepat: <br>
-                                <span class="font-mono text-xs bg-white px-1 border">Tajuk, Penulis, Publisher, VolIssue, TarikhTerbit, DoiUrl, Jabatan, TahapSebaran, Sukuan, Tahun, Bahasa, IndexStatus, UrlBukti</span>
+                                <span class="font-mono text-xs bg-white px-1 border">Tajuk,NamaJurnal,Penulis,Publisher,VolIssue,TarikhTerbit,DoiUrl,Jabatan,TahapSebaran,Sukuan,Tahun,Bahasa,IndexStatus,UrlBukti,NoIcKetua,NoHpKetua,EmailKetua</span>
                             </li>
                             <li>Sila muat turun templat CSV di bawah untuk rujukan anda.</li>
                         </ul>
@@ -227,30 +228,55 @@
                         </div>
                     </div>
                 </div>
-
             </div>
         </div>
     </div>
 
     <script>
-       // ⚠️ MASUKKAN URL WEB APP GOOGLE APPS SCRIPT ANDA DI SINI
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec"; 
 
         let dataCSVSedia = []; 
-        
-        // Objek untuk menyimpan 2 fail PDF wajib
         let failSimpanan = { 1: null, 2: null }; 
+        let rekodTerakhirBerjaya = null; // Menyimpan rekod terakhir untuk penjanaan Slip PDF
 
-        // Fungsi sokongan untuk dropdown biasa
-        function isiDropdown(idElemen, dataList, teksDefault) {
-            const el = document.getElementById(idElemen);
+        // ==============================================================
+        // 🌟 FUNGSI PENYERAGAMAN NO. IC & NO. HP KETUA
+        // ==============================================================
+        function bersihkanNoIc(rawIc) {
+            return String(rawIc || "").replace(/[^0-9]/g, "");
+        }
+
+        function bersihkanNoHp(rawHp) {
+            let hp = String(rawHp || "").replace(/[^0-9]/g, "");
+            if (hp !== "" && !hp.startsWith("0")) {
+                hp = "0" + hp;
+            }
+            return hp;
+        }
+
+        function semakFormatIcRealtime(inputEl) {
+            const amaranEl = document.getElementById("amaranIc");
+            const digitSahaja = bersihkanNoIc(inputEl.value);
+            if (digitSahaja.length > 0 && digitSahaja.length < 12) {
+                amaranEl.innerText = `⚠️ No. IC mesti 12 digit! (Sekarang: ${digitSahaja.length} digit)`;
+                amaranEl.classList.remove("hidden");
+                inputEl.classList.add("border-red-500");
+            } else {
+                amaranEl.classList.add("hidden");
+                inputEl.classList.remove("border-red-500");
+            }
+        }
+
+        function isiDropdown(id, data, placeholder) {
+            const el = document.getElementById(id);
             if(!el) return;
-            el.innerHTML = `<option value="">${teksDefault}</option>`;
-            dataList.forEach(item => {
-                if(item.trim() !== "") {
+            el.innerHTML = `<option value="">${placeholder}</option>`;
+            data.forEach(item => {
+                if(String(item).trim() !== "") {
                     el.innerHTML += `<option value="${item}">${item}</option>`;
                 }
             });
+            el.classList.remove("bg-gray-50");
         }
 
         window.onload = function() {
@@ -258,62 +284,45 @@
             .then(res => res.json())
             .then(data => {
                 if(data.status === "BERJAYA") {
-                    
                     isiDropdown("jabatan", data.jabatan, "-- Pilih Jabatan --");
                     isiDropdown("tahapSebaran", data.tahapSebaran, "-- Pilih Tahap --");
                     isiDropdown("bahasa", data.bahasa, "-- Pilih Bahasa --");
                     
-                    // ==============================================================
-                    // 🌟 LOGIK KHUSUS: DROPDOWN LAPORAN KPI (SUKUAN) AUTOMATIK
-                    // ==============================================================
                     const elSukuan = document.getElementById("laporanKpi");
-                    // Gunakan data dari SENARAI_SUKUAN (yang ada format tarikh) atau fallback ke format lama laporanKpi
                     const dataSukuanDinamik = data.SENARAI_SUKUAN || data.laporanKpi;
                     
                     if (elSukuan && dataSukuanDinamik && dataSukuanDinamik.length > 0) {
                         elSukuan.innerHTML = '<option value="">-- Pilih Sukuan --</option>';
-                        
-                        const tarikhKomputer = new Date(); // Dapatkan waktu sistem sekarang
+                        const tarikhKomputer = new Date();
                         let sukuanTelahDipilih = false;
 
                         dataSukuanDinamik.forEach(s => {
                             let option = document.createElement("option");
-                            
-                            // Jika data adalah format objek berserta tarikh tutup
                             if (typeof s === 'object' && s !== null) {
                                 option.value = s.sukuan;
                                 option.text = s.sukuan;
-
                                 let tarikhSistemTutup = new Date(s.tarikhTutup);
-                                tarikhSistemTutup.setHours(23, 59, 59, 999); // Set hujung hari
-
-                                // Pilih automatik jika tarikh komputer sebelum/sama dengan tarikh tutup
+                                tarikhSistemTutup.setHours(23, 59, 59, 999);
                                 if (!sukuanTelahDipilih && tarikhKomputer <= tarikhSistemTutup) {
                                     option.selected = true;
                                     sukuanTelahDipilih = true;
                                 }
                             } else {
-                                // Fallback jika data masih array string lama ["1", "2"]
                                 option.value = s;
                                 option.text = s;
                             }
-                            
                             elSukuan.appendChild(option);
                         });
 
-                        // Fallback selamat: Jika semua tarikh tutup telah lepas (cth: hujung tahun)
                         if (typeof dataSukuanDinamik[0] === 'object' && !sukuanTelahDipilih && elSukuan.options.length > 1) {
                             elSukuan.options[elSukuan.options.length - 1].selected = true;
                         }
                     } else if (elSukuan) {
                         elSukuan.innerHTML = '<option value="">Tiada Data Sukuan</option>';
                     }
-                    // ==============================================================
                     
                     const userJabatan = sessionStorage.getItem("jabatan");
                     if (userJabatan) document.getElementById("jabatan").value = userJabatan;
-                    
-                    // Set Tahun semasa automatik
                     document.getElementById("tahun").value = new Date().getFullYear();
 
                     if(typeof aktifkanButang === 'function') {
@@ -330,24 +339,24 @@
             btnHantar.classList.remove("opacity-50", "cursor-not-allowed");
         }
 
-        function isiDropdown(id, data, placeholder) {
-            const el = document.getElementById(id);
-            el.innerHTML = `<option value="">${placeholder}</option>`;
-            data.forEach(item => el.innerHTML += `<option value="${item}">${item}</option>`);
-            el.classList.remove("bg-gray-50");
-        }
-
         function paparMesej(mesej, jenis) {
             const el = document.getElementById("statusMesej");
             el.style.display = "block";
             if (jenis === "BERJAYA") {
-                el.className = "mb-6 p-4 rounded-lg text-center text-sm font-bold bg-green-100 text-green-800 border border-green-200 block animate-pulse";
+                el.className = "mb-6 p-4 rounded-lg text-center text-sm font-bold bg-green-100 text-green-800 border border-green-200 block";
+                el.innerHTML = `
+                    <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                        <span>${mesej}</span>
+                        ${rekodTerakhirBerjaya ? `<button type="button" onclick="muatTurunSlipPenghantaranPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-1.5 rounded-lg text-xs font-bold shadow transition flex items-center gap-1.5">📄 Download Slip Penghantaran (PDF)</button>` : ''}
+                    </div>
+                `;
             } else if (jenis === "RALAT") {
                 el.className = "mb-6 p-4 rounded-lg text-center text-sm font-bold bg-red-100 text-red-800 border border-red-200 block";
+                el.innerText = mesej;
             } else {
                 el.className = "mb-6 p-4 rounded-lg text-center text-sm font-bold bg-blue-100 text-blue-800 border border-blue-200 block";
+                el.innerText = mesej;
             }
-            el.innerText = mesej;
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -366,9 +375,6 @@
             }
         }
 
-        // ==========================================
-        // 🌟 FUNGSI PENGURUSAN MUAT NAIK 2 ITEM (DITAMBAH BAIK)
-        // ==========================================
         function urusFailSpesifik(input, index, namaCadanganAsal) {
             const file = input.files[0];
             const divNama = document.getElementById('div_nama_fail_' + index);
@@ -388,7 +394,6 @@
                 return;
             }
 
-            // Had maksimum ditetapkan kepada 15 MB
             if (file.size > 15 * 1024 * 1024) {
                 alert(`❌ Ralat: Saiz fail "${file.name}" terlalu besar! (Maksimum 15MB). Sila kecilkan saiz PDF anda.`);
                 input.value = "";
@@ -397,34 +402,29 @@
                 return;
             }
 
-            // Membaca fail ke Base64 (untuk dihantar ke Apps Script nanti)
             const reader = new FileReader();
-            
             reader.onload = function(e) {
                 const base64Data = e.target.result.split(',')[1];
                 failSimpanan[index] = {
                     file: file,
                     base64: base64Data
                 };
-                
                 if (divNama) divNama.classList.remove('hidden');
                 if (inputNama) inputNama.value = namaCadanganAsal + ".pdf";
             };
-            
-            // Tambahan: Tangkap ralat jika fail gagal dibaca oleh browser
             reader.onerror = function() {
                 alert("❌ Ralat: Gagal membaca fail. Sila cuba lagi.");
                 input.value = "";
             };
-            
             reader.readAsDataURL(file);
         }
 
         function resetBorang() {
             const borang = document.getElementById("borangPenyelidikan");
             if (borang) borang.reset();
+            document.getElementById("amaranIc")?.classList.add("hidden");
+            document.getElementById("noIcKetua")?.classList.remove("border-red-500");
             
-            // Reset fail memori dan sembunyikan kotak nama fail
             failSimpanan = { 1: null, 2: null };
             for(let i = 1; i <= 2; i++) {
                 let elFail = document.getElementById('fail_' + i);
@@ -441,13 +441,29 @@
         document.getElementById("borangPenyelidikan")?.addEventListener("submit", function(e) {
             e.preventDefault(); 
             
-            // Periksa jika kedua-dua fail wajib telah dimuat naik
+            // 🌟 1. VALIDASI & PENYERAGAMAN NO. IC KETUA (MESTI 12 DIGIT TANPA '-')
+            const inputIcEl = document.getElementById("noIcKetua");
+            const noIcBersih = bersihkanNoIc(inputIcEl?.value);
+            if (noIcBersih.length !== 12) {
+                alert(`❌ Ralat No. IC Ketua: Anda memasukkan ${noIcBersih.length} digit (${noIcBersih || 'Kosong'}). Sila masukkan tepat 12 digit nombor kad pengenalan (contoh: 820618016121).`);
+                inputIcEl?.focus();
+                semakFormatIcRealtime(inputIcEl);
+                return;
+            }
+
+            // 🌟 2. PENYERAGAMAN NO. HP KETUA (KEKALKAN '0' DI HADAPAN)
+            const noHpBersih = bersihkanNoHp(document.getElementById("noHpKetua")?.value);
+            if (noHpBersih.length < 10) {
+                alert("❌ Ralat No. HP Ketua: Sila masukkan nombor telefon yang sah (contoh: 0123257824).");
+                document.getElementById("noHpKetua")?.focus();
+                return;
+            }
+
             if (!failSimpanan[1] || !failSimpanan[2]) {
                 alert("Sila pastikan anda memuat naik KEDUA-DUA (2) fail dokumen bukti berformat PDF yang diwajibkan di ruangan muat naik.");
                 return;
             }
 
-            // Kumpul nama penulis secara dinamik
             let namaPenulisGabung = "";
             const bilPenulisEl = document.getElementById('bilPenulis');
 
@@ -466,7 +482,6 @@
                 namaPenulisGabung = penulisAsal ? penulisAsal.value.trim() : "";
             }
 
-            // Format array senaraiFail yang ditunggu oleh backend
             let senaraiDokumenArr = [];
             for (let i = 1; i <= 2; i++) {
                 if (failSimpanan[i]) {
@@ -477,15 +492,15 @@
                     if (!customName.toLowerCase().endsWith('.pdf')) customName += '.pdf';
 
                     senaraiDokumenArr.push({
+                        itemIndex: i,
                         namaAsal: failSimpanan[i].file.name,
                         namaFail: customName,
                         failBase64: failSimpanan[i].base64,
-                        size: failSimpanan[i].file.size // Saiz digunakan oleh panel semakan Modal
+                        size: failSimpanan[i].file.size
                     });
                 }
             }
 
-            // Tambahkan ketiga-tiga nilai ini ke dalam const dataForm:
             const dataForm = {
                 tajuk: document.getElementById("tajuk")?.value.trim() || "",
                 namaJurnal: document.getElementById("namaJurnal")?.value.trim() || "",
@@ -500,9 +515,8 @@
                 tahun: document.getElementById("tahun")?.value || "",
                 bahasa: document.getElementById("bahasa")?.value || "",
                 indexStatus: document.getElementById("indexStatus")?.value || "",
-                // 🌟 TAMBAHAN BAHARU
-                noIcKetua: document.getElementById("noIcKetua")?.value.trim() || "",
-                noHpKetua: document.getElementById("noHpKetua")?.value.trim() || "",
+                noIcKetua: noIcBersih, // Disimpan sebagai 820618016121
+                noHpKetua: noHpBersih, // Disimpan sebagai 0123257824
                 emailKetua: document.getElementById("emailKetua")?.value.trim() || "",
                 senaraiFail: senaraiDokumenArr
             };
@@ -526,7 +540,7 @@
 
             const payload = {
                 action: "tambahKPIPenyelidikan",
-                ...dataForm // Spread operator untuk memasukkan semua data dengan lebih kemas
+                ...dataForm
             };
 
             fetch(SCRIPT_URL, {
@@ -537,12 +551,22 @@
             .then(res => res.json())
             .then(data => {
                 if (data.status === "BERJAYA") {
+                    // Simpan salinan data penghantaran untuk cetakan Slip PDF
+                    const waktuSekarang = new Date();
+                    rekodTerakhirBerjaya = {
+                        ...dataForm,
+                        bilRekod: data.bil || "-",
+                        tarikhHantar: waktuSekarang.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                        masaHantar: waktuSekarang.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                        noRujukanSlip: `KPI-PYD-${dataForm.tahun || waktuSekarang.getFullYear()}-${data.bil || Math.floor(1000 + Math.random() * 9000)}`
+                    };
+
                     paparMesej("✅ Rekod dan semua fail PDF berjaya dihantar! Menunggu pengesahan.", "BERJAYA");
                     resetBorang();
                     
                     setTimeout(() => {
                         paparSoalanIkutanInPage();
-                    }, 600);
+                    }, 500);
                     
                 } else {
                     paparMesej("❌ Gagal: " + (data.mesej || "Sebab tidak diketahui"), "RALAT");
@@ -554,6 +578,137 @@
                 paparMesej("⚠️ Ralat rangkaian semasa memuat naik. Sila semak sambungan internet anda.", "RALAT");
                 if (typeof aktifkanButang === "function") aktifkanButang();
             });
+        }
+
+        // =========================================================================
+        // 🌟 FUNGSI JANA & MUAT TURUN SLIP PENGHANTARAN DOKUMEN (PDF)
+        // =========================================================================
+        function muatTurunSlipPenghantaranPDF() {
+            if (!rekodTerakhirBerjaya) {
+                alert("Tiada rekod penghantaran ditemui untuk dijana.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const d = rekodTerakhirBerjaya;
+
+            // 1. Kepala Rasmi (Header Banner)
+            doc.setFillColor(88, 28, 135); // Ungu Korporat (Purple-900)
+            doc.rect(0, 0, 210, 36, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(15);
+            doc.text("SLIP PENGHANTARAN DOKUMEN KPI PENYELIDIKAN", 105, 15, { align: "center" });
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.5);
+            doc.text("SISTEM PENGURUSAN PENYELIDIKAN, INOVASI & PENGKOMERSILAN (C-RIE)", 105, 22, { align: "center" });
+            doc.text("Politeknik Ungku Omar", 105, 28, { align: "center" });
+
+            // 2. Kotak Maklumat Rujukan & Masa Penghantaran
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.roundedRect(14, 42, 182, 22, 2, 2, 'FD');
+
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "bold");
+            doc.text("No. Rujukan Slip:", 18, 49);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.noRujukanSlip, 52, 49);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Status Rekod:", 18, 56);
+            doc.setTextColor(180, 83, 9); // Amber
+            doc.setFont("helvetica", "bold");
+            doc.text("MENUNGGU PENGESAHAN", 52, 56);
+
+            doc.setTextColor(30, 41, 59);
+            doc.setFont("helvetica", "bold");
+            doc.text("Tarikh Hantar:", 125, 49);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.tarikhHantar, 155, 49);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Masa Hantar:", 125, 56);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.masaHantar, 155, 56);
+
+            // 3. Jadual Butiran Penerbitan & Ketua Penulis
+            doc.autoTable({
+                startY: 69,
+                theme: 'grid',
+                headStyles: { fillColor: [88, 28, 135], textColor: 255, fontStyle: 'bold', fontSize: 9.5 },
+                bodyStyles: { fontSize: 8.8, textColor: [30, 41, 59], cellPadding: 2.8 },
+                columnStyles: {
+                    0: { fontStyle: 'bold', cellWidth: 55, fillColor: [248, 250, 252] },
+                    1: { cellWidth: 127 }
+                },
+                head: [['PERKARA', 'BUTIRAN MAKLUMAT YANG DIHANTAR']],
+                body: [
+                    ['Tajuk Penyelidikan / Artikel', d.tajuk || '-'],
+                    ['Nama Jurnal / Prosiding', d.namaJurnal || '-'],
+                    ['Senarai Penulis', d.penulis || '-'],
+                    ['No. IC Ketua (Penulis 1)', d.noIcKetua || '-'],
+                    ['No. HP Ketua (Penulis 1)', d.noHpKetua || '-'],
+                    ['Emel Ketua (Penulis 1)', d.emailKetua || '-'],
+                    ['Jabatan', d.jabatan || '-'],
+                    ['Penerbit (Publisher)', d.publisher || '-'],
+                    ['Volume / Issue', d.volIssue || '-'],
+                    ['Tarikh Terbit', d.tarikhTerbit || '-'],
+                    ['Tahun & Laporan Sukuan', `${d.tahun || '-'} (Sukuan: ${d.laporanKpi || '-'})`],
+                    ['Tahap Sebaran & Bahasa', `${d.tahapSebaran || '-'} | ${d.bahasa || '-'}`],
+                    ['Status Indeks', d.indexStatus || '-'],
+                    ['DOI / Pautan Rasmi', d.doiUrl || '-']
+                ]
+            });
+
+            // 4. Jadual Senarai Dokumen Bukti PDF
+            const finalY = doc.lastAutoTable.finalY + 6;
+            const senaraiFailRows = (d.senaraiFail || []).map((f, idx) => [
+                `${idx + 1}`,
+                f.namaFail || f.namaAsal || 'Dokumen Bukti.pdf',
+                f.size ? `${(f.size / 1024 / 1024).toFixed(2)} MB` : '-',
+                'BERJAYA DIMUAT NAIK'
+            ]);
+
+            doc.autoTable({
+                startY: finalY,
+                theme: 'grid',
+                headStyles: { fillColor: [30, 64, 175], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+                bodyStyles: { fontSize: 8.5, textColor: [30, 41, 59], cellPadding: 2.5 },
+                columnStyles: {
+                    0: { halign: 'center', cellWidth: 12 },
+                    1: { cellWidth: 100 },
+                    2: { halign: 'center', cellWidth: 28 },
+                    3: { halign: 'center', cellWidth: 42, fontStyle: 'bold', textColor: [21, 128, 61] }
+                },
+                head: [['BIL', 'NAMA DOKUMEN BUKTI (PDF)', 'SAIZ FAIL', 'STATUS MUAT NAIK']],
+                body: senaraiFailRows
+            });
+
+            // 5. Nota Akuan & Footer Cetakan Komputer
+            const footerY = doc.lastAutoTable.finalY + 10;
+            doc.setFillColor(240, 253, 244);
+            doc.setDrawColor(187, 247, 208);
+            doc.roundedRect(14, footerY, 182, 16, 2, 2, 'FD');
+
+            doc.setTextColor(22, 101, 52);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.text("PENGESAHAN SISTEM:", 18, footerY + 6);
+            doc.setFont("helvetica", "normal");
+            doc.text("Slip ini adalah bukti sah penghantaran rekod dan dokumen KPI Penyelidikan ke dalam sistem C-RIE.", 18, footerY + 11.5);
+
+            doc.setTextColor(100, 116, 139);
+            doc.setFontSize(8);
+            doc.text("Cetakan berkomputer — Tandatangan tidak diperlukan.", 105, 286, { align: "center" });
+
+            // Simpan fail PDF
+            const namaFailSlip = `Slip_Penghantaran_KPI_${d.noIcKetua || 'Penyelidikan'}_${d.tahun || ''}.pdf`;
+            doc.save(namaFailSlip);
         }
 
         // =========================================================================
@@ -571,7 +726,6 @@
                 const namaFail = f.name || f.fileName || f.namaFail || f.nama || "Dokumen Bukti";
                 const saizMentah = f.size || f.fileSize || f.saiz || 0;
                 const teksSaiz = (saizMentah > 0 && !isNaN(saizMentah)) ? `(${(saizMentah/1024/1024).toFixed(2)} MB)` : '';
-                
                 return `<li class="flex items-center gap-2">📄 <span class="truncate max-w-xs font-medium">${namaFail}</span> <span class="text-slate-400">${teksSaiz}</span></li>`;
             }).join('');
 
@@ -598,10 +752,10 @@
                             <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">Status Indeks</strong> <span class="text-slate-900 font-medium">${data.indexStatus || '-'}</span></div>
                             <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">Tahap Sebaran</strong> <span class="text-slate-900 font-medium">${data.tahapSebaran || '-'}</span></div>
                             <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">Laporan KPI</strong> <span class="text-slate-900 font-medium">${data.laporanKpi || '-'}</span></div>
-                            <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">No. IC Ketua</strong> <span class="text-slate-900 font-medium">${data.noIcKetua || '-'}</span></div>
-                            <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">No. HP Ketua</strong> <span class="text-slate-900 font-medium">${data.noHpKetua || '-'}</span></div>
+                            <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">No. IC Ketua (12 Digit)</strong> <span class="text-slate-900 font-bold text-purple-800">${data.noIcKetua || '-'}</span></div>
+                            <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">No. HP Ketua</strong> <span class="text-slate-900 font-bold text-purple-800">${data.noHpKetua || '-'}</span></div>
                             <div><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">Email Ketua</strong> <span class="text-slate-900 font-medium">${data.emailKetua || '-'}</span></div>
-							<div class="md:col-span-2"><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">DOI / URL</strong> <span class="text-blue-600 font-medium break-all underline">${data.doiUrl || '-'}</span></div>
+                            <div class="md:col-span-2"><strong class="text-slate-400 block text-xs uppercase tracking-wider font-semibold">DOI / URL</strong> <span class="text-blue-600 font-medium break-all underline">${data.doiUrl || '-'}</span></div>
                         </div>
                         
                         <div class="border-t border-slate-100 pt-4 mt-2">
@@ -635,6 +789,9 @@
             });
         }
 
+        // =========================================================================
+        // DIALOG SELEPAS BERJAYA DIHANTAR + BUTANG DOWNLOAD SLIP PDF INTERAKTIF
+        // =========================================================================
         function paparSoalanIkutanInPage() {
             const dialogLama = document.getElementById("soalanIkutanKPI");
             if (dialogLama) dialogLama.remove();
@@ -650,9 +807,12 @@
                     </div>
                     <div class="space-y-1.5">
                         <h4 class="text-xl font-bold text-slate-900">Rekod Sukses Dihantar!</h4>
-                        <p class="text-sm text-slate-500 leading-relaxed">Penghantaran data telah selesai. Adakah anda ingin memasukkan lagi dokumen bukti KPI yang baharu?</p>
+                        <p class="text-sm text-slate-500 leading-relaxed">Penghantaran data dan dokumen bukti telah selesai. Sila muat turun slip penghantaran anda sebagai rujukan.</p>
                     </div>
-                    <div class="flex flex-col gap-2 pt-2">
+                    <div class="flex flex-col gap-2.5 pt-2">
+                        <button type="button" id="btnDownloadSlipPDF" class="w-full py-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl transition-all shadow-md shadow-rose-100 flex items-center justify-center gap-2">
+                            📄 Download Slip Penghantaran Dokumen (PDF)
+                        </button>
                         <button type="button" id="btnTambahLagiInPage" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl transition-all shadow-md shadow-indigo-100 flex items-center justify-center gap-2">
                             ➕ Ya, Tambah Dokumen Lagi
                         </button>
@@ -664,6 +824,10 @@
             `;
 
             document.body.appendChild(containerDialog);
+
+            document.getElementById("btnDownloadSlipPDF").addEventListener("click", function() {
+                muatTurunSlipPenghantaranPDF();
+            });
 
             document.getElementById("btnTambahLagiInPage").addEventListener("click", function() {
                 containerDialog.remove();
@@ -678,11 +842,11 @@
                 window.location.href = "dashboard-penyelidikan.html";
             });
         }
-        // --- FUNGSI CSV PUKAL (DITAMBAH BAIK) ---
+
+        // --- FUNGSI CSV PUKAL ---
         function downloadTemplateCSV() {
-            // 🌟 KEMASKINI: Ditambah lajur NamaJurnal, NoIcKetua, NoHpKetua, EmailKetua dan BOM (\uFEFF)
             const header = "\uFEFFTajuk,NamaJurnal,Penulis,Publisher,VolIssue,TarikhTerbit,DoiUrl,Jabatan,TahapSebaran,Sukuan,Tahun,Bahasa,IndexStatus,UrlBukti,NoIcKetua,NoHpKetua,EmailKetua\n";
-            const contoh = `"Kajian AI Integrasi","Jurnal Teknologi Maklumat","Ali Bin Abu","Penerbit UTM","Vol 1 Issue 2","2024-05-12","https://doi.org/10...","JTMK","Antarabangsa","S1","2024","Bahasa Melayu","SCOPUS","https://drive.google.com/...","850101015566","0123456789","ali@domain.edu.my"`;
+            const contoh = `"Kajian AI Integrasi","Jurnal Teknologi Maklumat","Ali Bin Abu","Penerbit UTM","Vol 1 Issue 2","2024-05-12","https://doi.org/10...","JTMK","Antarabangsa","S1","2024","Bahasa Melayu","SCOPUS","https://drive.google.com/...","820618016121","0123257824","ali@domain.edu.my"`;
             
             const blob = new Blob([header + contoh], { type: 'text/csv;charset=utf-8;' });
             const link = document.createElement("a");
@@ -707,8 +871,8 @@
 
             Papa.parse(failInput, {
                 header: true,
-                skipEmptyLines: 'greedy', // 🌟 KEMASKINI: 'greedy' buang baris kosong yang mengandungi whitespace sahaja
-                transformHeader: header => header.trim(), // Pastikan tiada ralat spasi pada nama lajur (header)
+                skipEmptyLines: 'greedy',
+                transformHeader: header => header.trim(),
                 complete: function(results) {
                     if (results.errors.length > 0 && results.data.length === 0) {
                         alert("Gagal membaca CSV. Pastikan format dan lajur (headers) adalah betul mengikut templat.");
@@ -716,19 +880,14 @@
                         return;
                     }
                     
-                    // =====================================================================
-                    // 🌟 TAMBAHAN BARU: LOGIK PEMETAAN SINGKATAN JABATAN KE NAMA PENUH
-                    // =====================================================================
-                    // Dapatkan senarai jabatan penuh dari dropdown (yang asalnya dari tab SISTEM)
                     let senaraiJabatanSistem = [];
-                    const dropdownJabatan = document.getElementById('filterJabatan') || document.getElementById('editJabatan');
+                    const dropdownJabatan = document.getElementById('jabatan');
                     if (dropdownJabatan) {
                         Array.from(dropdownJabatan.options).forEach(opt => {
                             if(opt.value && opt.value !== "") senaraiJabatanSistem.push(opt.value);
                         });
                     }
                     
-                    // Fallback jika dropdown masih belum dimuatkan sepenuhnya
                     if (senaraiJabatanSistem.length === 0) {
                         senaraiJabatanSistem = [
                             "JABATAN TEKNOLOGI MAKLUMAT & KOMUNIKASI (JTMK)",
@@ -741,23 +900,29 @@
                         ];
                     }
 
-                    // Padankan singkatan CSV dengan nama penuh dari senarai sistem
-                    results.data.forEach(row => {
+                    for (let idx = 0; idx < results.data.length; idx++) {
+                        let row = results.data[idx];
                         if (row.Jabatan) {
                             let inputJab = row.Jabatan.trim().toUpperCase();
-                            // Cari jabatan yang mengandungi singkatan tersebut dalam kurungan (cth: "(JTMK)")
                             let padanan = senaraiJabatanSistem.find(jab => 
                                 jab.toUpperCase() === inputJab || 
                                 jab.toUpperCase().includes(`(${inputJab})`)
                             );
-                            if (padanan) {
-                                row.Jabatan = padanan; // Gantikan singkatan dengan nama penuh
-                            } else {
-                                row.Jabatan = inputJab; // Kekalkan jika tiada padanan
+                            row.Jabatan = padanan ? padanan : inputJab;
+                        }
+
+                        // Validasi & penyeragaman No. IC & No. HP dalam CSV
+                        if (row.NoIcKetua) {
+                            row.NoIcKetua = bersihkanNoIc(row.NoIcKetua);
+                            if (row.NoIcKetua.length !== 12) {
+                                alert(`❌ Ralat CSV Baris ${idx + 1}: No. IC Ketua (${row.NoIcKetua}) mesti 12 digit!`);
+                                return;
                             }
                         }
-                    });
-                    // =====================================================================
+                        if (row.NoHpKetua) {
+                            row.NoHpKetua = bersihkanNoHp(row.NoHpKetua);
+                        }
+                    }
 
                     dataCSVSedia = results.data;
                     paparPreviewCSV(dataCSVSedia);
@@ -776,20 +941,17 @@
             const lblJumlah = document.getElementById("jumlahRekodCSV");
             if (lblJumlah) lblJumlah.innerText = data.length;
 
-            data.forEach((row, index) => {
+            data.forEach((row) => {
                 const tr = document.createElement("tr");
                 tr.className = "hover:bg-slate-50 transition-colors";
                 
-                // 🌟 KEMASKINI: Memasukkan NamaJurnal secara kemas di bawah Tajuk (jika ada)
                 let paparanTajuk = `<div class="font-bold text-gray-800">${row.Tajuk || '-'}</div>`;
                 if (row.NamaJurnal && row.NamaJurnal.trim() !== "") {
                     paparanTajuk += `<div class="text-[10px] text-purple-600 mt-0.5 font-medium">📚 ${row.NamaJurnal}</div>`;
                 }
 
                 tr.innerHTML = `
-                    <td class="p-2.5 border truncate max-w-[200px]" title="${row.Tajuk || ''}">
-                        ${paparanTajuk}
-                    </td>
+                    <td class="p-2.5 border truncate max-w-[200px]" title="${row.Tajuk || ''}">${paparanTajuk}</td>
                     <td class="p-2.5 border truncate max-w-[150px] font-medium text-gray-700">${row.Penulis || '-'}</td>
                     <td class="p-2.5 border text-center font-semibold text-gray-600" title="${row.Jabatan || ''}">${row.Jabatan || '-'}</td>
                     <td class="p-2.5 border text-center font-bold text-blue-700">${row.Tahun || '-'}</td>
@@ -853,12 +1015,9 @@
         function janakanInputPenulis() {
             const bilEl = document.getElementById('bilPenulis');
             const kontainer = document.getElementById('kontainerPenulis');
-            
             if (!bilEl || !kontainer) return;
             
             const bil = parseInt(bilEl.value) || 1;
-            
-            // Simpan nilai sedia ada sebelum di-render semula
             const nilaiSediaAda = [];
             for (let i = 1; i <= 8; i++) {
                 const el = document.getElementById(`penulis_${i}`);
@@ -871,9 +1030,6 @@
                 const div = document.createElement('div');
                 div.className = (bil === 1) ? "md:col-span-2" : "col-span-1";
                 const nilaiLama = nilaiSediaAda[i - 1] || "";
-                
-                // 🌟 KEMASKINI: Ditambah class 'uppercase' supaya tulisan pengguna seragam 
-                // dan placeholder untuk UX yang lebih interaktif
                 const placeholderTeks = (i === 1) ? "Contoh: Ali Bin Abu (Penulis Utama)" : `Nama Penulis ${i}`;
                 
                 div.innerHTML = `
