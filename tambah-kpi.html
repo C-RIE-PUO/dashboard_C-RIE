@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tambah KPI Produk</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Pustaka jsPDF & AutoTable untuk Slip Penghantaran Dokumen PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
     <script>
         // HALANG AKSES JIKA BELUM LOGIN
@@ -18,7 +21,7 @@
 
     <div class="max-w-4xl mx-auto">
         
-		<div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 gap-4">
             <h1 class="text-2xl font-bold text-gray-800">➕ Tambah Rekod KPI</h1>
             <div class="flex flex-wrap gap-3">
                 <a href="Senarai Semak KPI-Inovasi.html" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-semibold transition shadow-sm flex items-center gap-2">
@@ -68,7 +71,7 @@
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-gray-700 mb-1">No. IC Ketua <span class="text-red-500">*</span></label>
-                        <input type="text" id="no_ic_ketua" required placeholder="Contoh: 850101081234 (Tanpa Sempang)" maxlength="12" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="text" id="no_ic_ketua" required placeholder="Contoh: 850101081234 (Tanpa Sempang)" maxlength="12" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                 </div>
 
@@ -101,7 +104,7 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6 p-4 bg-blue-50 border border-blue-100 rounded-lg">
                     <div>
                         <label class="block text-sm font-bold text-blue-800 mb-1">No. Telefon Ketua <span class="text-red-500">*</span></label>
-                        <input type="tel" id="no_telefon" required placeholder="Contoh: 012-3456789" class="w-full px-4 py-2 border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+                        <input type="tel" id="no_telefon" required placeholder="Contoh: 0123257824" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full px-4 py-2 border border-blue-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
                     </div>
                     <div>
                         <label class="block text-sm font-bold text-blue-800 mb-1">Emel Ketua <span class="text-red-500">*</span></label>
@@ -127,8 +130,8 @@
                             <option value="JABATAN">JABATAN</option>
                             <option value="POLITEKNIK">POLITEKNIK</option>
                             <option value="KOLEJ KOMUNITI">KOLEJ KOMUNITI</option>
-							<option value="SEKOLAH">SEKOLAH</option>
-							<option value="KOMUNITI">KOMUNITI</option>
+                            <option value="SEKOLAH">SEKOLAH</option>
+                            <option value="KOMUNITI">KOMUNITI</option>
                             <option value="KEMENTERIAN">KEMENTERIAN</option>
                             <option value="AGENSI LUAR (INDUSTRI)">AGENSI LUAR (INDUSTRI)</option>
                         </select>
@@ -244,9 +247,17 @@
             <div class="text-6xl mb-4">🎉</div>
             <h2 class="text-2xl font-bold text-green-700 mb-2">Pendaftaran Berjaya!</h2>
             <p class="text-gray-600 mb-6" id="mesejKejayaan">Rekod KPI produk dan fail bukti anda telah dihantar dan sedang <span class="font-bold text-orange-600">MENUNGGU PENGESAHAN</span>.</p>
-            <div class="flex justify-center gap-4">
-                <a href="dashboard-kpi.html" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-md inline-block">Kembali ke Dashboard</a>
-                <button onclick="tambahLagiKPI()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-md inline-block">➕ Tambah Rekod Baru</button>
+            
+            <div class="flex flex-wrap justify-center gap-4">
+                <button type="button" id="btnMuatTurunSlipPDF" onclick="muatTurunSlipPenghantaranInovasiPDF()" class="bg-rose-600 hover:bg-rose-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-md inline-flex items-center gap-2">
+                    📄 Download Slip Penghantaran Dokumen (PDF)
+                </button>
+                <a href="dashboard-kpi.html" class="bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-md inline-flex items-center gap-2">
+                    Kembali ke Dashboard
+                </a>
+                <button type="button" onclick="tambahLagiKPI()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold transition shadow-md inline-flex items-center gap-2">
+                    ➕ Tambah Rekod Baru
+                </button>
             </div>
         </div>
 
@@ -255,6 +266,23 @@
     <script>
         // ⚠️ MASUKKAN URL APP ANDA DI SINI
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec'; 
+
+        let rekodInovasiTerakhir = null; // Menyimpan data terakhir dihantar untuk penjanaan Slip PDF
+
+        // =========================================================================
+        // HELPER PENYERAGAMAN NO. TELEFON (KEKAL '0' DI HADAPAN, CONTOH: 0123257824)
+        // =========================================================================
+        function seragamkanNoTelefon(rawTel) {
+            let bersih = String(rawTel || "").replace(/[^0-9]/g, "");
+            if (bersih !== "" && !bersih.startsWith("0")) {
+                bersih = "0" + bersih;
+            }
+            return bersih;
+        }
+
+        function seragamkanNoIc(rawIc) {
+            return String(rawIc || "").replace(/[^0-9]/g, "");
+        }
 
         const userJabatan = sessionStorage.getItem("jabatan") || "";
         const userPeranan = sessionStorage.getItem("peranan") || "";
@@ -464,15 +492,15 @@
                 return;
             }
 
+            const noIcBersih = seragamkanNoIc(document.getElementById('no_ic_ketua').value);
+            const noTelBersih = seragamkanNoTelefon(document.getElementById('no_telefon').value);
+
             document.getElementById('pre_produk').innerText = document.getElementById('nama_produk').value.toUpperCase();
             document.getElementById('pre_ketua').innerText = document.getElementById('ketua').value.toUpperCase();
-            
-            // 🌟 KEMASKINI: PAPAR PRATONTON NO IC KETUA
-            document.getElementById('pre_ic_ketua').innerText = document.getElementById('no_ic_ketua').value.trim();
-            
+            document.getElementById('pre_ic_ketua').innerText = noIcBersih;
             document.getElementById('pre_ahli').innerText = dapatkanNamaAhliGabungan() || 'TIADA AHLI TAMBAHAN';
-            document.getElementById('pre_telefon').innerText = document.getElementById('no_telefon').value;
-            document.getElementById('pre_email').innerText = document.getElementById('email').value;
+            document.getElementById('pre_telefon').innerText = noTelBersih;
+            document.getElementById('pre_email').innerText = document.getElementById('email').value.trim();
             document.getElementById('pre_jabatan').innerText = document.getElementById('jabatan').value;
             document.getElementById('pre_aplikasi').innerText = document.getElementById('aplikasi').value.toUpperCase();
             document.getElementById('pre_peringkat').innerText = document.getElementById('peringkat').value;
@@ -506,6 +534,7 @@
 
             try {
                 let pautanFailArr = [];
+                let maklumatFailSlip = [];
                 let tahunDipilih = document.getElementById('tahun').value || "TIADA_TAHUN";
                 let jabatanDipilih = document.getElementById('jabatan').value || "TIADA_JABATAN";
                 let sukuanDipilih = document.getElementById('sukuan').value || "TIADA_SUKUAN";
@@ -543,6 +572,12 @@
 
                         if (dataUpload.status === 'BERJAYA') {
                             pautanFailArr.push(dataUpload.url);
+                            maklumatFailSlip.push({
+                                item: i,
+                                nama: namaKastam,
+                                saiz: `${(file.size / 1024 / 1024).toFixed(2)} MB`,
+                                url: dataUpload.url
+                            });
                         } else {
                             throw new Error(`Gagal muat naik fail '${namaKastam}': ${dataUpload.mesej}`);
                         }
@@ -551,20 +586,22 @@
 
                 btn.innerHTML = '💾 Merekod ke pangkalan data... ⏳';
 
-                // 🌟 KEMASKINI: TAMBAH NO_IC_KETUA KE DALAM PAYLOAD
+                const noIcKetuaBersih = seragamkanNoIc(document.getElementById('no_ic_ketua').value);
+                const noTelKetuaBersih = seragamkanNoTelefon(document.getElementById('no_telefon').value);
+
                 const payloadData = {
                     action: "tambahKPI",
                     NAMA_PRODUK: document.getElementById('nama_produk').value.toUpperCase(),
                     KETUA: document.getElementById('ketua').value.toUpperCase(),
-                    NO_IC_KETUA: document.getElementById('no_ic_ketua').value.trim(),
-                    NO_TELEFON: document.getElementById('no_telefon').value,
-                    EMAIL: document.getElementById('email').value,
+                    NO_IC_KETUA: noIcKetuaBersih,
+                    NO_TELEFON: noTelKetuaBersih, // Disimpan sebagai 0123257824
+                    EMAIL: document.getElementById('email').value.trim(),
                     AHLI: dapatkanNamaAhliGabungan(), 
                     JABATAN: document.getElementById('jabatan').value,
-                    APLIKASI: document.getElementById('aplikasi').value, 
+                    APLIKASI: document.getElementById('aplikasi').value.toUpperCase(), 
                     PERINGKAT: document.getElementById('peringkat').value, 
                     JENIS: document.getElementById('jenis').value,
-                    NO_PENDAFTARAN: document.getElementById('no_pendaftaran').value,
+                    NO_PENDAFTARAN: document.getElementById('no_pendaftaran').value || "TIADA",
                     TAHUN: document.getElementById('tahun').value,
                     SUKUAN: document.getElementById('sukuan').value, 
                     STATUS: statusRekod,
@@ -580,8 +617,21 @@
                 const finalData = await resData.json();
 
                 if (finalData.status === 'BERJAYA') {
+                    // Simpan maklumat lengkap untuk penjanaan Slip Penghantaran PDF
+                    const waktuSekarang = new Date();
+                    rekodInovasiTerakhir = {
+                        jenisMod: "INDIVIDU",
+                        noRujukan: `KPI-INV-${payloadData.TAHUN}-${finalData.bil || Math.floor(1000 + Math.random() * 9000)}`,
+                        tarikhHantar: waktuSekarang.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                        masaHantar: waktuSekarang.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                        ...payloadData,
+                        senaraiFail: maklumatFailSlip
+                    };
+
                     if(statusRekod === "DISAHKAN") {
                         document.getElementById("mesejKejayaan").innerHTML = "Rekod KPI dan Dokumen berjaya dihantar ke dalam pangkalan data secara rasmi <span class='font-bold text-green-600'>(DISAHKAN)</span>.";
+                    } else {
+                        document.getElementById("mesejKejayaan").innerHTML = "Rekod KPI produk dan fail bukti anda telah dihantar dan sedang <span class='font-bold text-orange-600'>MENUNGGU PENGESAHAN</span>.";
                     }
                     bahagianPratonton.classList.add('hidden');
                     document.getElementById('bahagianBulkCSV').classList.add('hidden');
@@ -595,6 +645,168 @@
                 paparRalat(error.message, btn);
             }
         });
+
+        // =========================================================================
+        // 🌟 FUNGSI JANA & DOWNLOAD SLIP PENGHANTARAN DOKUMEN (PDF)
+        // =========================================================================
+        function muatTurunSlipPenghantaranInovasiPDF() {
+            if (!rekodInovasiTerakhir) {
+                alert("Tiada rekod penghantaran ditemui untuk dijana.");
+                return;
+            }
+
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('p', 'mm', 'a4');
+            const d = rekodInovasiTerakhir;
+
+            // 1. Header Banner Korporat
+            doc.setFillColor(30, 58, 138); // Biru Gelap Korporat (Blue-900)
+            doc.rect(0, 0, 210, 36, 'F');
+
+            doc.setTextColor(255, 255, 255);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(15);
+            doc.text("SLIP PENGHANTARAN DOKUMEN KPI INOVASI", 105, 15, { align: "center" });
+
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(9.5);
+            doc.text("SISTEM PENGURUSAN PENYELIDIKAN, INOVASI & PENGKOMERSILAN (C-RIE)", 105, 22, { align: "center" });
+            doc.text("Politeknik Ungku Omar", 105, 28, { align: "center" });
+
+            // 2. Kotak Maklumat Rujukan & Status
+            doc.setFillColor(248, 250, 252);
+            doc.setDrawColor(203, 213, 225);
+            doc.roundedRect(14, 42, 182, 22, 2, 2, 'FD');
+
+            doc.setTextColor(30, 41, 59);
+            doc.setFontSize(9);
+            doc.setFont("helvetica", "bold");
+            doc.text("No. Rujukan Slip:", 18, 49);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.noRujukan, 52, 49);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Status Rekod:", 18, 56);
+            if (d.STATUS === "DISAHKAN") {
+                doc.setTextColor(21, 128, 61); // Hijau
+            } else {
+                doc.setTextColor(180, 83, 9); // Jingga
+            }
+            doc.setFont("helvetica", "bold");
+            doc.text(d.STATUS || "MENUNGGU PENGESAHAN", 52, 56);
+
+            doc.setTextColor(30, 41, 59);
+            doc.setFont("helvetica", "bold");
+            doc.text("Tarikh Hantar:", 125, 49);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.tarikhHantar, 155, 49);
+
+            doc.setFont("helvetica", "bold");
+            doc.text("Masa Hantar:", 125, 56);
+            doc.setFont("helvetica", "normal");
+            doc.text(d.masaHantar, 155, 56);
+
+            if (d.jenisMod === "PUKAL") {
+                // Jadual Ringkasan Muat Naik Pukal CSV
+                const barisPukal = d.senaraiRekod.map((r, idx) => [
+                    `${idx + 1}`,
+                    r.NAMA_PRODUK || '-',
+                    `${r.KETUA || '-'}\n(${r.NO_TELEFON || '-'})`,
+                    r.JABATAN || '-',
+                    `${r.TAHUN || '-'} (${r.SUKUAN || '-'})`
+                ]);
+
+                doc.autoTable({
+                    startY: 69,
+                    theme: 'grid',
+                    headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+                    bodyStyles: { fontSize: 8.5, textColor: [30, 41, 59], cellPadding: 2.5 },
+                    columnStyles: {
+                        0: { halign: 'center', cellWidth: 12 },
+                        1: { cellWidth: 62 },
+                        2: { cellWidth: 50 },
+                        3: { cellWidth: 32 },
+                        4: { halign: 'center', cellWidth: 26 }
+                    },
+                    head: [['BIL', 'NAMA PRODUK / SISTEM', 'KETUA & NO. TELEFON', 'JABATAN', 'TAHUN / SUKUAN']],
+                    body: barisPukal
+                });
+            } else {
+                // 3. Jadual Butiran Pendaftaran Individu
+                doc.autoTable({
+                    startY: 69,
+                    theme: 'grid',
+                    headStyles: { fillColor: [30, 58, 138], textColor: 255, fontStyle: 'bold', fontSize: 9.5 },
+                    bodyStyles: { fontSize: 8.8, textColor: [30, 41, 59], cellPadding: 2.8 },
+                    columnStyles: {
+                        0: { fontStyle: 'bold', cellWidth: 58, fillColor: [248, 250, 252] },
+                        1: { cellWidth: 124 }
+                    },
+                    head: [['PERKARA', 'BUTIRAN MAKLUMAT YANG DIHANTAR']],
+                    body: [
+                        ['Nama Produk / Sistem', d.NAMA_PRODUK || '-'],
+                        ['Ketua Projek', d.KETUA || '-'],
+                        ['No. IC Ketua', d.NO_IC_KETUA || '-'],
+                        ['No. Telefon Ketua', d.NO_TELEFON || '-'],
+                        ['Emel Ketua', d.EMAIL || '-'],
+                        ['Ahli Kumpulan', d.AHLI || 'TIADA AHLI TAMBAHAN'],
+                        ['Jabatan', d.JABATAN || '-'],
+                        ['Aplikasi Di', d.APLIKASI || '-'],
+                        ['Aplikasi Di Peringkat', d.PERINGKAT || '-'],
+                        ['Jenis Harta Intelek', d.JENIS || '-'],
+                        ['No. Pendaftaran', d.NO_PENDAFTARAN || 'TIADA'],
+                        ['Tahun & Sukuan KPI', `${d.TAHUN || '-'} (${d.SUKUAN || '-'})`]
+                    ]
+                });
+
+                // 4. Jadual Senarai Dokumen Bukti (3 Item PDF)
+                const finalY = doc.lastAutoTable.finalY + 6;
+                const barisDokumen = (d.senaraiFail || []).map((f, idx) => [
+                    `${idx + 1}`,
+                    f.nama || 'Dokumen Bukti.pdf',
+                    f.saiz || '-',
+                    'BERJAYA DIMUAT NAIK'
+                ]);
+
+                doc.autoTable({
+                    startY: finalY,
+                    theme: 'grid',
+                    headStyles: { fillColor: [15, 118, 110], textColor: 255, fontStyle: 'bold', fontSize: 9 },
+                    bodyStyles: { fontSize: 8.5, textColor: [30, 41, 59], cellPadding: 2.5 },
+                    columnStyles: {
+                        0: { halign: 'center', cellWidth: 12 },
+                        1: { cellWidth: 100 },
+                        2: { halign: 'center', cellWidth: 28 },
+                        3: { halign: 'center', cellWidth: 42, fontStyle: 'bold', textColor: [21, 128, 61] }
+                    },
+                    head: [['BIL', 'NAMA DOKUMEN BUKTI (PDF)', 'SAIZ FAIL', 'STATUS MUAT NAIK']],
+                    body: barisDokumen
+                });
+            }
+
+            // 5. Kotak Pengesahan Sistem & Footer
+            const footerY = doc.lastAutoTable.finalY + 10;
+            doc.setFillColor(240, 253, 244);
+            doc.setDrawColor(187, 247, 208);
+            doc.roundedRect(14, footerY, 182, 16, 2, 2, 'FD');
+
+            doc.setTextColor(22, 101, 52);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.text("PENGESAHAN SISTEM:", 18, footerY + 6);
+            doc.setFont("helvetica", "normal");
+            doc.text("Slip ini adalah bukti sah penghantaran rekod dan dokumen KPI Inovasi ke dalam sistem C-RIE.", 18, footerY + 11.5);
+
+            doc.setTextColor(100, 116, 139);
+            doc.setFontSize(8);
+            doc.text("Cetakan berkomputer — Tandatangan tidak diperlukan.", 105, 286, { align: "center" });
+
+            const namaFailPdf = d.jenisMod === "PUKAL" 
+                ? `Slip_Penghantaran_KPI_Inovasi_Pukal_${d.tarikhHantar.replace(/\//g, '-')}.pdf`
+                : `Slip_Penghantaran_KPI_Inovasi_${d.NO_IC_KETUA || 'Produk'}_${d.TAHUN || ''}.pdf`;
+            
+            doc.save(namaFailPdf);
+        }
 
         function paparRalat(mesej, butang) {
             statusMesej.className = 'mb-4 p-4 rounded text-center text-sm font-semibold bg-red-100 text-red-800 border border-red-200';
@@ -705,9 +917,7 @@
                 for(let i = 1; i < rows.length; i++) {
                     let arr = rows[i];
                     
-                    // Semak sekurang-kurangnya 13 lajur asas ada dalam baris tersebut
                     if(arr.length >= 13) { 
-                        
                         let urlSediaAda = "";
                         let sukuanSediaAda = "";
                         
@@ -724,8 +934,8 @@
                         dataPukal.push({
                             NAMA_PRODUK: arr[0] || "", 
                             KETUA: arr[1] || "", 
-                            NO_IC_KETUA: arr[2] || "", 
-                            NO_TELEFON: arr[3] || "", 
+                            NO_IC_KETUA: seragamkanNoIc(arr[2]), 
+                            NO_TELEFON: seragamkanNoTelefon(arr[3]), // Diseragamkan jadi 0123257824
                             EMAIL: arr[4] || "",
                             AHLI: arr[5] || "", 
                             JABATAN: arr[6] || "", 
@@ -757,6 +967,16 @@
             .then(res => res.json())
             .then(response => {
                 if(response.status === "BERJAYA") {
+                    const waktuSekarang = new Date();
+                    rekodInovasiTerakhir = {
+                        jenisMod: "PUKAL",
+                        noRujukan: `KPI-INV-PUKAL-${Math.floor(1000 + Math.random() * 9000)}`,
+                        tarikhHantar: waktuSekarang.toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+                        masaHantar: waktuSekarang.toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+                        STATUS: "DISAHKAN",
+                        senaraiRekod: data
+                    };
+
                     document.getElementById("mesejKejayaan").innerHTML = `<b>${data.length}</b> rekod KPI pukal berjaya dihantar dan telah dimasukkan ke dalam pangkalan data secara rasmi <span class='font-bold text-green-600'>(DISAHKAN)</span>.`;
                     bahagianBorang.classList.add('hidden');
                     document.getElementById('bahagianBulkCSV').classList.add('hidden');
