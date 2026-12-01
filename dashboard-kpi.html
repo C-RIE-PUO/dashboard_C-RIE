@@ -91,7 +91,7 @@
                         <div class="flex flex-wrap gap-2 items-center w-full lg:w-auto justify-start lg:justify-end">
                             <button id="btnLaporanPDF" onclick="muatTurunPDF()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-1">📄 Laporan PDF</button>
                             <button id="btnDownloadZip" onclick="muatTurunZipDokumen()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-1" title="Ekstrak & Muat Turun Dokumen Bukti Berdasarkan Filter">🗜️ MUAT TURUN FAIL BUKTI</button>
-                            <button onclick="muatTurunCSV()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-1">📥 Download CSV</button>
+							<button id="btnDownloadCSV" onclick="muatTurunCSV()" class="bg-teal-600 hover:bg-teal-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition shadow-sm flex items-center gap-1">📥 Download CSV</button>
                             <button onclick="ambilData()" class="bg-white border border-gray-300 hover:bg-gray-100 text-blue-600 px-4 py-2 rounded-lg text-sm font-semibold transition flex items-center gap-1 shadow-sm">🔄 Refresh Data</button>
                         </div>
                         
@@ -410,6 +410,7 @@
         // Kawalan peranan bagi muat turun Laporan PDF dan Dokumen ZIP
         const perananLayakPDF = ["ADMIN", "KUPIK", "PENYELARAS INOVASI", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS JABATAN"];
         const perananLayakZip = ["ADMIN", "KUPIK", "PENYELARAS INOVASI" , "PENYELARAS INOVASI (C-RIE)"];
+		const perananLayakCSV = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
         // --- TAMAT PENAMBAHBAIKAN KOD --- //
         
         const isPrivileged = perananLayakTindakan.includes(userPeranan.toUpperCase());
@@ -443,12 +444,13 @@
         }
         // --- TAMAT PENAMBAHBAIKAN KOD --- //
 
-        // --- MULA PENAMBAHBAIKAN KOD: Semak dan kawal ketersediaan butang Laporan PDF dan Download ZIP --- //
+        // --- MULA PENAMBAHBAIKAN KOD: Semak dan kawal ketersediaan butang Laporan PDF, Download ZIP dan Download CSV --- //
         const btnPDF = document.getElementById('btnLaporanPDF');
         const btnZip = document.getElementById('btnDownloadZip');
+        const btnCSV = document.getElementById('btnDownloadCSV');
 
         if (btnPDF) {
-            if (!perananLayakPDF.includes(userPeranan.toUpperCase())) {
+            if (!perananLayakPDF.includes(userPeranan.toUpperCase().trim())) {
                 btnPDF.classList.add('hidden');
             } else {
                 btnPDF.classList.remove('hidden');
@@ -456,10 +458,19 @@
         }
 
         if (btnZip) {
-            if (!perananLayakZip.includes(userPeranan.toUpperCase())) {
+            if (!perananLayakZip.includes(userPeranan.toUpperCase().trim())) {
                 btnZip.classList.add('hidden');
             } else {
                 btnZip.classList.remove('hidden');
+            }
+        }
+		
+        // Sembunyikan butang Download CSV kecuali untuk peranan yang dibenarkan sahaja
+        if (btnCSV) {
+            if (!perananLayakCSV.includes(userPeranan.toUpperCase().trim())) {
+                btnCSV.classList.add('hidden');
+            } else {
+                btnCSV.classList.remove('hidden');
             }
         }
         // --- TAMAT PENAMBAHBAIKAN KOD --- //
@@ -1601,6 +1612,9 @@ function dapatkanDefinisiLajurCSV() {
 }
 
 function muatTurunCSV() {
+    if (!perananLayakCSV.includes(userPeranan.toUpperCase().trim())) {
+        return alert("Akses ditolak! Hanya ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE) dan PENYELARAS PENYELIDIKAN (C-RIE) sahaja dibenarkan memuat turun fail CSV.");
+    }
     if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
 
     const senaraiLajur = dapatkanDefinisiLajurCSV();
