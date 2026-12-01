@@ -169,6 +169,38 @@
     </div>
 </div>
 
+<!-- 🌟 MODAL PILIHAN LAJUR DOWNLOAD CSV 🌟 -->
+<div id="modalPilihanCSV" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-2xl w-full shadow-2xl border border-gray-100">
+        <div class="flex justify-between items-center border-b pb-3 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">📊</span>
+                <h2 class="text-xl font-bold text-gray-800">Pilih Lajur Eksport CSV</h2>
+            </div>
+            <button onclick="tutupModal('modalPilihanCSV')" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+        </div>
+
+        <div class="flex justify-between items-center mb-3 bg-teal-50 p-3 rounded-lg border border-teal-200">
+            <span class="text-xs font-semibold text-teal-800">Tandakan lajur yang ingin dimuat turun ke dalam fail CSV:</span>
+            <label class="flex items-center gap-2 text-sm font-bold text-teal-700 cursor-pointer">
+                <input type="checkbox" id="pilihSemuaLajurCSV" checked onchange="toggleSemuaLajurCSV(this)" class="w-4 h-4 text-teal-600 rounded">
+                Pilih Semua
+            </label>
+        </div>
+
+        <div id="senaraiCheckboxCSV" class="grid grid-cols-2 md:grid-cols-3 gap-2.5 max-h-72 overflow-y-auto p-2 border rounded-lg bg-gray-50 mb-5">
+            <!-- Checkbox dijana secara dinamik oleh JS -->
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t">
+            <button type="button" onclick="tutupModal('modalPilihanCSV')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-2 rounded-xl transition">Batal</button>
+            <button type="button" onclick="prosesMuatTurunCSV()" class="bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2 rounded-xl shadow-md transition flex items-center gap-1.5">📥 Muat Turun CSV</button>
+        </div>
+    </div>
+</div>
+
+
+
  
     <!-- MODAL EDIT DATA & UPLOAD SIJIL & LIHAT BUKTI ... KEKAL SAMA SEPERTI ASAL -->
     
@@ -1039,92 +1071,99 @@
             document.getElementById(idModal).classList.add('hidden');
         }
 
-        function editRekod(idBil) {
-            const rowData = semuaData.find(r => String(r[0]) === String(idBil));
-            if (!rowData) return alert("Ralat: Data tidak dijumpai.");
-            
-            document.getElementById('editIdBil').value = idBil;
-            document.getElementById('editNama').value = rowData[1] || "";
-            document.getElementById('editKetua').value = rowData[2] || "";
-            document.getElementById('editNoIcKetua').value = rowData[17] || ""; 
-            document.getElementById('editNoTelKetua').value = rowData[3] || ""; 
-            document.getElementById('editEmailKetua').value = rowData[4] || ""; 
-            document.getElementById('editAhli').value = rowData[5] || "";
-            
-            const selJabatan = document.getElementById('editJabatan');
-            const nilaiJabatan = String(rowData[6] || "").trim();
-            if (nilaiJabatan && !senaraiJabatanSistem.includes(nilaiJabatan)) {
-                selJabatan.innerHTML += `<option value="${nilaiJabatan}">${nilaiJabatan}</option>`;
-            }
-            selJabatan.value = nilaiJabatan;
+        // Fungsi bantuan format No. Telefon Ketua (Pastikan bermula dengan '0')
+function formatPaparanTelefon(tel) {
+    if (!tel) return "";
+    let bersih = String(tel).replace(/^'/, "").trim();
+    let digit = bersih.replace(/[^0-9]/g, "");
+    if (digit !== "" && !digit.startsWith("0")) {
+        return "0" + digit; // Contoh: 123257824 -> 0123257824, 194866275 -> 0194866275
+    }
+    return bersih;
+}
 
-            document.getElementById('editAplikasi').value = rowData[7] || ""; 
-            
-            const selJenis = document.getElementById('editJenis');
-            const nilaiJenis = String(rowData[8] || "").trim();
-            if (nilaiJenis && !senaraiHISistem.includes(nilaiJenis)) {
-                selJenis.innerHTML += `<option value="${nilaiJenis}">${nilaiJenis}</option>`;
-            }
-            selJenis.value = nilaiJenis;
+function editRekod(idBil) {
+    const rowData = semuaData.find(r => String(r[0]) === String(idBil));
+    if (!rowData) return alert("Ralat: Data tidak dijumpai.");
+    
+    document.getElementById('editIdBil').value = idBil;
+    document.getElementById('editNama').value = rowData[1] || "";
+    document.getElementById('editKetua').value = rowData[2] || "";
+    document.getElementById('editNoIcKetua').value = String(rowData[17] || "").replace(/^'/, ""); 
+    
+    // 🌟 PENAMBAHBAIKAN: Papar 123257824 sebagai 0123257824 dalam input edit
+    document.getElementById('editNoTelKetua').value = formatPaparanTelefon(rowData[3]); 
+    
+    document.getElementById('editEmailKetua').value = rowData[4] || ""; 
+    document.getElementById('editAhli').value = rowData[5] || "";
+    
+    const selJabatan = document.getElementById('editJabatan');
+    const nilaiJabatan = String(rowData[6] || "").trim();
+    if (nilaiJabatan && !senaraiJabatanSistem.includes(nilaiJabatan)) {
+        selJabatan.innerHTML += `<option value="${nilaiJabatan}">${nilaiJabatan}</option>`;
+    }
+    selJabatan.value = nilaiJabatan;
 
-            document.getElementById('editNoDaftar').value = rowData[9] || "";
-            document.getElementById('editTahun').value = rowData[10] || "";
-            document.getElementById('editSukuan').value = rowData[12] || "";
-            document.getElementById('editStatus').value = rowData[13] || "DISAHKAN";
-            document.getElementById('editPeringkat').value = rowData[16] || ""; 
-            
-            // --- MULA PENAMBAHBAIKAN KOD --- //
-            // Menyembunyikan status pengesahan untuk kumpulan perananBiasa
-            if (perananBiasa.includes(userPeranan.toUpperCase())) {
-                document.getElementById('containerEditStatus').classList.add('hidden');
-            } else {
-                document.getElementById('containerEditStatus').classList.remove('hidden');
-            }
-            // --- TAMAT PENAMBAHBAIKAN KOD --- //
+    document.getElementById('editAplikasi').value = rowData[7] || ""; 
+    
+    const selJenis = document.getElementById('editJenis');
+    const nilaiJenis = String(rowData[8] || "").trim();
+    if (nilaiJenis && !senaraiHISistem.includes(nilaiJenis)) {
+        selJenis.innerHTML += `<option value="${nilaiJenis}">${nilaiJenis}</option>`;
+    }
+    selJenis.value = nilaiJenis;
 
-            if (canViewUlasan) {
-                document.getElementById('containerEditUlasan').classList.remove('hidden');
-                document.getElementById('editUlasan').value = rowData[15] || "";
-                
-                // --- MULA PENAMBAHBAIKAN KOD --- //
-                // Jika pengguna boleh view ulasan tetapi adalah 'perananBiasa', ulasan disetkan 'read-only' di dalam modal edit
-                if (perananBiasa.includes(userPeranan.toUpperCase())) {
-                    document.getElementById('editUlasan').setAttribute('readonly', 'readonly');
-                    document.getElementById('editUlasan').classList.add('bg-gray-200', 'cursor-not-allowed');
-                } else {
-                    document.getElementById('editUlasan').removeAttribute('readonly');
-                    document.getElementById('editUlasan').classList.remove('bg-gray-200', 'cursor-not-allowed');
-                }
-                // --- TAMAT PENAMBAHBAIKAN KOD --- //
-            } else {
-                document.getElementById('containerEditUlasan').classList.add('hidden');
-            }
-            
-            failSimpananEdit = { 1: null, 2: null, 3: null };
-            for(let i=1; i<=3; i++) {
-                document.getElementById('failEdit'+i).value = "";
-                document.getElementById('namaFailEdit'+i).value = "";
-                document.getElementById('namaFailEdit'+i).classList.add('hidden');
-                document.getElementById('pautanLama'+i).innerHTML = "";
-                document.getElementById('urlLama'+i).value = "";
-            }
+    document.getElementById('editNoDaftar').value = rowData[9] || "";
+    document.getElementById('editTahun').value = rowData[10] || "";
+    document.getElementById('editSukuan').value = rowData[12] || "";
+    document.getElementById('editStatus').value = rowData[13] || "DISAHKAN";
+    document.getElementById('editPeringkat').value = rowData[16] || ""; 
+    
+    if (perananBiasa.includes(userPeranan.toUpperCase())) {
+        document.getElementById('containerEditStatus').classList.add('hidden');
+    } else {
+        document.getElementById('containerEditStatus').classList.remove('hidden');
+    }
 
-            const urlGabungan = rowData[11] || "";
-            if (urlGabungan.trim().length > 5) {
-                let urlArray = urlGabungan.split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5);
-                for(let i=0; i<urlArray.length; i++) {
-                    if(i < 3) {
-                        let linkValid = urlArray[i].startsWith("http") ? urlArray[i] : "https://" + urlArray[i];
-                        document.getElementById('urlLama'+(i+1)).value = linkValid;
-                        document.getElementById('pautanLama'+(i+1)).innerHTML = `✅ <a href="${linkValid}" target="_blank" class="text-blue-600 hover:underline">Sedia ada terisi (Klik untuk lihat)</a>`;
-                    }
-                }
-            }
-
-            document.getElementById('modalEdit').classList.remove('hidden');
-            document.getElementById('modalEdit').classList.add('flex');
+    if (canViewUlasan) {
+        document.getElementById('containerEditUlasan').classList.remove('hidden');
+        document.getElementById('editUlasan').value = rowData[15] || "";
+        
+        if (perananBiasa.includes(userPeranan.toUpperCase())) {
+            document.getElementById('editUlasan').setAttribute('readonly', 'readonly');
+            document.getElementById('editUlasan').classList.add('bg-gray-200', 'cursor-not-allowed');
+        } else {
+            document.getElementById('editUlasan').removeAttribute('readonly');
+            document.getElementById('editUlasan').classList.remove('bg-gray-200', 'cursor-not-allowed');
         }
+    } else {
+        document.getElementById('containerEditUlasan').classList.add('hidden');
+    }
+    
+    failSimpananEdit = { 1: null, 2: null, 3: null };
+    for(let i=1; i<=3; i++) {
+        document.getElementById('failEdit'+i).value = "";
+        document.getElementById('namaFailEdit'+i).value = "";
+        document.getElementById('namaFailEdit'+i).classList.add('hidden');
+        document.getElementById('pautanLama'+i).innerHTML = "";
+        document.getElementById('urlLama'+i).value = "";
+    }
 
+    const urlGabungan = rowData[11] || "";
+    if (urlGabungan.trim().length > 5) {
+        let urlArray = urlGabungan.split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5);
+        for(let i=0; i<urlArray.length; i++) {
+            if(i < 3) {
+                let linkValid = urlArray[i].startsWith("http") ? urlArray[i] : "https://" + urlArray[i];
+                document.getElementById('urlLama'+(i+1)).value = linkValid;
+                document.getElementById('pautanLama'+(i+1)).innerHTML = `✅ <a href="${linkValid}" target="_blank" class="text-blue-600 hover:underline">Sedia ada terisi (Klik untuk lihat)</a>`;
+            }
+        }
+    }
+
+    document.getElementById('modalEdit').classList.remove('hidden');
+    document.getElementById('modalEdit').classList.add('flex');
+}
         function urusFailEdit(input, index, namaCadanganAsal) {
             const file = input.files[0];
             const inputNama = document.getElementById('namaFailEdit' + index);
@@ -1527,46 +1566,110 @@
 
         function tukarHalaman(arah) { currentPage += arah; drawTable(); }
 
-        function muatTurunCSV() {
-            if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
-            
-            const headers = ["BIL", "NAMA PRODUK", "KETUA", "NO TELEFON", "EMEL", "AHLI", "JABATAN", "APLIKASI DI", "PERINGKAT", "JENIS", "NO DAFTAR", "TAHUN", "URL BUKTI", "SUKUAN", "STATUS"];
-            if (canViewUlasan) headers.push("ULASAN");
+        // =========================================================================
+// 🌟 PENAMBAHBAIKAN: DOWNLOAD CSV DENGAN PILIHAN LAJUR 🌟
+// =========================================================================
+function dapatkanDefinisiLajurCSV() {
+    const lajur = [
+        { id: "bil", label: "BIL", getValue: (row, idx) => row[0] || (idx + 1) },
+        { id: "namaProduk", label: "NAMA PRODUK", getValue: (row) => row[1] || "" },
+        { id: "ketua", label: "KETUA", getValue: (row) => row[2] || "" },
+        { id: "noIcKetua", label: "NO IC KETUA", isText: true, getValue: (row) => String(row[17] || "").replace(/^'/, "").trim() },
+        { 
+            id: "noTelefon", 
+            label: "NO TELEFON KETUA", 
+            isText: true, // Paksa format teks dalam Excel/CSV supaya 0194866275 tidak hilang '0'
+            getValue: (row) => formatPaparanTelefon(row[3]) // Tukar 194866275 -> 0194866275
+        },
+        { id: "emel", label: "EMEL", getValue: (row) => row[4] || "" },
+        { id: "ahli", label: "AHLI", getValue: (row) => row[5] || "" },
+        { id: "jabatan", label: "JABATAN", getValue: (row) => row[6] || "" },
+        { id: "aplikasi", label: "APLIKASI DI", getValue: (row) => row[7] || "" },
+        { id: "peringkat", label: "PERINGKAT", getValue: (row) => row[16] || "-" },
+        { id: "jenis", label: "JENIS", getValue: (row) => row[8] || "" },
+        { id: "noDaftar", label: "NO DAFTAR", getValue: (row) => row[9] || "" },
+        { id: "tahun", label: "TAHUN", getValue: (row) => row[10] || "" },
+        { id: "urlBukti", label: "URL BUKTI", getValue: (row) => row[11] || "" },
+        { id: "sukuan", label: "SUKUAN", getValue: (row) => row[12] || "" },
+        { id: "status", label: "STATUS", getValue: (row) => row[13] || "DISAHKAN" }
+    ];
 
-            let csvContent = headers.join(',') + "\n";
-            currentFilteredData.forEach((row, index) => {
-                let rowData = [
-                    row[0] || (index + 1), 
-                    row[1], 
-                    row[2], 
-                    row[3], 
-                    row[4], 
-                    row[5], 
-                    row[6], 
-                    row[7], 
-                    row[16] || "-", 
-                    row[8], 
-                    row[9], 
-                    row[10], 
-                    row[11], 
-                    row[12], 
-                    row[13] || "DISAHKAN"
-                ];
-                if (canViewUlasan) rowData.push(row[15] || "-");
+    if (canViewUlasan) {
+        lajur.push({ id: "ulasan", label: "ULASAN", getValue: (row) => row[15] || "-" });
+    }
+    return lajur;
+}
 
-                let baris = rowData.map(cell => { let teks = String(cell || "").replace(/"/g, '""'); return `"${teks}"`; });
-                csvContent += baris.join(",") + "\n";
-            });
-            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-            const link = document.createElement("a");
-            const url = URL.createObjectURL(blob);
-            link.setAttribute("href", url);
-            link.setAttribute("download", `Data_KPI_Eksport_${document.getElementById('filterTahun').value}.csv`);
-            link.style.visibility = 'hidden';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
+function muatTurunCSV() {
+    if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
+
+    const senaraiLajur = dapatkanDefinisiLajurCSV();
+    const bekasCheckbox = document.getElementById('senaraiCheckboxCSV');
+    bekasCheckbox.innerHTML = "";
+
+    senaraiLajur.forEach(col => {
+        bekasCheckbox.innerHTML += `
+            <label class="flex items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:bg-teal-50 cursor-pointer text-xs font-semibold text-gray-700">
+                <input type="checkbox" name="lajurCSV" value="${col.id}" checked onchange="kemaskiniStatusPilihSemuaCSV()" class="w-4 h-4 text-teal-600 rounded">
+                <span>${col.label}</span>
+            </label>
+        `;
+    });
+
+    document.getElementById('pilihSemuaLajurCSV').checked = true;
+    document.getElementById('modalPilihanCSV').classList.remove('hidden');
+    document.getElementById('modalPilihanCSV').classList.add('flex');
+}
+
+function toggleSemuaLajurCSV(checkboxUtama) {
+    const semuaCheckbox = document.querySelectorAll('input[name="lajurCSV"]');
+    semuaCheckbox.forEach(cb => cb.checked = checkboxUtama.checked);
+}
+
+function kemaskiniStatusPilihSemuaCSV() {
+    const semuaCheckbox = Array.from(document.querySelectorAll('input[name="lajurCSV"]'));
+    document.getElementById('pilihSemuaLajurCSV').checked = semuaCheckbox.every(cb => cb.checked);
+}
+
+function prosesMuatTurunCSV() {
+    const idDipilih = Array.from(document.querySelectorAll('input[name="lajurCSV"]:checked')).map(cb => cb.value);
+    if (idDipilih.length === 0) {
+        return alert("⚠️ Sila pilih sekurang-kurangnya satu (1) lajur untuk dimuat turun.");
+    }
+
+    const semuaLajur = dapatkanDefinisiLajurCSV();
+    const lajurAktif = semuaLajur.filter(col => idDipilih.includes(col.id));
+
+    const headers = lajurAktif.map(col => `"${col.label}"`);
+    // Tambah BOM (\uFEFF) supaya aksara UTF-8 dibaca dengan betul dalam Excel
+    let csvContent = "\uFEFF" + headers.join(',') + "\n";
+
+    currentFilteredData.forEach((row, index) => {
+        let baris = lajurAktif.map(col => {
+            let nilai = String(col.getValue(row, index) || "").replace(/"/g, '""');
+            // Gunakan format ="0194866275" untuk medan teks/telefon supaya Excel memaparkan '0' di hadapan
+            if (col.isText && nilai !== "") {
+                return `="${nilai}"`;
+            }
+            return `"${nilai}"`;
+        });
+        csvContent += baris.join(",") + "\n";
+    });
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement("a");
+    const url = URL.createObjectURL(blob);
+    const namaTahun = document.getElementById('filterTahun').value.trim() || "Semua_Tahun";
+    
+    link.setAttribute("href", url);
+    link.setAttribute("download", `Data_KPI_Eksport_${namaTahun}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    tutupModal('modalPilihanCSV');
+}
         
         function muatTurunPDF() {
             if (!perananLayakPDF.includes(userPeranan.toUpperCase())) {
