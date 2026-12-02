@@ -29,27 +29,30 @@
 
     <!-- ================= MENU UTAMA ================= -->
     <nav class="bg-white shadow-md mb-6 border-b border-gray-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16">
-                <div class="flex items-center space-x-6">
+        <div class="w-full max-w-[96%] mx-auto px-2 sm:px-4">
+            <div class="flex justify-between items-center h-16 gap-3">
+                <div class="flex items-center space-x-4 md:space-x-6">
                     <div class="flex-shrink-0 flex items-center gap-2">
                         <span class="text-2xl">🎓</span>
-                        <span class="font-bold text-xl text-blue-700">Sistem Penerbitan</span>
+                        <span class="font-bold text-lg md:text-xl text-blue-700">Sistem Penerbitan</span>
                     </div>
-                    <div class="hidden md:flex space-x-4">
-                        <a href="paparan.html" class="text-gray-600 hover:text-blue-700 hover:bg-blue-50 px-3 py-2 rounded-md text-sm font-semibold transition">Paparan Utama</a>
-                        <a href="#" class="text-blue-700 bg-blue-50 px-3 py-2 rounded-md text-sm font-semibold transition">Rekod Data</a>
+                    <div class="flex items-center">
+                        <a href="paparan.html" class="inline-flex items-center gap-1.5 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 px-3.5 py-2 rounded-lg text-xs md:text-sm font-bold transition shadow-sm">
+                            🏠 Dashboard Utama C-RIE
+                        </a>
                     </div>
                 </div>
-                <!-- Butang Log Masuk -->
+                <!-- Butang Log Keluar -->
                 <div class="flex items-center">
-                    <button id="btnLogMasuk" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-semibold transition">Log Masuk</button>
+                    <button type="button" id="btnLogKeluar" onclick="logKeluarSistem()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg text-xs md:text-sm font-bold transition shadow-sm flex items-center gap-1.5">
+                        🚪 Log Keluar
+                    </button>
                 </div>
             </div>
         </div>
     </nav>
 
-    <div class="max-w-7xl mx-auto px-4 md:px-6 mb-8 space-y-8">
+    <div class="w-full max-w-[96%] mx-auto px-2 md:px-4 mb-8 space-y-8">
         
         <!-- ================= INFO PENGGUNA & SESI ================= -->
         <div id="infoPengguna" class="bg-white p-4 rounded-lg shadow-sm border border-gray-200 flex flex-col md:flex-row justify-between items-center gap-4">
@@ -105,6 +108,18 @@
                     <button type="button" id="btn-prosiding" class="tab-btn md:w-1/3 py-3 px-4 text-center border-b-2 font-semibold text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" onclick="tukarTab('prosiding')">Artikel Akhbar/Majalah/Penulisan Kreatif/eProsiding</button>
                     <button type="button" id="btn-umum" class="tab-btn md:w-1/3 py-3 px-4 text-center border-b-2 font-semibold text-sm transition-colors border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300" onclick="tukarTab('umum')">Penerbitan Umum</button>
                 </div>
+				
+				<!-- BAR KAWALAN ON / OFF PAPARAN BORANG -->
+                <div class="flex items-center justify-between bg-gray-100 px-4 py-2.5 rounded-lg border border-gray-200">
+                    <span class="text-xs font-semibold text-gray-600" id="statusPaparanBorang">
+                        Paparan Borang Input Rekod
+                    </span>
+                    <button type="button" id="btnToggleBorang" onclick="togolPaparanBorang()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-md shadow-sm transition flex items-center gap-1.5">
+                        🔽 Buka Borang Rekod
+                    </button>
+                </div>
+				
+			<div id="bekasKandunganBorang" class="space-y-6 fade-in">
 
                 <!-- KANDUNGAN TABS -->
                 <div class="bg-blue-50/50 p-6 rounded-lg border border-blue-100 mb-6">
@@ -142,7 +157,7 @@
                             </div>
                             <!-- MUAT NAIK FAIL PDF TAB BUKU -->
                             <div class="md:col-span-2 bg-white p-4 rounded-lg border border-blue-200">
-                                <label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF Buku / Bab (Maks 7 MB/fail)</label>
+								<label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF Buku / Bab (Maks 7 MB/fail) <span class="text-red-500">*</span></label>
                                 <input type="file" id="tab1_fail" accept=".pdf" multiple onchange="kendalikanPilihanFail(this, 'buku')" class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                 <!-- WIDGET INTERAKTIF FAIL DIPILIH -->
                                 <div id="tab1_senarai_fail" class="mt-3 space-y-2"></div>
@@ -158,7 +173,7 @@
                         <div class="grid grid-cols-1 gap-6">
                             <!-- Muat naik PDF Artikel Akhbar/Majalah/Penulisan Kreatif -->
                             <div class="bg-white p-4 rounded-lg border border-blue-200">
-                                <label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF (Maks 7 MB/fail)</label>
+								<label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF (Maks 7 MB/fail) <span class="text-red-500">*</span></label>
                                 <input type="file" id="tab2_fail" accept=".pdf" multiple onchange="kendalikanPilihanFail(this, 'prosiding')" class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                 <!-- WIDGET INTERAKTIF FAIL DIPILIH -->
                                 <div id="tab2_senarai_fail" class="mt-3 space-y-2"></div>
@@ -196,7 +211,7 @@
                             </div>
                             <!-- MUAT NAIK FAIL PDF TAB PENERBITAN UMUM -->
                             <div class="md:col-span-2 bg-white p-4 rounded-lg border border-blue-200">
-                                <label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF Penerbitan Umum (Maks 7 MB/fail)</label>
+                                <label class="block text-sm font-semibold text-gray-800 mb-1">📄 Muat Naik Dokumen PDF Penerbitan Umum (Maks 7 MB/fail) <span class="text-red-500">*</span></label>
                                 <input type="file" id="tab3_fail" accept=".pdf" multiple onchange="kendalikanPilihanFail(this, 'umum')" class="w-full text-sm text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
                                 <!-- WIDGET INTERAKTIF FAIL DIPILIH -->
                                 <div id="tab3_senarai_fail" class="mt-3 space-y-2"></div>
@@ -275,6 +290,13 @@
                 </div>
 
                 <div id="bekasAhli" class="space-y-4 pt-2"></div>
+				
+				<!-- RUANGAN RUJUKAN ULASAN PENILAI (DIKUNCI UNTUK PENGGUNA BIASA) -->
+<div id="bekasUlasanBorang" class="hidden bg-amber-50 border border-amber-300 rounded-lg p-4 space-y-2 fade-in">
+    <label class="block text-sm font-bold text-amber-900">💬 Ulasan / Catatan Penambahbaikan daripada Penilai</label>
+    <textarea id="inputUlasanBorang" rows="3" readonly class="w-full px-3 py-2 text-sm border border-amber-300 rounded-lg bg-gray-100 text-gray-700 cursor-not-allowed outline-none" placeholder="Tiada ulasan direkodkan."></textarea>
+    <p id="notaUlasanBorang" class="text-xs text-amber-800">* Ruangan ini dikunci. Sila buat pembetulan pada maklumat di atas dan tekan "Kemaskini Rekod" untuk menghantar semula pengesahan.</p>
+</div>
 
                 <div class="flex items-center justify-end gap-4 border-t pt-6 mt-6">
                     <span id="mesejStatus" class="text-sm font-medium hidden"></span>
@@ -284,6 +306,7 @@
                 </div>
             </form>
         </div>
+	</div>
 
         <!-- ================= BAHAGIAN JADUAL REKOD ================= -->
         <div class="bg-white rounded-2xl shadow-xl overflow-hidden">
@@ -331,7 +354,8 @@
                             <th class="p-4">Maklumat Ketua</th>
                             <th class="p-4">Butiran Spesifik / Fail Dokumen</th>
                             <th class="p-4">Status & Pengesahan</th>
-                            <th class="p-4 text-center">Tindakan</th>
+                            <th class="p-4">Ulasan</th>
+							<th class="p-4 text-center">Tindakan</th>
                         </tr>
                     </thead>
                     <tbody id="jadualBody" class="divide-y divide-gray-200 text-sm text-gray-700">
@@ -410,6 +434,41 @@
             </div>
         </div>
     </div>
+	
+	<!-- ================= 🌟 MODAL INPUT ULASAN PENILAI ================= -->
+<div id="modalUlasan" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 fade-in">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-4">
+        <div class="flex items-center justify-between border-b pb-3">
+            <div class="flex items-center gap-2">
+                <span class="text-2xl">💬</span>
+                <h3 class="text-lg font-bold text-gray-800">Ulasan & Pemulangan Rekod</h3>
+            </div>
+            <button type="button" onclick="tutupModalUlasan()" class="text-gray-400 hover:text-gray-600 font-bold">✖</button>
+        </div>
+        
+        <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg">
+            <p class="text-[11px] font-semibold text-blue-700 uppercase">Tajuk Penerbitan:</p>
+            <p id="tajukRekodUlasan" class="text-xs font-bold text-gray-800 mt-0.5 line-clamp-2">-</p>
+        </div>
+
+        <input type="hidden" id="ulasanRowIndex" value="">
+
+        <div>
+            <label for="teksUlasanInput" class="block text-xs font-bold text-gray-700 mb-1">Masukkan Ulasan / Pembetulan Diperlukan <span class="text-red-500">*</span></label>
+            <textarea id="teksUlasanInput" rows="4" class="w-full px-3 py-2 text-sm border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none" placeholder="Nyatakan sebab pemulangan atau perkara yang perlu dibaiki oleh penyelidik..."></textarea>
+            <p class="text-[11px] text-amber-700 mt-1">⚠️ Status rekod akan ditukar secara automatik kepada <b>BAIKI SEMULA</b> selepas ulasan dihantar.</p>
+        </div>
+
+        <div class="flex justify-end gap-3 pt-2 border-t">
+            <button type="button" onclick="tutupModalUlasan()" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
+                Batal
+            </button>
+            <button type="button" id="btnHantarUlasan" onclick="hantarUlasanRekod()" class="px-5 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl text-xs shadow-md transition">
+                Hantar Ulasan 📤
+            </button>
+        </div>
+    </div>
+</div>
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec";
@@ -448,18 +507,19 @@
             return null;
         };
 
+        function logKeluarSistem() {
+            if (confirm("Adakah anda pasti untuk log keluar daripada sistem?")) {
+                sessionStorage.clear();
+                window.location.href = "paparan.html";
+            }
+        }
+
         document.addEventListener("DOMContentLoaded", async function() {
             const sudahLogin = sessionStorage.getItem("userLulus") === "YA";
             const perananPengguna = (sessionStorage.getItem("peranan") || "PENGGUNA BIASA").trim().toUpperCase();
             const jabatanPengguna = (sessionStorage.getItem("jabatan") || "SEMUA JABATAN").trim().toUpperCase();
 
             if (sudahLogin) {
-                const btnLogMasuk = document.getElementById('btnLogMasuk');
-                if (btnLogMasuk) {
-                    btnLogMasuk.classList.add('hidden');
-                    btnLogMasuk.style.display = 'none';
-                }
-
                 document.getElementById('kawalanSimulasi').style.display = 'none';
                 document.getElementById('paparanLogMasuk').innerHTML = `<b>${perananPengguna}</b> | ${jabatanPengguna}`;
                 document.getElementById('perananPengguna').innerHTML = `<option value="${perananPengguna}">${perananPengguna}</option>`;
@@ -467,7 +527,7 @@
             } else {
                 kemaskiniPaparanLogMasuk();
             }
-
+            tetapkanPaparanBorangIkutPeranan();
             await muatJabatanSistem();
             muatTurunData();
         });
@@ -506,6 +566,7 @@
             const jabatan = document.getElementById('jabatanPengguna').value;
             document.getElementById('paparanLogMasuk').innerHTML = `<b>${peranan}</b> | ${jabatan}`;
             semakPaparanButangMuatTurun();
+            tetapkanPaparanBorangIkutPeranan();
         }
 
         // 🌟 SEMAK HAK AKSES DAN PAPARKAN BUTANG DOWNLOAD DOKUMEN
@@ -701,168 +762,246 @@
         }
 
         async function muatTurunData() {
-            const tbody = document.getElementById('jadualBody');
-            tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-gray-500">Memuatkan data terkini... ⏳</td></tr>';
+    const tbody = document.getElementById('jadualBody');
+    tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-gray-500">Memuatkan data terkini... ⏳</td></tr>';
 
-            const katSemasa = document.getElementById('kategoriPenerbitan').value;
+    const katSemasa = document.getElementById('kategoriPenerbitan').value;
 
-            try {
-                const response = await fetch(`${SCRIPT_URL}?kategori=${katSemasa}`);
-                const result = await response.json(); 
-                let dataDiterima = Array.isArray(result) ? result : (result.data || []);
-                semuaData = [...dataDiterima].reverse(); 
-                
-                // Mesti menggunakan `tapisJadual()` bagi memohon sebarang filter selepas data dimuat turun
-                tapisJadual();
-            } catch (error) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-red-500">Gagal memuatkan data pangkalan.</td></tr>';
-                kemaskiniKawalanPaginasi(0, 0, 0, 1);
-            }
-        }
+    try {
+        const response = await fetch(`${SCRIPT_URL}?kategori=${katSemasa}`);
+        const result = await response.json(); 
+        let dataDiterima = Array.isArray(result) ? result : (result.data || []);
+        semuaData = [...dataDiterima].reverse(); 
+        
+        tapisJadual();
+    } catch (error) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-red-500">Gagal memuatkan data pangkalan.</td></tr>';
+        kemaskiniKawalanPaginasi(0, 0, 0, 1);
+    }
+}
 
         function paparJadual(data) {
-            const tbody = document.getElementById('jadualBody');
-            const perananSemasa = document.getElementById('perananPengguna').value;
-            const katSemasa = document.getElementById('kategoriPenerbitan').value;
-            
-            const perananSah = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
-            const bolehUrus = perananSah.includes(perananSemasa);
+    const tbody = document.getElementById('jadualBody');
+    const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
+    const katSemasa = document.getElementById('kategoriPenerbitan').value;
+    
+    const perananSah = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
+    const bolehUrus = perananSah.includes(perananSemasa);
 
-            semakPaparanButangMuatTurun();
+    semakPaparanButangMuatTurun();
 
-            tbody.innerHTML = '';
-            
-            const jumlahRekod = data.length;
-            if (jumlahRekod === 0) {
-                tbody.innerHTML = '<tr><td colspan="7" class="text-center py-6 text-gray-500">Tiada rekod dijumpai.</td></tr>';
-                kemaskiniKawalanPaginasi(0, 0, 0, 1);
-                return;
+    tbody.innerHTML = '';
+    
+    const jumlahRekod = data.length;
+    if (jumlahRekod === 0) {
+        tbody.innerHTML = '<tr><td colspan="8" class="text-center py-6 text-gray-500">Tiada rekod dijumpai.</td></tr>';
+        kemaskiniKawalanPaginasi(0, 0, 0, 1);
+        return;
+    }
+
+    const jumlahHalaman = Math.ceil(jumlahRekod / rekodSetiapHalaman) || 1;
+    if (halamanSemasa > jumlahHalaman) halamanSemasa = jumlahHalaman;
+    if (halamanSemasa < 1) halamanSemasa = 1;
+
+    const mula = (halamanSemasa - 1) * rekodSetiapHalaman;
+    const tamat = Math.min(mula + rekodSetiapHalaman, jumlahRekod);
+    const dataHalaman = data.slice(mula, tamat);
+
+    dataHalaman.forEach((row) => {
+        const statusTeks = (row.Status_Pengesahan || 'Menunggu Pengesahan').toString().trim();
+        const statusUpper = statusTeks.toUpperCase();
+        const isDisahkan = (statusUpper === 'DISAHKAN');
+        const isBaikiSemula = (statusUpper === 'BAIKI SEMULA');
+
+        let badgeSah = 'bg-orange-100 text-orange-800 border-orange-300';
+        if (isDisahkan) {
+            badgeSah = 'bg-green-100 text-green-800 border-green-300';
+        } else if (isBaikiSemula) {
+            badgeSah = 'bg-red-100 text-red-800 border-red-300';
+        }
+        
+        let butangSahkan = '';
+        if (!isDisahkan && bolehUrus) {
+            butangSahkan = `<button onclick="sahkanRekod(${row.Row_Index}, this)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Sahkan</button>`;
+        }
+
+        // Butang Ulasan hanya dipaparkan kepada 4 peranan pengurusan
+        let butangUlasan = '';
+        if (bolehUrus) {
+            butangUlasan = `<button onclick="bukaModalUlasan(${row.Row_Index})" class="bg-purple-600 hover:bg-purple-700 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">💬 Ulasan</button>`;
+        }
+
+        let butangEdit = `<button onclick="semakICDanEdit(${row.Row_Index})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Edit</button>`;
+        
+        let butangPadam = '';
+        if (bolehUrus) {
+            butangPadam = `<button onclick="padamRekod(${row.Row_Index}, this)" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Padam</button>`;
+        }
+
+        // Paparan nilai lajur ULASAN
+        const ulasanTeks = cariKunci(row, 'ULASAN', 'Ulasan') || '';
+        const paparanUlasan = ulasanTeks 
+            ? `<div class="bg-amber-50 border border-amber-200 text-amber-900 text-xs p-2 rounded-lg max-w-[220px] whitespace-pre-wrap">${ulasanTeks}</div>` 
+            : `<span class="text-gray-400 text-xs italic">-</span>`;
+
+        let pautanDokumenHTML = '';
+        const url1 = cariKunci(row, 'Url_Fail1', 'URL_Fail1', 'Fail_1');
+        const url2 = cariKunci(row, 'Url_Fail2', 'URL_Fail2', 'Fail_2');
+        
+        if (url1 || url2) {
+            pautanDokumenHTML += `<div class="mt-2 space-y-1">`;
+            if (url1) pautanDokumenHTML += `<a href="${url1}" target="_blank" class="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded">📄 Fail Dokumen 1 ↗</a>`;
+            if (url2) pautanDokumenHTML += `<a href="${url2}" target="_blank" class="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded ml-1">📄 Fail Dokumen 2 ↗</a>`;
+            pautanDokumenHTML += `</div>`;
+        }
+
+        const kodIdPapar = cariKunci(row, 'KOD_ID', 'Kod_ID', 'KOD ID') || '-';
+        
+        const doiUrlPapar = cariKunci(row, 'DOI_URL', 'DOI/URL', 'DOI', 'URL') || '';
+        let paparanDoi = '';
+        if (doiUrlPapar) {
+            let linkHref = doiUrlPapar.startsWith('http') ? doiUrlPapar : `https://${doiUrlPapar}`;
+            paparanDoi = `<div class="mt-1.5"><a href="${linkHref}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 px-2 py-0.5 rounded transition">🔗 ${doiUrlPapar} ↗</a></div>`;
+        }
+
+        let senaraiAhliHTML = '';
+        const bilAhli = parseInt(row.Bilangan_Ahli) || 0;
+        if (bilAhli > 0 && row.Senarai_Ahli) {
+            let paparanAhli = [];
+            try {
+                const ahliArrayJSON = JSON.parse(row.Senarai_Ahli);
+                for (let i = 0; i < bilAhli; i++) {
+                    if (ahliArrayJSON[i] && ahliArrayJSON[i].nama) {
+                        paparanAhli.push(`${ahliArrayJSON[i].nama} <br><span class="text-[10px] text-gray-500">(${ahliArrayJSON[i].peranan || '-'} | ${ahliArrayJSON[i].jabatan || '-'})</span>`);
+                    }
+                }
+            } catch (e) {
+                const ahliArray = row.Senarai_Ahli.split(" | ");
+                paparanAhli = ahliArray;
             }
 
-            const jumlahHalaman = Math.ceil(jumlahRekod / rekodSetiapHalaman) || 1;
-            if (halamanSemasa > jumlahHalaman) halamanSemasa = jumlahHalaman;
-            if (halamanSemasa < 1) halamanSemasa = 1;
-
-            const mula = (halamanSemasa - 1) * rekodSetiapHalaman;
-            const tamat = Math.min(mula + rekodSetiapHalaman, jumlahRekod);
-            const dataHalaman = data.slice(mula, tamat);
-
-            dataHalaman.forEach((row) => {
-                const isDisahkan = (row.Status_Pengesahan === 'Disahkan');
-                let badgeSah = isDisahkan ? 'bg-green-100 text-green-800 border-green-300' : 'bg-orange-100 text-orange-800 border-orange-300';
-                
-                let butangSahkan = '';
-                if (!isDisahkan && bolehUrus) {
-                    butangSahkan = `<button onclick="sahkanRekod(${row.Row_Index}, this)" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Sahkan</button>`;
-                } else if (isDisahkan) {
-                    butangSahkan = `<span class="text-green-600 text-xs font-semibold block text-center mb-1 w-full">Telah Disahkan</span>`;
-                }
-
-                let butangEdit = `<button onclick="semakICDanEdit(${row.Row_Index})" class="bg-amber-500 hover:bg-amber-600 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Edit</button>`;
-                
-                let butangPadam = '';
-                if (bolehUrus) {
-                    butangPadam = `<button onclick="padamRekod(${row.Row_Index}, this)" class="bg-red-500 hover:bg-red-600 text-white text-xs px-3 py-1.5 rounded shadow w-full md:w-auto">Padam</button>`;
-                }
-
-                let pautanDokumenHTML = '';
-                const url1 = cariKunci(row, 'Url_Fail1', 'URL_Fail1', 'Fail_1');
-                const url2 = cariKunci(row, 'Url_Fail2', 'URL_Fail2', 'Fail_2');
-                
-                if (url1 || url2) {
-                    pautanDokumenHTML += `<div class="mt-2 space-y-1">`;
-                    if (url1) pautanDokumenHTML += `<a href="${url1}" target="_blank" class="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded">📄 Fail Dokumen 1 ↗</a>`;
-                    if (url2) pautanDokumenHTML += `<a href="${url2}" target="_blank" class="inline-flex items-center gap-1 text-xs text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 px-2 py-0.5 rounded ml-1">📄 Fail Dokumen 2 ↗</a>`;
-                    pautanDokumenHTML += `</div>`;
-                }
-
-                // TAMBAH BAIK: Gunakan cariKunci untuk KOD_ID supaya lebih dinamik
-                const kodIdPapar = cariKunci(row, 'KOD_ID', 'Kod_ID', 'KOD ID') || '-';
-                
-                // =======================================================
-                // TAMBAH BAIK: TANGKAP DAN PAPARKAN DOI / URL
-                // =======================================================
-                const doiUrlPapar = cariKunci(row, 'DOI_URL', 'DOI/URL', 'DOI', 'URL') || '';
-                let paparanDoi = '';
-                if (doiUrlPapar) {
-                    let linkHref = doiUrlPapar.startsWith('http') ? doiUrlPapar : `https://${doiUrlPapar}`;
-                    paparanDoi = `<div class="mt-1.5"><a href="${linkHref}" target="_blank" class="inline-flex items-center gap-1 text-[11px] text-blue-600 bg-blue-50 border border-blue-200 hover:bg-blue-100 px-2 py-0.5 rounded transition">🔗 ${doiUrlPapar} ↗</a></div>`;
-                }
-
-                // =======================================================
-                // TAMBAH BAIK: TANGKAP DAN PAPARKAN SENARAI AHLI PADA MAKLUMAT KETUA
-                // =======================================================
-                let senaraiAhliHTML = '';
-                const bilAhli = parseInt(row.Bilangan_Ahli) || 0;
-                if (bilAhli > 0 && row.Senarai_Ahli) {
-                    let paparanAhli = [];
-                    try {
-                        const ahliArrayJSON = JSON.parse(row.Senarai_Ahli);
-                        for (let i = 0; i < bilAhli; i++) {
-                            if (ahliArrayJSON[i] && ahliArrayJSON[i].nama) {
-                                paparanAhli.push(`${ahliArrayJSON[i].nama} <br><span class="text-[10px] text-gray-500">(${ahliArrayJSON[i].peranan || '-'} | ${ahliArrayJSON[i].jabatan || '-'})</span>`);
-                            }
-                        }
-                    } catch (e) {
-                        const ahliArray = row.Senarai_Ahli.split(" | ");
-                        paparanAhli = ahliArray;
-                    }
-
-                    if (paparanAhli.length > 0) {
-                        senaraiAhliHTML = `<div class="mt-2 text-xs text-gray-600 border-t pt-1 border-gray-200">
-                            <span class="font-semibold block mb-1">Senarai Ahli:</span>
-                            <ul class="list-decimal pl-4 space-y-1">
-                                ${paparanAhli.map(ahli => `<li>${ahli}</li>`).join('')}
-                            </ul>
-                        </div>`;
-                    }
-                }
-
-                let butiranSpesifik = '-';
-                if (katSemasa === 'buku') {
-                    butiranSpesifik = `<b>Penerbit:</b> ${row.Penerbit || '-'}<br><span class="text-xs text-gray-500"><b>Bab:</b> ${row.Nama_Bab || '-'} (${row.Mukasurat || '-'} ms)</span>${pautanDokumenHTML}`;
-                } else if (katSemasa === 'prosiding') {
-                    butiranSpesifik = `<span class="font-semibold text-blue-700">📑 Dokumen Artikel Akhbar/Majalah/Penulisan Kreatif</span><br><span class="text-xs text-gray-500">Status Fail: ${url1 ? 'Telah Dimuat Naik' : 'Tiada Fail'}</span>${pautanDokumenHTML}`;
-                } else if (katSemasa === 'umum') {
-                    butiranSpesifik = `<b>Jenis:</b> ${row.Jenis_Penerbitan || '-'}<br><span class="text-xs text-gray-500"><b>Penerbit:</b> ${row.Penerbit || '-'} | <b>Peringkat:</b> ${row.Peringkat_Penerbitan || '-'}</span>${pautanDokumenHTML}`;
-                }
-
-                tbody.insertAdjacentHTML('beforeend', `
-                    <tr class="hover:bg-blue-50/50 transition border-b border-gray-100">
-                        <td class="p-4 text-xs text-gray-500">${row.Timestamp || '-'}</td>
-                        <td class="p-4 font-semibold text-gray-800">${row.Jabatan || '-'}</td>
-                        <td class="p-4 font-medium text-gray-900">
-                            <span class="bg-purple-100 text-purple-800 text-[10px] px-2 py-0.5 rounded font-mono font-bold mr-1">ID: ${kodIdPapar}</span><br>
-                            ${row.Tajuk || '-'}<br>
-                            <span class="text-xs text-gray-500 font-normal">Tahun: ${row.Tahun} | ISSN/ISBN: ${row.ISSN_ISBN || 'Tiada'}</span>
-                            ${paparanDoi} <!-- 🌟 DOI/URL DISISIP DI SINI -->
-                        </td>
-                        <td class="p-4 text-sm text-gray-700 align-top">
-                            <b>${row.Ketua || '-'}</b>
-                            ${senaraiAhliHTML}
-                        </td>
-                        <td class="p-4 text-xs text-gray-700">
-                            ${butiranSpesifik}
-                        </td>
-                        <td class="p-4 whitespace-nowrap">
-                            <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeSah}">
-                                ${row.Status_Pengesahan || 'Menunggu Pengesahan'}
-                            </span>
-                            <div class="text-[10px] text-gray-400 mt-1">${row.Disahkan_Oleh || ''}</div>
-                        </td>
-                        <td class="p-4">
-                            <div class="flex flex-wrap items-center justify-center gap-1.5">
-                                ${butangSahkan}
-                                ${butangEdit}
-                                ${butangPadam}
-                            </div>
-                        </td>
-                    </tr>
-                `);
-            });
-
-            kemaskiniKawalanPaginasi(mula + 1, tamat, jumlahRekod, jumlahHalaman);
+            if (paparanAhli.length > 0) {
+                senaraiAhliHTML = `<div class="mt-2 text-xs text-gray-600 border-t pt-1 border-gray-200">
+                    <span class="font-semibold block mb-1">Senarai Ahli:</span>
+                    <ul class="list-decimal pl-4 space-y-1">
+                        ${paparanAhli.map(ahli => `<li>${ahli}</li>`).join('')}
+                    </ul>
+                </div>`;
+            }
         }
+
+        let butiranSpesifik = '-';
+        if (katSemasa === 'buku') {
+            butiranSpesifik = `<b>Penerbit:</b> ${row.Penerbit || '-'}<br><span class="text-xs text-gray-500"><b>Bab:</b> ${row.Nama_Bab || '-'} (${row.Mukasurat || '-'} ms)</span>${pautanDokumenHTML}`;
+        } else if (katSemasa === 'prosiding') {
+            butiranSpesifik = `<span class="font-semibold text-blue-700">📑 Dokumen Artikel Akhbar/Majalah/Penulisan Kreatif</span><br><span class="text-xs text-gray-500">Status Fail: ${url1 ? 'Telah Dimuat Naik' : 'Tiada Fail'}</span>${pautanDokumenHTML}`;
+        } else if (katSemasa === 'umum') {
+            butiranSpesifik = `<b>Jenis:</b> ${row.Jenis_Penerbitan || '-'}<br><span class="text-xs text-gray-500"><b>Penerbit:</b> ${row.Penerbit || '-'} | <b>Peringkat:</b> ${row.Peringkat_Penerbitan || '-'}</span>${pautanDokumenHTML}`;
+        }
+
+        tbody.insertAdjacentHTML('beforeend', `
+            <tr class="hover:bg-blue-50/50 transition border-b border-gray-100">
+                <td class="p-4 text-xs text-gray-500">${row.Timestamp || '-'}</td>
+                <td class="p-4 font-semibold text-gray-800">${row.Jabatan || '-'}</td>
+                <td class="p-4 font-medium text-gray-900">
+                    <span class="bg-purple-100 text-purple-800 text-[10px] px-2 py-0.5 rounded font-mono font-bold mr-1">ID: ${kodIdPapar}</span><br>
+                    ${row.Tajuk || '-'}<br>
+                    <span class="text-xs text-gray-500 font-normal">Tahun: ${row.Tahun} | ISSN/ISBN: ${row.ISSN_ISBN || 'Tiada'}</span>
+                    ${paparanDoi}
+                </td>
+                <td class="p-4 text-sm text-gray-700 align-top">
+                    <b>${row.Ketua || '-'}</b>
+                    ${senaraiAhliHTML}
+                </td>
+                <td class="p-4 text-xs text-gray-700">
+                    ${butiranSpesifik}
+                </td>
+                <td class="p-4 whitespace-nowrap">
+                    <span class="px-2.5 py-1 rounded-full text-xs font-semibold border ${badgeSah}">
+                        ${statusTeks}
+                    </span>
+                    <div class="text-[10px] text-gray-400 mt-1">${row.Disahkan_Oleh || ''}</div>
+                </td>
+                <td class="p-4 align-top">
+                    ${paparanUlasan}
+                </td>
+                <td class="p-4">
+                    <div class="flex flex-wrap items-center justify-center gap-1.5">
+                        ${butangSahkan}
+                        ${butangUlasan}
+                        ${butangEdit}
+                        ${butangPadam}
+                    </div>
+                </td>
+            </tr>
+        `);
+    });
+
+    kemaskiniKawalanPaginasi(mula + 1, tamat, jumlahRekod, jumlahHalaman);
+}
+// ==============================================================================
+// FUNGSI KAWALAN MODAL ULASAN
+// ==============================================================================
+function bukaModalUlasan(rowIndex) {
+    const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
+    const perananSah = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
+    if (!perananSah.includes(perananSemasa)) {
+        alert("Anda tidak mempunyai kebenaran untuk memberi ulasan.");
+        return;
+    }
+
+    const rekod = semuaData.find(r => r.Row_Index === rowIndex);
+    if (!rekod) return alert("Rekod tidak dijumpai.");
+
+    document.getElementById('ulasanRowIndex').value = rowIndex;
+    document.getElementById('tajukRekodUlasan').innerText = rekod.Tajuk || '-';
+    document.getElementById('teksUlasanInput').value = cariKunci(rekod, 'ULASAN', 'Ulasan') || '';
+    document.getElementById('modalUlasan').classList.remove('hidden');
+}
+
+function tutupModalUlasan() {
+    document.getElementById('modalUlasan').classList.add('hidden');
+    document.getElementById('ulasanRowIndex').value = '';
+    document.getElementById('teksUlasanInput').value = '';
+}
+
+function hantarUlasanRekod() {
+    const rowIndex = document.getElementById('ulasanRowIndex').value;
+    const teksUlasan = document.getElementById('teksUlasanInput').value.trim();
+    const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
+    const katSemasa = document.getElementById('kategoriPenerbitan').value;
+    const btnHantar = document.getElementById('btnHantarUlasan');
+
+    if (!teksUlasan) {
+        alert("Sila masukkan ulasan sebelum menghantar.");
+        return;
+    }
+
+    btnHantar.disabled = true;
+    btnHantar.innerText = "Menghantar... ⏳";
+
+    const formData = new FormData();
+    formData.append("action", "ulasanPenerbitan");
+    formData.append("Row_Index", rowIndex);
+    formData.append("Kategori_Penerbitan", katSemasa);
+    formData.append("Peranan_Pengguna", perananSemasa);
+    formData.append("ULASAN", teksUlasan);
+
+    fetch(SCRIPT_URL, {
+        method: 'POST',
+        body: formData,
+        mode: 'no-cors'
+    }).then(() => {
+        tutupModalUlasan();
+        setTimeout(() => muatTurunData(), 1200);
+    }).catch(err => {
+        console.error("Ralat hantar ulasan:", err);
+        alert("Gagal menghantar ulasan.");
+    }).finally(() => {
+        btnHantar.disabled = false;
+        btnHantar.innerText = "Hantar Ulasan 📤";
+    });
+}
 
         function kemaskiniKawalanPaginasi(mula, tamat, total, totalPage) {
             document.getElementById('infoPaginasi').innerText = `Menunjukkan ${total === 0 ? 0 : mula} hingga ${tamat} daripada ${total} rekod`;
@@ -886,142 +1025,171 @@
             }
         }
 
-        function semakICDanEdit(rowIndex) {
-            const rekod = semuaData.find(r => r.Row_Index === rowIndex);
-            if (!rekod) return alert("Rekod tidak dijumpai dalam ingatan sistem.");
+        // ==============================================================================
+// KEMASKINI FUNGSI EDIT & BATAL EDIT (KAWALAN MEDAN ULASAN)
+// ==============================================================================
+function semakICDanEdit(rowIndex) {
+    const rekod = semuaData.find(r => r.Row_Index === rowIndex);
+    if (!rekod) return alert("Rekod tidak dijumpai dalam ingatan sistem.");
 
-            const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
-            const perananPengecualian = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
-            
-            let isSahBypass = false;
+    const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
+    const perananPengecualian = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
+    const bolehUrus = perananPengecualian.includes(perananSemasa);
+    
+    let isSahBypass = false;
 
-            if (perananPengecualian.includes(perananSemasa)) {
-                isSahBypass = true;
+    if (bolehUrus) {
+        isSahBypass = true;
+    } else {
+        const icDimasukkan = prompt(`Sila masukkan No. IC Ketua Penyelidik untuk kemaskini rekod:\n"${rekod.Tajuk}"`);
+        if (icDimasukkan === null) return; 
+
+        if (icDimasukkan.trim() === rekod.IC_Ketua.toString().trim()) {
+            isSahBypass = true;
+            alert("Pengesahan IC Berjaya. Anda boleh mula menyunting rekod.");
+        } else {
+            alert("Ralat! No. IC yang dimasukkan tidak sepadan dengan rekod ini.");
+            return;
+        }
+    }
+
+    if (isSahBypass) {
+        togolPaparanBorang(true); // Buka borang secara automatik semasa mode Edit
+        document.getElementById('tindakanBorang').value = "edit";
+        document.getElementById('rowIndexSemasa').value = rowIndex;
+        document.getElementById('kodIdSemasa').value = rekod.KOD_ID || rekod.Kod_ID || "";
+        document.getElementById('btnHantar').innerHTML = "Kemaskini Rekod 📝";
+        document.getElementById('btnHantar').classList.replace("bg-blue-600", "bg-yellow-500");
+        document.getElementById('btnHantar').classList.replace("hover:bg-blue-700", "hover:bg-yellow-600");
+        
+        document.getElementById('tajukBorang').innerText = "Kemaskini Rekod Penerbitan";
+        document.getElementById('subTajukBorang').innerText = "Sila sunting butiran yang perlu dikemaskini. Penghantaran semula oleh pengguna akan menetapkan status kepada Menunggu Pengesahan.";
+        document.getElementById('btnBatalEdit').classList.remove("hidden");
+
+        // Papar & kunci medan ulasan mengikut peranan pengguna
+        const ulasanSediaAda = cariKunci(rekod, 'ULASAN', 'Ulasan') || "";
+        const bekasUlasan = document.getElementById('bekasUlasanBorang');
+        const inputUlasan = document.getElementById('inputUlasanBorang');
+        const notaUlasan = document.getElementById('notaUlasanBorang');
+
+        if (ulasanSediaAda || bolehUrus) {
+            bekasUlasan.classList.remove('hidden');
+            inputUlasan.value = ulasanSediaAda;
+            if (bolehUrus) {
+                inputUlasan.removeAttribute('readonly');
+                inputUlasan.classList.remove('bg-gray-100', 'text-gray-700', 'cursor-not-allowed');
+                inputUlasan.classList.add('bg-white', 'text-gray-900');
+                notaUlasan.innerText = "* Anda log masuk sebagai peranan pengurusan dan dibenarkan mengemaskini ulasan ini.";
             } else {
-                const icDimasukkan = prompt(`Sila masukkan No. IC Ketua Penyelidik untuk kemaskini rekod:\n"${rekod.Tajuk}"`);
-                if (icDimasukkan === null) return; 
-
-                if (icDimasukkan.trim() === rekod.IC_Ketua.toString().trim()) {
-                    isSahBypass = true;
-                    alert("Pengesahan IC Berjaya. Anda boleh mula menyunting rekod.");
-                } else {
-                    alert("Ralat! No. IC yang dimasukkan tidak sepadan dengan rekod ini.");
-                    return;
-                }
+                inputUlasan.setAttribute('readonly', true);
+                inputUlasan.classList.add('bg-gray-100', 'text-gray-700', 'cursor-not-allowed');
+                inputUlasan.classList.remove('bg-white', 'text-gray-900');
+                notaUlasan.innerText = "* Ruangan ini dikunci. Sila buat pembetulan pada maklumat di atas dan tekan 'Kemaskini Rekod' untuk menghantar semula pengesahan.";
             }
+        } else {
+            bekasUlasan.classList.add('hidden');
+        }
 
-            if (isSahBypass) {
-                document.getElementById('tindakanBorang').value = "edit";
-                document.getElementById('rowIndexSemasa').value = rowIndex;
-                document.getElementById('kodIdSemasa').value = rekod.KOD_ID || rekod.Kod_ID || "";
-                document.getElementById('btnHantar').innerHTML = "Kemaskini Rekod 📝";
-                document.getElementById('btnHantar').classList.replace("bg-blue-600", "bg-yellow-500");
-                document.getElementById('btnHantar').classList.replace("hover:bg-blue-700", "hover:bg-yellow-600");
-                
-                document.getElementById('tajukBorang').innerText = "Kemaskini Rekod Penerbitan";
-                document.getElementById('subTajukBorang').innerText = "Sila sunting butiran yang perlu dikemaskini. Status akan direset kepada Menunggu Pengesahan.";
-                document.getElementById('btnBatalEdit').classList.remove("hidden");
+        document.getElementById('jabatanUtama').value = rekod.Jabatan || "";
+        document.getElementById('tahun').value = rekod.Tahun || "";
+        document.getElementById('bahasa').value = rekod.Bahasa || "";
+        document.getElementById('doiUrl').value = cariKunci(rekod, 'DOI_URL', 'DOI/URL', 'DOI', 'doiUrl') || "";
+        document.getElementById('issnIsbn').value = rekod.ISSN_ISBN || "";
+        document.getElementById('tajuk').value = rekod.Tajuk || "";
+        document.getElementById('ketua').value = rekod.Ketua || "";
+        document.getElementById('icKetua').value = rekod.IC_Ketua || "";
 
-                document.getElementById('jabatanUtama').value = rekod.Jabatan || "";
-                document.getElementById('tahun').value = rekod.Tahun || "";
-                // Status automatik direset / ditetapkan kepada Diterbitkan tidak dapat diubah kerana attribute readonly
-                document.getElementById('bahasa').value = rekod.Bahasa || "";
-                
-                // TAMBAH BAIK: Gunakan cariKunci untuk membaca medan DOI / URL yang tersimpan dalam Sheet
-                document.getElementById('doiUrl').value = cariKunci(rekod, 'DOI_URL', 'DOI/URL', 'DOI', 'doiUrl') || "";
-                
-                document.getElementById('issnIsbn').value = rekod.ISSN_ISBN || "";
-                document.getElementById('tajuk').value = rekod.Tajuk || "";
-                document.getElementById('ketua').value = rekod.Ketua || "";
-                document.getElementById('icKetua').value = rekod.IC_Ketua || "";
+        const kat = document.getElementById('kategoriPenerbitan').value;
+        if (kat === 'buku') {
+            if (document.getElementById('tab1_penerbit')) document.getElementById('tab1_penerbit').value = rekod.Penerbit || "";
+            if (document.getElementById('tab1_peringkat')) document.getElementById('tab1_peringkat').value = rekod.Peringkat_Sebaran || "ANTARABANGSA";
+            if (document.getElementById('tab1_bentuk')) document.getElementById('tab1_bentuk').value = rekod.Bentuk_Penerbitan || "CETAK";
+            if (document.getElementById('tab1_namaBab')) document.getElementById('tab1_namaBab').value = rekod.Nama_Bab || "";
+            if (document.getElementById('tab1_mukasurat')) document.getElementById('tab1_mukasurat').value = rekod.Mukasurat || "";
+        } else if (kat === 'umum') {
+            if (document.getElementById('tab3_peringkat')) document.getElementById('tab3_peringkat').value = rekod.Peringkat_Penerbitan || "ANTARABANGSA";
+            if (document.getElementById('tab3_jenis')) document.getElementById('tab3_jenis').value = rekod.Jenis_Penerbitan || "MONOGRAF";
+            if (document.getElementById('tab3_tarikhPenerbitan')) document.getElementById('tab3_tarikhPenerbitan').value = rekod.Tarikh_Penerbitan || "";
+            if (document.getElementById('tab3_penerbit')) document.getElementById('tab3_penerbit').value = rekod.Penerbit || "";
+        }
 
-                const kat = document.getElementById('kategoriPenerbitan').value;
-                if (kat === 'buku') {
-                    if (document.getElementById('tab1_penerbit')) document.getElementById('tab1_penerbit').value = rekod.Penerbit || "";
-                    if (document.getElementById('tab1_peringkat')) document.getElementById('tab1_peringkat').value = rekod.Peringkat_Sebaran || "ANTARABANGSA";
-                    if (document.getElementById('tab1_bentuk')) document.getElementById('tab1_bentuk').value = rekod.Bentuk_Penerbitan || "CETAK";
-                    if (document.getElementById('tab1_namaBab')) document.getElementById('tab1_namaBab').value = rekod.Nama_Bab || "";
-                    if (document.getElementById('tab1_mukasurat')) document.getElementById('tab1_mukasurat').value = rekod.Mukasurat || "";
-                } else if (kat === 'umum') {
-                    if (document.getElementById('tab3_peringkat')) document.getElementById('tab3_peringkat').value = rekod.Peringkat_Penerbitan || "ANTARABANGSA";
-                    if (document.getElementById('tab3_jenis')) document.getElementById('tab3_jenis').value = rekod.Jenis_Penerbitan || "MONOGRAF";
-                    if (document.getElementById('tab3_tarikhPenerbitan')) document.getElementById('tab3_tarikhPenerbitan').value = rekod.Tarikh_Penerbitan || "";
-                    if (document.getElementById('tab3_penerbit')) document.getElementById('tab3_penerbit').value = rekod.Penerbit || "";
+        const bilAhli = parseInt(rekod.Bilangan_Ahli) || 0;
+        document.getElementById('bilAhli').value = bilAhli;
+        janaBorangAhli();
+
+        if (bilAhli > 0 && rekod.Senarai_Ahli) {
+            try {
+                const ahliArrayJSON = JSON.parse(rekod.Senarai_Ahli);
+                for (let i = 0; i < bilAhli; i++) {
+                    if (ahliArrayJSON[i]) {
+                        document.getElementById(`namaAhli${i+1}`).value = ahliArrayJSON[i].nama || "";
+                        document.getElementById(`perananAhli${i+1}`).value = ahliArrayJSON[i].peranan || "";
+                        document.getElementById(`jabatanAhli${i+1}`).value = ahliArrayJSON[i].jabatan || "";
+                    }
                 }
-
-                const bilAhli = parseInt(rekod.Bilangan_Ahli) || 0;
-                document.getElementById('bilAhli').value = bilAhli;
-                janaBorangAhli();
-
-                if (bilAhli > 0 && rekod.Senarai_Ahli) {
-                    try {
-                        const ahliArrayJSON = JSON.parse(rekod.Senarai_Ahli);
-                        for (let i = 0; i < bilAhli; i++) {
-                            if (ahliArrayJSON[i]) {
-                                document.getElementById(`namaAhli${i+1}`).value = ahliArrayJSON[i].nama || "";
-                                document.getElementById(`perananAhli${i+1}`).value = ahliArrayJSON[i].peranan || "";
-                                document.getElementById(`jabatanAhli${i+1}`).value = ahliArrayJSON[i].jabatan || "";
-                            }
-                        }
-                    } catch (e) {
-                        const ahliArray = rekod.Senarai_Ahli.split(" | ");
-                        for (let i = 0; i < bilAhli; i++) {
-                            if (ahliArray[i]) {
-                                const matchBaru = ahliArray[i].match(/^(.*?)\s*-\s*(.*?)\s*\((.*)\)$/);
-                                if (matchBaru) {
-                                    document.getElementById(`namaAhli${i+1}`).value = matchBaru[1].trim();
-                                    document.getElementById(`perananAhli${i+1}`).value = matchBaru[2].trim();
-                                    document.getElementById(`jabatanAhli${i+1}`).value = matchBaru[3].trim();
-                                } else {
-                                    const matchLama = ahliArray[i].match(/^(.*?)\s*\((.*)\)$/);
-                                    if (matchLama) {
-                                        document.getElementById(`namaAhli${i+1}`).value = matchLama[1].trim();
-                                        document.getElementById(`jabatanAhli${i+1}`).value = matchLama[2].trim();
-                                    } else {
-                                        document.getElementById(`namaAhli${i+1}`).value = ahliArray[i].trim();
-                                    }
-                                }
+            } catch (e) {
+                const ahliArray = rekod.Senarai_Ahli.split(" | ");
+                for (let i = 0; i < bilAhli; i++) {
+                    if (ahliArray[i]) {
+                        const matchBaru = ahliArray[i].match(/^(.*?)\s*-\s*(.*?)\s*\((.*)\)$/);
+                        if (matchBaru) {
+                            document.getElementById(`namaAhli${i+1}`).value = matchBaru[1].trim();
+                            document.getElementById(`perananAhli${i+1}`).value = matchBaru[2].trim();
+                            document.getElementById(`jabatanAhli${i+1}`).value = matchBaru[3].trim();
+                        } else {
+                            const matchLama = ahliArray[i].match(/^(.*?)\s*\((.*)\)$/);
+                            if (matchLama) {
+                                document.getElementById(`namaAhli${i+1}`).value = matchLama[1].trim();
+                                document.getElementById(`jabatanAhli${i+1}`).value = matchLama[2].trim();
+                            } else {
+                                document.getElementById(`namaAhli${i+1}`).value = ahliArray[i].trim();
                             }
                         }
                     }
                 }
-
-                document.getElementById('borangPenerbitan').scrollIntoView({ behavior: 'smooth' });
             }
         }
 
-        function batalEdit() {
-            const katSemasa = document.getElementById('kategoriPenerbitan').value; 
+        document.getElementById('borangPenerbitan').scrollIntoView({ behavior: 'smooth' });
+    }
+}
 
-            document.getElementById('borangPenerbitan').reset();
-            // Kembalikan nilai kekal untuk status selepas borang di set semula
-            document.getElementById('status').value = "Diterbitkan";
-            document.getElementById('bekasAhli').innerHTML = '';
-            document.getElementById('tindakanBorang').value = "simpan";
-            document.getElementById('rowIndexSemasa').value = "";
-            document.getElementById('kodIdSemasa').value = "";
-            
-            failDipilih = { buku: [], prosiding: [], umum: [] };
-            paparSenaraiFail('buku');
-            paparSenaraiFail('prosiding');
-            paparSenaraiFail('umum');
+function batalEdit() {
+    const katSemasa = document.getElementById('kategoriPenerbitan').value; 
 
-            if (senaraiJabatan.length > 0) {
-                isiPilihanJabatan();
-            } else {
-                muatJabatanSistem();
-            }
+    document.getElementById('borangPenerbitan').reset();
+    document.getElementById('status').value = "Diterbitkan";
+    document.getElementById('bekasAhli').innerHTML = '';
+    document.getElementById('tindakanBorang').value = "simpan";
+    document.getElementById('rowIndexSemasa').value = "";
+    document.getElementById('kodIdSemasa').value = "";
+    
+    // Sembunyikan semula kotak rujukan ulasan
+    document.getElementById('bekasUlasanBorang').classList.add('hidden');
+    document.getElementById('inputUlasanBorang').value = "";
 
-            tukarTab(katSemasa); 
-            
-            document.getElementById('btnHantar').innerHTML = "Hantar Rekod 🚀";
-            document.getElementById('btnHantar').classList.replace("bg-yellow-500", "bg-blue-600");
-            document.getElementById('btnHantar').classList.replace("hover:bg-yellow-600", "hover:bg-blue-700");
-            
-            document.getElementById('tajukBorang').innerText = "Rekod Maklumat Penerbitan Bukan Penyelidikan";
-            document.getElementById('subTajukBorang').innerText = "Sila lengkapkan butiran penerbitan di bawah untuk direkodkan ke pangkalan data.";
-            document.getElementById('btnBatalEdit').classList.add("hidden");
-        }
+    failDipilih = { buku: [], prosiding: [], umum: [] };
+    paparSenaraiFail('buku');
+    paparSenaraiFail('prosiding');
+    paparSenaraiFail('umum');
+
+    if (senaraiJabatan.length > 0) {
+        isiPilihanJabatan();
+    } else {
+        muatJabatanSistem();
+    }
+
+    tukarTab(katSemasa); 
+    
+    document.getElementById('btnHantar').innerHTML = "Hantar Rekod 🚀";
+    document.getElementById('btnHantar').classList.replace("bg-yellow-500", "bg-blue-600");
+    document.getElementById('btnHantar').classList.replace("hover:bg-yellow-600", "hover:bg-blue-700");
+    
+    document.getElementById('tajukBorang').innerText = "Rekod Maklumat Penerbitan Bukan Penyelidikan";
+    document.getElementById('subTajukBorang').innerText = "Sila lengkapkan butiran penerbitan di bawah untuk direkodkan ke pangkalan data.";
+    document.getElementById('btnBatalEdit').classList.add("hidden");
+	tetapkanPaparanBorangIkutPeranan(); // Kembalikan keadaan On/Off mengikut peranan
+}
 
         function sahkanRekod(rowIndex, btnElem) {
             const peranan = document.getElementById('perananPengguna').value;
@@ -1073,6 +1241,48 @@
                 btnElem.innerText = "Padam";
                 btnElem.disabled = false;
             });
+        }
+		
+		// ==============================================================================
+        // FUNGSI KAWALAN ON / OFF PAPARAN BORANG DI BAWAH TAB
+        // ==============================================================================
+        function togolPaparanBorang(paksaKeadaan) {
+            const bekasBorang = document.getElementById('bekasKandunganBorang');
+            const btnToggle = document.getElementById('btnToggleBorang');
+            const statusTeks = document.getElementById('statusPaparanBorang');
+            if (!bekasBorang || !btnToggle) return;
+
+            const akanDibuka = (typeof paksaKeadaan === 'boolean') 
+                ? paksaKeadaan 
+                : bekasBorang.classList.contains('hidden');
+
+            if (akanDibuka) {
+                bekasBorang.classList.remove('hidden');
+                btnToggle.innerHTML = '🔼 Tutup Borang Rekod';
+                btnToggle.classList.replace('bg-blue-600', 'bg-gray-600');
+                btnToggle.classList.replace('hover:bg-blue-700', 'hover:bg-gray-700');
+                if (statusTeks) statusTeks.innerText = 'Borang input sedang dipaparkan.';
+            } else {
+                bekasBorang.classList.add('hidden');
+                btnToggle.innerHTML = '🔽 Buka Borang Rekod';
+                btnToggle.classList.replace('bg-gray-600', 'bg-blue-600');
+                btnToggle.classList.replace('hover:bg-gray-700', 'hover:bg-blue-700');
+                if (statusTeks) statusTeks.innerText = 'Borang input disembunyikan untuk paparan jadual lebih kemas.';
+            }
+        }
+
+        function tetapkanPaparanBorangIkutPeranan() {
+            const perananSemasa = (document.getElementById('perananPengguna') ? document.getElementById('perananPengguna').value : '').trim().toUpperCase();
+            const perananPengurusan = [
+                "ADMIN",
+                "KUPIK",
+                "PENYELARAS INOVASI (C-RIE)",
+                "PENYELARAS PENYELIDIKAN (C-RIE)"
+            ];
+
+            // Jika peranan pengurusan, tutup (OFF) borang secara lalai; jika pengguna biasa, buka (ON)
+            const bukaBorang = !perananPengurusan.includes(perananSemasa);
+            togolPaparanBorang(bukaBorang);
         }
 
         // 🌟 KEMAS KINI LOGIK TAPIS JADUAL
@@ -1365,6 +1575,41 @@
             const tindakan = document.getElementById('tindakanBorang').value;
             const katSemasa = document.getElementById('kategoriPenerbitan').value;
 
+            // =========================================================================
+            // SEMAKAN WAJIB MUAT NAIK DOKUMEN PDF SEBELUM DIHANTAR
+            // =========================================================================
+            const listFailSemasa = failDipilih[katSemasa] || [];
+            let adaDokumenSediaAda = false;
+
+            if (tindakan === "edit") {
+                const rowIdx = parseInt(document.getElementById('rowIndexSemasa').value, 10);
+                const rekodAsal = semuaData.find(r => r.Row_Index === rowIdx);
+                if (rekodAsal) {
+                    const u1 = cariKunci(rekodAsal, 'Url_Fail1', 'URL_Fail1', 'Fail_1');
+                    const u2 = cariKunci(rekodAsal, 'Url_Fail2', 'URL_Fail2', 'Fail_2');
+                    if (u1 || u2) {
+                        adaDokumenSediaAda = true;
+                    }
+                }
+            }
+
+            if (listFailSemasa.length === 0 && !adaDokumenSediaAda) {
+                alert("⚠️ Muat naik dokumen PDF adalah WAJIB sebelum rekod dihantar untuk pengesahan.\n\nSila pilih sekurang-kurangnya satu (1) fail PDF pada tab kategori semasa.");
+                
+                const inputFailMap = {
+                    'buku': 'tab1_fail',
+                    'prosiding': 'tab2_fail',
+                    'umum': 'tab3_fail'
+                };
+                const inputElem = document.getElementById(inputFailMap[katSemasa]);
+                if (inputElem) {
+                    inputElem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    inputElem.focus();
+                }
+                return;
+            }
+            // =========================================================================
+
             btnHantar.disabled = true;
             btnHantar.innerHTML = "Menghantar... ⏳";
             mesejStatus.className = "text-sm font-medium text-blue-600 block";
@@ -1379,8 +1624,20 @@
                 });
             }
 
+            // 1. Isytihar FormData TERLEBIH DAHULU
             const formData = new FormData();
             formData.append("action", tindakan);
+
+            // 2. Baru masukkan Peranan_Pengguna dan ULASAN ke dalam formData
+            const perananSemasa = document.getElementById('perananPengguna').value.trim().toUpperCase();
+            const perananSah = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
+
+            formData.append("Peranan_Pengguna", perananSemasa);
+
+            // Hanya hantar medan ULASAN jika pengguna termasuk dalam 4 peranan pengurusan
+            if (tindakan === "edit" && perananSah.includes(perananSemasa)) {
+                formData.append("ULASAN", document.getElementById('inputUlasanBorang').value);
+            }
             
             if (tindakan === "edit") {
                 formData.append("Row_Index", document.getElementById('rowIndexSemasa').value);

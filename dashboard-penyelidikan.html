@@ -7,6 +7,7 @@
     <!-- Tailwind CSS & Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
 	<!-- Pustaka untuk cantum PDF di Pelayar Web -->
@@ -63,20 +64,192 @@
             </div>
         </div>
 
-        <!-- BAHAGIAN CARTA (BOLEH ON/OFF OLEH SEMUA) -->
-        <div id="bekasCartaUtama" class="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 mb-6 hidden"> 
-            <div class="flex justify-between items-center mb-4">
-                <h2 id="tajukCarta" class="text-lg font-bold text-slate-800 flex items-center gap-2">
-                    📊 Carta KPI Penerbitan Disahkan Mengikut Jabatan
-                </h2>
-                <!-- Butang On/Off Paparan Carta -->
-                <button onclick="toggleCarta()" class="text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 active:scale-95 px-3 py-1.5 rounded-lg font-bold transition-all shadow-3xs border border-slate-300 cursor-pointer">
-                    👁️ Sembunyi / Papar
-                </button>
+        <!-- BAHAGIAN CARTA, STATISTIK & JADUAL PRESTASI SASARAN JABATAN -->
+        <div id="bekasCartaUtama" class="bg-slate-50/90 p-6 md:p-8 rounded-2xl shadow-sm border border-slate-200/90 mb-6 space-y-6"> 
+            
+            <!-- BAR KAWALAN ATAS -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3 border-b border-slate-200 pb-4">
+                <div>
+                    <h2 id="tajukCarta" class="text-lg md:text-xl font-extrabold text-slate-900 flex items-center gap-2">
+                        📊 Analisis Pencapaian KPI Penerbitan Mengikut Jabatan
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Paparan merangkumi semua jabatan utama (tidak termasuk unit sokongan seperti C-RIE, ULPL, UPLI).</p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="btnTetapkanSasaranJabatan" onclick="bukaModalSasaran()" class="text-xs bg-indigo-600 text-white hover:bg-indigo-700 active:scale-95 px-3.5 py-2 rounded-lg font-bold transition-all shadow-sm cursor-pointer flex items-center gap-1.5">
+					🎯 Tetapkan Sasaran Jabatan
+					</button>
+                    <button type="button" onclick="toggleJadualPrestasi()" id="btnToggleJadualPrestasi" class="text-xs bg-white text-slate-700 hover:bg-slate-100 active:scale-95 px-3 py-2 rounded-lg font-bold transition-all border border-slate-300 cursor-pointer">
+                        📋 Jadual: ON
+                    </button>
+                    <button type="button" onclick="toggleCarta()" id="btnToggleCarta" class="text-xs bg-white text-slate-700 hover:bg-slate-100 active:scale-95 px-3 py-2 rounded-lg font-bold transition-all border border-slate-300 cursor-pointer">
+                        📊 Carta: ON
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4 KAD STATISTIK UTAMA -->
+            <div id="gridStatistikKPI" class="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+                <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-2xs">
+                    <div id="statRekodDisahkan" class="text-3xl md:text-4xl font-extrabold text-[#10375c]">0</div>
+                    <div id="labelRekodDisahkan" class="text-xs md:text-sm font-medium text-slate-500 mt-1">Rekod disahkan</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-2xs">
+                    <div id="statSasaranKeseluruhan" class="text-3xl md:text-4xl font-extrabold text-[#10375c]">0</div>
+                    <div class="text-xs md:text-sm font-medium text-slate-500 mt-1">Sasaran keseluruhan</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-2xs">
+                    <div id="statPencapaianPeratus" class="text-3xl md:text-4xl font-extrabold text-[#10375c]">0%</div>
+                    <div class="text-xs md:text-sm font-medium text-slate-500 mt-1">Pencapaian sementara</div>
+                </div>
+                <div class="bg-white p-4 rounded-xl border border-slate-200/70 shadow-2xs">
+                    <div id="statJabatanCapai" class="text-3xl md:text-4xl font-extrabold text-[#10375c]">0 / 0</div>
+                    <div class="text-xs md:text-sm font-medium text-slate-500 mt-1">Jabatan capai sasaran</div>
+                </div>
             </div>
             
-            <div id="bekasCarta" class="relative h-64 md:h-80 w-full transition-all duration-200">
+            <!-- CARTA BAR INTERAKTIF -->
+            <div id="bekasCarta" class="bg-white p-4 md:p-6 rounded-xl border border-slate-200/70 relative h-72 md:h-80 w-full transition-all duration-200">
                 <canvas id="cartaJabatan"></canvas>
+            </div>
+
+            <!-- JADUAL PRESTASI & PENCAPAIAN SASARAN JABATAN (FLEKSIBEL) -->
+            <div id="bekasJadualPrestasi" class="space-y-3 transition-all duration-200">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-bold text-slate-700">Susunan Jadual:</span>
+                        <select id="susunanJadualPrestasi" onchange="kemaskiniAnalisisJabatan(rekodDitapis)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-1 text-xs font-semibold text-slate-700 outline-none focus:border-blue-500">
+                            <option value="tertinggi">Penerbitan Tertinggi ⬇️</option>
+                            <option value="abjad">Nama Jabatan (A - Z)</option>
+                            <option value="capai">Capai Sasaran Dahulu ✅</option>
+                            <option value="belum">Belum Capai Dahulu ⚠️</option>
+                        </select>
+                        <button type="button" onclick="tukarOrientasiJadualPrestasi()" id="btnOrientasiJadual" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-2.5 py-1 rounded-lg font-bold transition cursor-pointer">
+                            🔄 Tukar Paparan (Mendatar / Menegak)
+                        </button>
+                    </div>
+                    <span class="text-[11px] text-slate-500 italic">* Klik pada lajur/baris jabatan untuk menapis senarai penerbitan di bawah.</span>
+                </div>
+
+                <div id="kontainerJadualPrestasi" class="overflow-x-auto rounded-xl border border-slate-200 shadow-2xs bg-white">
+                    <!-- Dijana secara dinamik oleh JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- MODAL TETAPAN SASARAN FLEKSIBEL SETIAP JABATAN -->
+        <div id="modalTetapanSasaran" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex justify-center items-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto">
+                <div class="flex justify-between items-center border-b pb-3">
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        🎯 Tetapan Sasaran Penerbitan (Fleksibel Mengikut Jabatan)
+                    </h3>
+                    <button type="button" onclick="tutupModalSasaran()" class="text-slate-400 hover:text-rose-600 text-2xl font-bold leading-none">&times;</button>
+                </div>
+
+                <!-- Tetapan Pukal (Semua Jabatan) -->
+<div id="bekasTetapanPukalSasaran" class="bg-blue-50 border border-blue-200 p-3.5 rounded-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    <div>
+        <p class="text-xs font-bold text-blue-900">Tetapan Pukal (Semua Jabatan)</p>
+        <p class="text-[11px] text-blue-700">Tetapkan nilai sasaran yang sama untuk semua jabatan sekaligus.</p>
+    </div>
+    <div class="flex items-center gap-2">
+        <input type="number" id="inputSasaranPukal" min="0" value="4" class="w-20 border border-blue-300 rounded-lg px-2.5 py-1.5 text-sm font-bold text-center bg-white">
+        <button type="button" onclick="gunaSasaranPukal()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg transition cursor-pointer">
+            Guna Semua
+        </button>
+    </div>
+</div>
+
+<!-- Senarai Input Sasaran Individu Setiap Jabatan -->
+<div id="senaraiInputSasaranJabatan" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+    <!-- Dijana oleh JS -->
+</div>
+
+<div class="flex justify-end gap-2.5 border-t pt-4">
+    <button type="button" onclick="tutupModalSasaran()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+        Batal
+    </button>
+    <button type="button" id="btnSimpanTetapanSasaran" onclick="simpanTetapanSasaran()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer">
+        💾 Simpan Sasaran
+    </button>
+</div>
+            </div>
+        </div>
+		
+		<!-- MODAL TETAPAN LAPORAN PDF INTERAKTIF -->
+        <div id="modalTetapanLaporan" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex justify-center items-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-5 max-h-[90vh] overflow-y-auto border border-slate-200">
+                <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                    <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                        📄 Tetapan Laporan PDF Interaktif
+                    </h3>
+                    <button type="button" onclick="tutupModalLaporan()" class="text-slate-400 hover:text-rose-600 text-2xl font-bold leading-none cursor-pointer">&times;</button>
+                </div>
+
+                <!-- Teks Deskripsi KPI -->
+                <div>
+                    <label for="inputDeskripsiKPI" class="block text-xs font-bold text-slate-700 mb-1.5 uppercase tracking-wide">
+                        Teks Deskripsi KPI (Pilihan)
+                    </label>
+                    <textarea id="inputDeskripsiKPI" rows="2" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-medium text-slate-700 focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none" placeholder="Masukkan teks deskripsi KPI atau biarkan kosong...">Paparan KPI 18: Bilangan Projek Research, Development, Innovation, Commercialization & Economy (RDICE) yang Diaplikasikan kepada Pemegang Taruh</textarea>
+                </div>
+
+                <!-- Pilihan Orientasi & Lampiran Analisis -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 flex flex-col justify-center">
+                        <span class="block text-xs font-bold text-slate-800 mb-2 uppercase">📐 Orientasi Halaman</span>
+                        <div class="flex gap-3">
+                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-2 rounded-lg border border-slate-300 flex-1 justify-center has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700">
+                                <input type="radio" name="orientasiPDF" value="landscape" checked class="accent-red-600">
+                                Landscape
+                            </label>
+                            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-2 rounded-lg border border-slate-300 flex-1 justify-center has-[:checked]:border-red-500 has-[:checked]:bg-red-50 has-[:checked]:text-red-700">
+                                <input type="radio" name="orientasiPDF" value="portrait" class="accent-red-600">
+                                Portrait
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200 space-y-2">
+                        <span class="block text-xs font-bold text-slate-800 uppercase">📊 Lampiran Analisis (Muka Surat 1)</span>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-2 rounded-lg border border-slate-300">
+                            <input type="checkbox" id="chkSertakanCartaPDF" checked class="w-4 h-4 accent-red-600 rounded">
+                            <span>Sertakan Carta Bar Prestasi Jabatan</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer bg-white px-3 py-2 rounded-lg border border-slate-300">
+                            <input type="checkbox" id="chkSertakanJadualPrestasiPDF" checked class="w-4 h-4 accent-red-600 rounded">
+                            <span>Sertakan Jadual Prestasi Jabatan</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Pilihan Lajur Jadual -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2.5">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-slate-800 uppercase">📋 Pilih Lajur Jadual Laporan</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="pilihSemuaLajurPDF(true)" class="text-[11px] font-bold text-blue-600 hover:underline cursor-pointer">Pilih Semua</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="pilihSemuaLajurPDF(false)" class="text-[11px] font-bold text-slate-500 hover:underline cursor-pointer">Nyahpilih</button>
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">* Pilihan lalai (default) diselaraskan dengan tetapan paparan lajur semasa anda.</p>
+                    
+                    <div id="senaraiCheckboxLajurPDF" class="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-1">
+                        <!-- Dijana secara dinamik oleh JS -->
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-2.5 border-t border-slate-200 pt-4">
+                    <button type="button" onclick="tutupModalLaporan()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
+                        Batal
+                    </button>
+                    <button type="button" onclick="janaPDFLaporanSekarang()" class="bg-red-600 hover:bg-red-700 text-white px-5 py-2 rounded-xl text-xs font-bold shadow-sm cursor-pointer flex items-center gap-1.5">
+                        📥 Jana & Muat Turun PDF
+                    </button>
+                </div>
             </div>
         </div>
 
@@ -437,6 +610,8 @@ document.addEventListener('click', function(event) {
 });
 
 window.onload = function() {
+    kawalAksesButangSasaran();
+    muatSasaranJabatanDariSheet();
     fetch(SCRIPT_URL + "?action=ambilPilihan")
     .then(res => res.json())
     .then(data => {
@@ -448,11 +623,18 @@ window.onload = function() {
             isiDropdownHtml("editTahap", data.tahapSebaran, "-- Pilih Tahap --");
             isiDropdownHtml("editKPI", data.laporanKpi, "-- Pilih Sukuan --");
             isiDropdownHtml("editBahasa", data.bahasa, "-- Pilih Bahasa --");
+
+            // Simpan senarai jabatan akademik (singkatan) & tapis keluar unit bukan jabatan
+            tetapkanSenaraiJabatanAkademik(data.jabatan);
             
             if(perananUpper === "STAF" && userJabatan) {
                 const selJab = document.getElementById("filterJabatan");
                 selJab.value = userJabatan;
                 selJab.disabled = true;
+            }
+
+            if (rekodPenuh.length > 0) {
+                applyFilters();
             }
         }
     }).catch(e => console.error("Ralat ambil pilihan:", e));
@@ -858,8 +1040,8 @@ function applyFilters() {
     mukaSuratSemasa = 1; 
     paparkanJadualPenyelidikan(rekodDitapis);
     
-    if (typeof lukisCartaJabatan === "function") {
-        lukisCartaJabatan(rekodDitapis);
+    if (typeof kemaskiniAnalisisJabatan === "function") {
+        kemaskiniAnalisisJabatan(rekodDitapis);
     }
     
     if (typeof semakKehadiranDokumenKPI === "function") {
@@ -1525,167 +1707,504 @@ function logKeluar() {
 }
 
 let cartaJabatanObj = null;
+let senaraiJabatanAkademik = ['JKM', 'JKA', 'JKE', 'JPA', 'JTMK', 'JP', 'JKP', 'JMSK']; // Lalai jika API belum selesai
+let orientasiJadualMendatar = true; // true = Mendatar (seperti imej rujukan), false = Menegak
+
+// Unit/Bahagian yang dikecualikan daripada paparan jabatan akademik
+const UNIT_DIKECUALIKAN = ['C-RIE', 'CRIE', 'ULPL', 'UPLI', 'UPK', 'HEP', 'JPP', 'PENTADBIRAN', 'KEWANGAN', 'UNIT', 'PUSAT', 'BAHAGIAN'];
+
+// Muat tetapan sasaran fleksibel dari localStorage (lalai = 4 setiap jabatan)
+let sasaranJabatanMap = JSON.parse(localStorage.getItem('sasaranKPIPenyelidikan') || '{}');
+
+function dapatkanSasaranJabatan(kodJabatan) {
+    const val = sasaranJabatanMap[kodJabatan];
+    return (val !== undefined && val !== null && !isNaN(val)) ? Number(val) : 4;
+}
+
+function semakJabatanSah(namaPenuhAtauSingkatan) {
+    if (!namaPenuhAtauSingkatan) return null;
+    const teksAsal = String(namaPenuhAtauSingkatan).trim().toUpperCase();
+    const singkatan = formatSingkatanJabatan(teksAsal);
+
+    // Kecualikan unit seperti C-RIE, ULPL, UPLI dll.
+    const adalahUnitKecuali = UNIT_DIKECUALIKAN.some(u => 
+        singkatan === u || singkatan.includes(u) || teksAsal.startsWith('UNIT ') || teksAsal.startsWith('PUSAT ')
+    );
+    if (adalahUnitKecuali) return null;
+
+    // Pastikan nama penuh mengandungi perkataan JABATAN atau singkatan bermula dengan 'J' (JKA, JKP, JMSK, dll.)
+    if (teksAsal.includes('JABATAN') || /^J[A-Z]{1,5}$/.test(singkatan)) {
+        return singkatan;
+    }
+    return null;
+}
+
+function tetapkanSenaraiJabatanAkademik(senaraiDariAPI) {
+    if (!Array.isArray(senaraiDariAPI) || senaraiDariAPI.length === 0) return;
+    const hasil = [];
+    senaraiDariAPI.forEach(item => {
+        const kod = semakJabatanSah(item);
+        if (kod && !hasil.includes(kod)) {
+            hasil.push(kod);
+        }
+    });
+    if (hasil.length > 0) {
+        senaraiJabatanAkademik = hasil;
+    }
+}
 
 // =========================================================
-// 📊 FUNGSI LUKIS CARTA (DITAMBAH BAIK 3 TAHUN TERKINI)
+// 📊 ENJIN STATISTIK, CARTA BAR & JADUAL PRESTASI JABATAN
 // =========================================================
-function lukisCartaJabatan(senarai) {
-    const kotakCartaUtama = document.getElementById('bekasCartaUtama'); 
+function kemaskiniAnalisisJabatan(senarai) {
+    const kotakCartaUtama = document.getElementById('bekasCartaUtama');
+    if (!kotakCartaUtama) return;
 
+    // Tapis hanya rekod berstatus DISAHKAN
     const senaraiSah = senarai.filter(row => {
         let status = (row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "MENUNGGU").toUpperCase();
         return status === "DISAHKAN";
     });
 
-    if (senaraiSah.length === 0) {
-        if (kotakCartaUtama) kotakCartaUtama.classList.add('hidden');
-        return; 
-    } else {
-        if (kotakCartaUtama) kotakCartaUtama.classList.remove('hidden');
+    // Kumpulkan senarai jabatan akademik (gabung daripada senarai sistem + data rekod)
+    const setJabatan = new Set(senaraiJabatanAkademik);
+    senaraiSah.forEach(row => {
+        const kod = semakJabatanSah(row.jabatan || row.JABATAN);
+        if (kod) setJabatan.add(kod);
+    });
+
+    // Jika pengguna menapis satu jabatan spesifik pada dropdown filterJabatan
+    const fJabatanDropdown = document.getElementById('filterJabatan') ? document.getElementById('filterJabatan').value : '';
+    let senaraiKodJabatan = Array.from(setJabatan);
+    if (fJabatanDropdown) {
+        const kodDipilih = semakJabatanSah(fJabatanDropdown);
+        if (kodDipilih) senaraiKodJabatan = [kodDipilih];
     }
 
+    // Kira penerbitan disahkan bagi setiap jabatan
+    const kiraanJabatan = {};
+    senaraiKodJabatan.forEach(kod => kiraanJabatan[kod] = 0);
+
+    senaraiSah.forEach(row => {
+        const kod = semakJabatanSah(row.jabatan || row.JABATAN);
+        if (kod && kiraanJabatan.hasOwnProperty(kod)) {
+            kiraanJabatan[kod]++;
+        }
+    });
+
+    // Bina objek prestasi setiap jabatan
+    let dataPrestasi = senaraiKodJabatan.map(kod => {
+        const penerbitan = kiraanJabatan[kod] || 0;
+        const sasaran = dapatkanSasaranJabatan(kod);
+        const peratus = sasaran > 0 ? Math.round((penerbitan / sasaran) * 100) : (penerbitan > 0 ? 100 : 0);
+        const baki = Math.max(0, sasaran - penerbitan);
+        const capai = penerbitan >= sasaran && sasaran > 0;
+        return { kod, penerbitan, sasaran, peratus, baki, capai };
+    });
+
+    // Susun data mengikut pilihan susunan
+    const modSusunan = document.getElementById('susunanJadualPrestasi') ? document.getElementById('susunanJadualPrestasi').value : 'tertinggi';
+    dataPrestasi.sort((a, b) => {
+        if (modSusunan === 'abjad') return a.kod.localeCompare(b.kod);
+        if (modSusunan === 'capai') return (b.capai - a.capai) || (b.penerbitan - a.penerbitan);
+        if (modSusunan === 'belum') return (a.capai - b.capai) || (a.penerbitan - b.penerbitan);
+        // Lalai: Penerbitan tertinggi ke terendah
+        return (b.penerbitan - a.penerbitan) || a.kod.localeCompare(b.kod);
+    });
+
+    // Kemaskini 4 Kad Statistik Utama
+    const jumlahRekodSah = dataPrestasi.reduce((sum, d) => sum + d.penerbitan, 0);
+    const jumlahSasaran = dataPrestasi.reduce((sum, d) => sum + d.sasaran, 0);
+    const peratusKeseluruhan = jumlahSasaran > 0 ? ((jumlahRekodSah / jumlahSasaran) * 100).toFixed(2) : '0.00';
+    const bilCapai = dataPrestasi.filter(d => d.capai).length;
+    const fTahunVal = document.getElementById('filterTahun') ? document.getElementById('filterTahun').value.trim() : '';
+
+    document.getElementById('statRekodDisahkan').innerText = jumlahRekodSah;
+    document.getElementById('labelRekodDisahkan').innerText = fTahunVal ? `Rekod ${fTahunVal} disahkan` : 'Rekod disahkan';
+    document.getElementById('statSasaranKeseluruhan').innerText = jumlahSasaran;
+    document.getElementById('statPencapaianPeratus').innerText = `${peratusKeseluruhan}%`;
+    document.getElementById('statJabatanCapai').innerText = `${bilCapai} / ${dataPrestasi.length}`;
+
+    // Lukis Carta Bar & Bina Jadual Prestasi
+    lukisCartaBarSasaran(dataPrestasi);
+    binaJadualPrestasiJabatan(dataPrestasi);
+}
+
+function lukisCartaBarSasaran(dataPrestasi) {
     const canvas = document.getElementById('cartaJabatan');
     if (!canvas) return;
-    
     const ctx = canvas.getContext('2d');
-    
+
     if (cartaJabatanObj) {
         cartaJabatanObj.destroy();
     }
 
-    // Paparan Carta Dinamik Untuk Pengguna Biasa vs Pentadbir
-    if (!isAuthorized) {
-        // Carta Dinamik 3 Tahun Terkini
-        const currentYear = new Date().getFullYear();
-        const year1 = currentYear.toString();
-        const year2 = (currentYear - 1).toString();
-        const year3 = (currentYear - 2).toString();
+    const labels = dataPrestasi.map(d => d.kod);
+    const dataPenerbitan = dataPrestasi.map(d => d.penerbitan);
+    const dataSasaran = dataPrestasi.map(d => d.sasaran);
 
-        let countY1 = 0, countY2 = 0, countY3 = 0;
-        
-        senaraiSah.forEach(row => {
-            let thn = String(row.tahun || row.TAHUN || "");
-            if (thn === year1) countY1++;
-            else if (thn === year2) countY2++;
-            else if (thn === year3) countY3++;
-        });
+    // Hijau gelap (#157f71) jika capai sasaran, Emas/Oren (#d99b26) jika belum capai
+    const warnaBar = dataPrestasi.map(d => d.capai ? '#157f71' : '#d99b26');
 
-        document.getElementById('tajukCarta').innerHTML = "📊 Carta KPI Penerbitan Disahkan (3 Tahun Terkini)";
+    // Semak jika semua sasaran adalah sama untuk label legenda yang kemas
+    const nilaiSasaranUnik = [...new Set(dataSasaran)];
+    const labelGarisSasaran = nilaiSasaranUnik.length === 1 
+        ? `Sasaran: ${nilaiSasaranUnik[0]}` 
+        : 'Sasaran Jabatan (Fleksibel)';
 
-        cartaJabatanObj = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: [year1, year2, year3], // Label Dinamik
-                datasets: [{
-                    label: 'Jumlah Penerbitan',
-                    data: [countY1, countY2, countY3],
-                    backgroundColor: [
-                        'rgba(239, 68, 68, 0.8)', // Merah
-                        'rgba(59, 130, 246, 0.8)', // Biru
-                        'rgba(16, 185, 129, 0.8)'  // Hijau
-                    ], 
-                    borderColor: [
-                        'rgba(220, 38, 38, 1)', 
-                        'rgba(37, 99, 235, 1)',
-                        'rgba(5, 150, 105, 1)'
-                    ],      
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    barPercentage: 0.6
-                }]
+    if (typeof ChartDataLabels !== 'undefined') {
+        Chart.register(ChartDataLabels);
+    }
+
+    const maxNilai = Math.max(...dataPenerbitan, ...dataSasaran, 4);
+
+    cartaJabatanObj = new Chart(ctx, {
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    type: 'line',
+                    label: labelGarisSasaran,
+                    data: dataSasaran,
+                    borderColor: '#b94a48',
+                    backgroundColor: '#b94a48',
+                    borderWidth: 2,
+                    borderDash: [6, 4],
+                    pointRadius: nilaiSasaranUnik.length === 1 ? 0 : 4,
+                    pointHoverRadius: 5,
+                    fill: false,
+                    order: 0,
+                    datalabels: { display: false }
+                },
+                {
+                    type: 'bar',
+                    label: 'Penerbitan Disahkan',
+                    data: dataPenerbitan,
+                    backgroundColor: warnaBar,
+                    borderRadius: 3,
+                    barPercentage: 0.55,
+                    order: 1,
+                    datalabels: {
+                        display: true,
+                        anchor: 'end',
+                        align: 'top',
+                        offset: 2,
+                        color: '#0f172a',
+                        font: { weight: 'bold', size: 13 }
+                    }
+                }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            layout: { padding: { top: 24 } },
+            onClick: (e, elements) => {
+                if (elements.length > 0) {
+                    const idx = elements[0].index;
+                    tapisMengikutSingkatanJabatan(labels[idx]);
+                }
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: {
-                            label: function(context) { return context.parsed.y + ' Rekod'; }
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top',
+                    align: 'end',
+                    labels: {
+                        usePointStyle: false,
+                        boxWidth: 24,
+                        boxHeight: 2,
+                        font: { size: 11, weight: 'bold' },
+                        filter: (item) => item.datasetIndex === 0
+                    }
+                },
+                tooltip: {
+                    callbacks: {
+                        afterLabel: function(context) {
+                            const item = dataPrestasi[context.dataIndex];
+                            return [
+                                `Sasaran: ${item.sasaran}`,
+                                `Pencapaian: ${item.peratus}%`,
+                                `Status: ${item.capai ? '✅ Tercapai Sasaran' : `⚠️ Kurang ${item.baki} lagi`}`
+                            ];
                         }
                     }
+                }
+            },
+            scales: {
+                x: {
+                    grid: { display: false },
+                    ticks: { font: { weight: 'bold', size: 12 }, color: '#334155' }
                 },
-                scales: {
-                    y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } }
+                y: {
+                    beginAtZero: true,
+                    suggestedMax: Math.ceil(maxNilai * 1.15),
+                    grid: { color: '#e2e8f0' },
+                    ticks: { stepSize: Math.max(1, Math.ceil(maxNilai / 5)), precision: 0, color: '#475569' }
                 }
             }
-        });
+        }
+    });
+}
 
+function binaJadualPrestasiJabatan(dataPrestasi) {
+    const kontainer = document.getElementById('kontainerJadualPrestasi');
+    if (!kontainer) return;
+
+    if (orientasiJadualMendatar) {
+        // PAPARAN MENDATAR (SEPERTI IMEJ RUJUKAN)
+        let html = `<table class="w-full text-center border-collapse text-xs md:text-sm">
+            <thead>
+                <tr class="bg-[#123354] text-white font-bold">
+                    <th class="py-3 px-4 border-r border-slate-600/50 min-w-[140px]">Jabatan</th>
+                    ${dataPrestasi.map(d => `
+                        <th onclick="tapisMengikutSingkatanJabatan('${d.kod}')" title="Klik untuk tapis rekod ${d.kod}" class="py-3 px-3 border-r border-slate-600/50 cursor-pointer hover:bg-blue-800 transition">
+                            ${d.kod}
+                        </th>
+                    `).join('')}
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 font-medium text-slate-700">
+                <tr class="bg-slate-100/80">
+                    <td class="py-2.5 px-4 font-semibold text-slate-600 border-r border-slate-200">Penerbitan</td>
+                    ${dataPrestasi.map(d => `<td class="py-2.5 px-3 border-r border-slate-200 font-bold text-slate-900">${d.penerbitan}</td>`).join('')}
+                </tr>
+                <tr class="bg-white">
+                    <td class="py-2.5 px-4 font-semibold text-slate-600 border-r border-slate-200">Sasaran</td>
+                    ${dataPrestasi.map(d => `<td class="py-2.5 px-3 border-r border-slate-200">${d.sasaran}</td>`).join('')}
+                </tr>
+                <tr class="bg-slate-100/80">
+                    <td class="py-2.5 px-4 font-semibold text-slate-600 border-r border-slate-200">Pencapaian</td>
+                    ${dataPrestasi.map(d => `<td class="py-2.5 px-3 border-r border-slate-200 font-bold ${d.capai ? 'text-emerald-700' : 'text-amber-700'}">${d.peratus}%</td>`).join('')}
+                </tr>
+                <tr class="bg-white">
+                    <td class="py-2.5 px-4 font-semibold text-slate-600 border-r border-slate-200">Baki diperlukan</td>
+                    ${dataPrestasi.map(d => `<td class="py-2.5 px-3 border-r border-slate-200">${d.baki}</td>`).join('')}
+                </tr>
+                <tr class="bg-slate-50">
+                    <td class="py-2.5 px-4 font-semibold text-slate-600 border-r border-slate-200">Status Sasaran</td>
+                    ${dataPrestasi.map(d => `
+                        <td class="py-2 px-2 border-r border-slate-200">
+                            ${d.capai 
+                                ? `<span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-[11px] font-bold px-2 py-0.5 rounded-full">✅ Tercapai</span>` 
+                                : `<span class="inline-block bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold px-2 py-0.5 rounded-full">⏳ Belum Capai</span>`}
+                        </td>
+                    `).join('')}
+                </tr>
+            </tbody>
+        </table>`;
+        kontainer.innerHTML = html;
     } else {
-        // Carta Jabatan bagi Authorized Personnel (Admin dll)
-        document.getElementById('tajukCarta').innerHTML = "📊 Carta KPI Penerbitan Disahkan Mengikut Jabatan";
-        
-        const statJabatan = {};
-        senaraiSah.forEach(row => {
-            let jabPenuh = row.jabatan || row.JABATAN || "TIADA MAKLUMAT JABATAN";
-            let matchSingkatan = jabPenuh.match(/\(([^)]+)\)/);
-            let jab = matchSingkatan ? matchSingkatan[1].trim() : jabPenuh; 
-            statJabatan[jab] = (statJabatan[jab] || 0) + 1;
-        });
-
-        const labelJabatan = Object.keys(statJabatan).sort();
-        const dataKiraan = labelJabatan.map(jab => statJabatan[jab]);
-
-        cartaJabatanObj = new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labelJabatan,
-                datasets: [{
-                    label: 'Jumlah Penerbitan Disahkan',
-                    data: dataKiraan,
-                    backgroundColor: 'rgba(16, 185, 129, 0.8)', 
-                    borderColor: 'rgba(5, 150, 105, 1)',      
-                    borderWidth: 1,
-                    borderRadius: 6,
-                    barPercentage: 0.6
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { display: false },
-                    tooltip: {
-                        callbacks: { label: function(context) { return context.parsed.y + ' Rekod'; } }
-                    }
-                },
-                scales: { y: { beginAtZero: true, ticks: { stepSize: 1, precision: 0 } } }
-            }
-        });
+        // PAPARAN MENEGAK (SENARAI BARIS PER JABATAN)
+        let html = `<table class="w-full text-center border-collapse text-xs md:text-sm">
+            <thead>
+                <tr class="bg-[#123354] text-white font-bold">
+                    <th class="py-3 px-4 text-left">Jabatan</th>
+                    <th class="py-3 px-3">Penerbitan Disahkan</th>
+                    <th class="py-3 px-3">Sasaran</th>
+                    <th class="py-3 px-3">Pencapaian (%)</th>
+                    <th class="py-3 px-3">Baki Diperlukan</th>
+                    <th class="py-3 px-4">Status Sasaran</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+                ${dataPrestasi.map(d => `
+                    <tr onclick="tapisMengikutSingkatanJabatan('${d.kod}')" class="hover:bg-blue-50/70 cursor-pointer transition">
+                        <td class="py-2.5 px-4 text-left font-bold text-slate-800">${d.kod}</td>
+                        <td class="py-2.5 px-3 font-extrabold text-slate-900">${d.penerbitan}</td>
+                        <td class="py-2.5 px-3">${d.sasaran}</td>
+                        <td class="py-2.5 px-3 font-bold ${d.capai ? 'text-emerald-700' : 'text-amber-700'}">${d.peratus}%</td>
+                        <td class="py-2.5 px-3">${d.baki}</td>
+                        <td class="py-2.5 px-4">
+                            ${d.capai 
+                                ? `<span class="inline-block bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold px-2.5 py-0.5 rounded-full">✅ Tercapai Sasaran</span>` 
+                                : `<span class="inline-block bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold px-2.5 py-0.5 rounded-full">⏳ Belum Capai</span>`}
+                        </td>
+                    </tr>
+                `).join('')}
+            </tbody>
+        </table>`;
+        kontainer.innerHTML = html;
     }
 }
 
-function kemaskiniStatistik(senarai) {
-    let jumlah = senarai.length;
-    let disahkan = 0;
-    let ditolak = 0;
-    let menunggu = 0;
+// Klik pada jadual/carta untuk terus menapis senarai penerbitan di bawah
+function tapisMengikutSingkatanJabatan(kodSingkatan) {
+    const selJab = document.getElementById('filterJabatan');
+    if (!selJab || selJab.disabled) return;
 
-    senarai.forEach(row => {
-        let status = (row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "MENUNGGU").toUpperCase();
-        if (status === "DISAHKAN") disahkan++;
-        else if (status === "DITOLAK") ditolak++;
-        else menunggu++;
+    // Cari option dropdown yang sepadan dengan singkatan jabatan
+    const optPadan = Array.from(selJab.options).find(opt => semakJabatanSah(opt.value) === kodSingkatan);
+    if (optPadan) {
+        selJab.value = (selJab.value === optPadan.value) ? "" : optPadan.value;
+        applyFilters();
+    }
+}
+
+// Senarai 4 peranan yang dibenarkan kemaskini sasaran jabatan
+const PERANAN_URUS_SASARAN = [
+    "ADMIN",
+    "KUPIK",
+    "PENYELARAS INOVASI (C-RIE)",
+    "PENYELARAS PENYELIDIKAN (C-RIE)"
+];
+
+function bolehKemaskiniSasaranJabatan() {
+    // Membaca kunci sessionStorage sebenar sistem anda ("peranan") atau pemboleh ubah sedia ada
+    const perananSemasa = (sessionStorage.getItem("peranan") || sessionStorage.getItem("perananPengguna") || perananUpper || "").trim().toUpperCase();
+    return PERANAN_URUS_SASARAN.includes(perananSemasa);
+}
+
+// Jalankan kawalan akses UI sebaik sahaja halaman dimuatkan
+function kawalAksesButangSasaran() {
+    const dibenarkan = bolehKemaskiniSasaranJabatan();
+    const btnUtama = document.getElementById("btnTetapkanSasaranJabatan");
+    const btnSimpan = document.getElementById("btnSimpanTetapanSasaran");
+    const bekasPukal = document.getElementById("bekasTetapanPukalSasaran");
+
+    if (!dibenarkan) {
+        if (btnUtama) btnUtama.classList.add("hidden");
+        if (btnSimpan) btnSimpan.classList.add("hidden");
+        if (bekasPukal) bekasPukal.classList.add("hidden");
+    } else {
+        if (btnUtama) btnUtama.classList.remove("hidden");
+        if (btnSimpan) btnSimpan.classList.remove("hidden");
+        if (bekasPukal) bekasPukal.classList.remove("hidden");
+    }
+}
+// Muat turun sasaran terkini dari Google Spreadsheet tab TETAPAN_SASARAN_JABATAN_PENYELIDIKAN
+async function muatSasaranJabatanDariSheet() {
+    try {
+        const res = await fetch(`${SCRIPT_URL}?action=ambilSasaranJabatanPenyelidikan`);
+        const json = await res.json();
+        if (json.status === "BERJAYA" && json.data) {
+            sasaranJabatanMap = { ...sasaranJabatanMap, ...json.data };
+            localStorage.setItem("sasaranKPIPenyelidikan", JSON.stringify(sasaranJabatanMap));
+            if (typeof kemaskiniAnalisisJabatan === "function" && typeof rekodDitapis !== "undefined") {
+                kemaskiniAnalisisJabatan(rekodDitapis);
+            }
+        }
+    } catch (err) {
+        console.error("Gagal memuatkan sasaran jabatan dari Google Sheet:", err);
+    }
+}
+// Buka modal tetapan sasaran (hanya untuk 4 peranan dibenarkan)
+function bukaModalSasaran() {
+    if (!bolehKemaskiniSasaranJabatan()) {
+        alert("Akses ditolak: Anda tidak mempunyai kebenaran untuk mengemaskini sasaran jabatan.");
+        return;
+    }
+    kawalAksesButangSasaran();
+
+    const kontainer = document.getElementById("senaraiInputSasaranJabatan");
+    kontainer.innerHTML = "";
+
+    senaraiJabatanAkademik.forEach(jab => {
+        const nilaiSemasa = dapatkanSasaranJabatan(jab);
+        kontainer.innerHTML += `
+            <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl">
+                <label class="text-xs font-bold text-slate-700">${jab}</label>
+                <input type="number" id="sasaran_${jab}" min="0" data-jabatan="${jab}" value="${nilaiSemasa}" 
+                    class="input-sasaran-jabatan w-20 border border-slate-300 rounded-lg px-2.5 py-1 text-sm font-extrabold text-center text-indigo-700 bg-white focus:border-indigo-500 outline-none">
+            </div>
+        `;
     });
 
-    document.getElementById("statJumlah").innerText = jumlah;
-    document.getElementById("statDisahkan").innerText = disahkan;
-    document.getElementById("statDitolak").innerText = ditolak;
-    document.getElementById("statMenunggu").innerText = menunggu;
-
-    if (typeof lukisCartaJabatan === "function") {
-        lukisCartaJabatan(senarai);
-    }
+    document.getElementById("modalTetapanSasaran").classList.remove("hidden");
 }
 
-// Butang toggle on/off paparan carta
+function tutupModalSasaran() {
+    document.getElementById('modalTetapanSasaran').classList.add('hidden');
+}
+
+function gunaSasaranPukal() {
+    const nilaiPukal = parseInt(document.getElementById('inputSasaranPukal').value, 10);
+    if (isNaN(nilaiPukal) || nilaiPukal < 0) return;
+    senaraiJabatanAkademik.forEach(kod => {
+        const el = document.getElementById(`sasaran_${kod}`);
+        if (el) el.value = nilaiPukal;
+    });
+}
+
+// Simpan sasaran terus ke Google Spreadsheet tab TETAPAN_SASARAN_JABATAN_PENYELIDIKAN
+async function simpanTetapanSasaran() {
+    if (!bolehKemaskiniSasaranJabatan()) {
+        alert("Akses ditolak: Anda tidak mempunyai kebenaran menyimpan tetapan ini.");
+        return;
+    }
+
+    const btnSimpan = document.getElementById("btnSimpanTetapanSasaran");
+    const teksAsal = btnSimpan.innerHTML;
+    btnSimpan.disabled = true;
+    btnSimpan.innerHTML = "⏳ Menyimpan...";
+
+    const inputs = document.querySelectorAll(".input-sasaran-jabatan");
+    const dataSasaranBaharu = {};
+
+    inputs.forEach(inp => {
+        const jab = inp.getAttribute("data-jabatan");
+        const val = parseInt(inp.value, 10);
+        dataSasaranBaharu[jab] = isNaN(val) || val < 0 ? 0 : val;
+    });
+
+    const userRole = (sessionStorage.getItem("peranan") || perananUpper || "").trim().toUpperCase();
+    const namaPengguna = (sessionStorage.getItem("namaPengguna") || userNama || "").trim().toUpperCase();
+
+    try {
+        const response = await fetch(SCRIPT_URL, {
+            method: "POST",
+            headers: {
+                "Content-Type": "text/plain;charset=utf-8"
+            },
+            body: JSON.stringify({
+                action: "simpanSasaranJabatanPenyelidikan",
+                USER_ROLE: userRole,
+                NAMA_PENGGUNA: namaPengguna,
+                SASARAN_DATA: dataSasaranBaharu
+            })
+        });
+
+        const hasil = await response.json();
+        if (hasil.status === "BERJAYA") {
+            sasaranJabatanMap = { ...dataSasaranBaharu };
+            localStorage.setItem("sasaranKPIPenyelidikan", JSON.stringify(sasaranJabatanMap));
+            if (typeof kemaskiniAnalisisJabatan === "function" && typeof rekodDitapis !== "undefined") {
+                kemaskiniAnalisisJabatan(rekodDitapis);
+            }
+            tutupModalSasaran();
+            alert("✅ " + hasil.mesej);
+        } else {
+            alert("❌ " + (hasil.mesej || "Gagal menyimpan sasaran jabatan."));
+        }
+    } catch (err) {
+        alert("❌ Ralat sambungan ke pelayan: " + err.message);
+    } finally {
+        btnSimpan.disabled = false;
+        btnSimpan.innerHTML = teksAsal;
+    }
+}
 function toggleCarta() {
     const bekas = document.getElementById('bekasCarta');
+    const btn = document.getElementById('btnToggleCarta');
     if (bekas) {
         bekas.classList.toggle('hidden');
+        if (btn) btn.innerText = bekas.classList.contains('hidden') ? '📊 Carta: OFF' : '📊 Carta: ON';
     }
 }
 
+function toggleJadualPrestasi() {
+    const bekas = document.getElementById('bekasJadualPrestasi');
+    const btn = document.getElementById('btnToggleJadualPrestasi');
+    if (bekas) {
+        bekas.classList.toggle('hidden');
+        if (btn) btn.innerText = bekas.classList.contains('hidden') ? '📋 Jadual: OFF' : '📋 Jadual: ON';
+    }
+}
+
+function tukarOrientasiJadualPrestasi() {
+    orientasiJadualMendatar = !orientasiJadualMendatar;
+    kemaskiniAnalisisJabatan(rekodDitapis);
+}
 function semakKehadiranDokumenKPI(senarai) {
     const btnZip = document.getElementById("btnDownloadZIP");
     if (!btnZip) return;
@@ -1972,20 +2491,28 @@ function paparModalPilihan(callbackTeruskan) {
         callbackTeruskan(pilihanDipilih);
     };
 }
+const KONFIG_LAJUR_PDF = [
+    { id: 'maklumat', label: 'Maklumat Penerbitan', wajib: true, defaultChecked: true, weight: 34, align: 'left' },
+    { id: 'penulis', label: 'Penulis', colClass: 'col-penulis', defaultChecked: true, weight: 18, align: 'left' },
+    { id: 'doi', label: 'DOI / URL', colClass: 'col-doi', defaultChecked: false, weight: 14, align: 'left' },
+    { id: 'jabatan', label: 'Jabatan', colClass: 'col-jabatan', defaultChecked: true, weight: 10, align: 'center' },
+    { id: 'kpi', label: 'Laporan KPI', colClass: 'col-kpi', defaultChecked: true, weight: 11, align: 'center' },
+    { id: 'tahun', label: 'Tahun', colClass: 'col-tahun', defaultChecked: true, weight: 7, align: 'center' },
+    { id: 'index', label: 'Index Status', colClass: 'col-index', defaultChecked: false, weight: 11, align: 'center' },
+    { id: 'status', label: 'Status Sah', colClass: 'col-status', defaultChecked: true, weight: 12, align: 'center' },
+    { id: 'ulasan', label: 'Ulasan', colClass: 'col-ulasan', defaultChecked: false, weight: 15, align: 'left' }
+];
+
 function muatTurunPDFLaporan() {
     if (!perananLayakLaporan.includes(perananUpper.trim())) {
         alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun Laporan PDF.");
         return;
     }
-    let dataUntukEksport = typeof rekodDitapis !== 'undefined' ? rekodDitapis : [];
-    
-    if (dataUntukEksport.length === 0) {
-        if (typeof rekodPenuh !== 'undefined' && rekodPenuh.length > 0) {
-            dataUntukEksport = rekodPenuh;
-        } else {
-            alert("Tiada data penyelidikan yang dijumpai untuk dieksport.");
-            return;
-        }
+
+    let dataUntukEksport = (typeof rekodDitapis !== 'undefined' && rekodDitapis.length > 0) ? rekodDitapis : rekodPenuh;
+    if (!dataUntukEksport || dataUntukEksport.length === 0) {
+        alert("Tiada data penyelidikan yang dijumpai untuk dieksport.");
+        return;
     }
 
     if (!window.jspdf || !window.jspdf.jsPDF) {
@@ -1993,149 +2520,442 @@ function muatTurunPDFLaporan() {
         return;
     }
 
-    let inputKpi = prompt(
-        "Sila masukkan teks deskripsi KPI yang ingin dipaparkan (Boleh tinggalkan kosong):", 
-        "Paparan KPI 18: Bilangan Projek Research, Development, Innovation, Commercialization & Economy (RDICE) yang Diaplikasikan kepada Pemegang Taruh"
-    );
+    // Semak status checkbox lajur sedia ada pada jadual utama untuk dijadikan default
+    const statusLajurJadual = {};
+    document.querySelectorAll('.cb-lajur').forEach(cb => {
+        statusLajurJadual[cb.value] = cb.checked;
+    });
 
-    if (inputKpi === null) return;
+    const kontainerCheckbox = document.getElementById('senaraiCheckboxLajurPDF');
+    kontainerCheckbox.innerHTML = KONFIG_LAJUR_PDF.map(lajur => {
+        let isChecked = lajur.defaultChecked;
+        if (lajur.colClass && statusLajurJadual.hasOwnProperty(lajur.colClass)) {
+            // Gunakan status paparan jadual semasa (kecuali lajur yang memang tidak sesuai/terlalu lebar jika tidak diperlukan)
+            isChecked = statusLajurJadual[lajur.colClass];
+        }
+        return `
+            <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 bg-white px-2.5 py-2 rounded-lg border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
+                <input type="checkbox" class="cb-lajur-pdf accent-red-600 rounded" value="${lajur.id}" ${isChecked ? 'checked' : ''} ${lajur.wajib ? 'disabled checked' : ''}>
+                <span class="truncate">${lajur.label} ${lajur.wajib ? '<span class="text-[10px] text-red-500">(Wajib)</span>' : ''}</span>
+            </label>
+        `;
+    }).join('');
+
+    document.getElementById('modalTetapanLaporan').classList.remove('hidden');
+}
+
+function tutupModalLaporan() {
+    document.getElementById('modalTetapanLaporan').classList.add('hidden');
+}
+
+function pilihSemuaLajurPDF(pilih) {
+    document.querySelectorAll('.cb-lajur-pdf:not(:disabled)').forEach(cb => {
+        cb.checked = pilih;
+    });
+}
+
+function dapatkanDataPrestasiUntukPDF(senarai) {
+    const senaraiSah = senarai.filter(row => {
+        let status = (row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "MENUNGGU").toUpperCase();
+        return status === "DISAHKAN";
+    });
+
+    const setJabatan = new Set(senaraiJabatanAkademik);
+    senaraiSah.forEach(row => {
+        const kod = semakJabatanSah(row.jabatan || row.JABATAN);
+        if (kod) setJabatan.add(kod);
+    });
+
+    const fJabatanDropdown = document.getElementById('filterJabatan') ? document.getElementById('filterJabatan').value : '';
+    let senaraiKodJabatan = Array.from(setJabatan);
+    if (fJabatanDropdown) {
+        const kodDipilih = semakJabatanSah(fJabatanDropdown);
+        if (kodDipilih) senaraiKodJabatan = [kodDipilih];
+    }
+
+    const kiraanJabatan = {};
+    senaraiKodJabatan.forEach(kod => kiraanJabatan[kod] = 0);
+
+    senaraiSah.forEach(row => {
+        const kod = semakJabatanSah(row.jabatan || row.JABATAN);
+        if (kod && kiraanJabatan.hasOwnProperty(kod)) {
+            kiraanJabatan[kod]++;
+        }
+    });
+
+    let dataPrestasi = senaraiKodJabatan.map(kod => {
+        const penerbitan = kiraanJabatan[kod] || 0;
+        const sasaran = dapatkanSasaranJabatan(kod);
+        const peratus = sasaran > 0 ? Math.round((penerbitan / sasaran) * 100) : (penerbitan > 0 ? 100 : 0);
+        const baki = Math.max(0, sasaran - penerbitan);
+        const capai = penerbitan >= sasaran && sasaran > 0;
+        return { kod, penerbitan, sasaran, peratus, baki, capai };
+    });
+
+    const modSusunan = document.getElementById('susunanJadualPrestasi') ? document.getElementById('susunanJadualPrestasi').value : 'tertinggi';
+    dataPrestasi.sort((a, b) => {
+        if (modSusunan === 'abjad') return a.kod.localeCompare(b.kod);
+        if (modSusunan === 'capai') return (b.capai - a.capai) || (b.penerbitan - a.penerbitan);
+        if (modSusunan === 'belum') return (a.capai - b.capai) || (a.penerbitan - b.penerbitan);
+        return (b.penerbitan - a.penerbitan) || a.kod.localeCompare(b.kod);
+    });
+
+    return dataPrestasi;
+}
+function janaPDFLaporanSekarang() {
+    const lajurDipilihIds = Array.from(document.querySelectorAll('.cb-lajur-pdf:checked')).map(cb => cb.value);
+    if (lajurDipilihIds.length === 0) {
+        alert("⚠️ Sila pilih sekurang-kurangnya satu lajur untuk dipaparkan dalam laporan.");
+        return;
+    }
+
+    const orientasi = document.querySelector('input[name="orientasiPDF"]:checked')?.value || 'landscape';
+    const sertakanCarta = document.getElementById('chkSertakanCartaPDF')?.checked || false;
+    const sertakanJadualPrestasi = document.getElementById('chkSertakanJadualPrestasiPDF')?.checked || false;
+    const inputKpi = (document.getElementById('inputDeskripsiKPI')?.value || '').trim();
+
+    let dataUntukEksport = (typeof rekodDitapis !== 'undefined' && rekodDitapis.length > 0) ? rekodDitapis : rekodPenuh;
 
     const { jsPDF } = window.jspdf;
-    const doc = new jsPDF('landscape'); 
+    const doc = new jsPDF(orientasi, 'mm', 'a4');
+    const pageWidth = doc.internal.pageSize.getWidth();
+    const pageHeight = doc.internal.pageSize.getHeight();
+    const marginX = 14;
+    const usableWidth = pageWidth - (marginX * 2);
 
     let elTahun = document.getElementById('filterTahun');
-    let fTahun = (elTahun && elTahun.value.trim() !== "") ? elTahun.value.trim() : "Semua Tahun";
+    let fTahun = (elTahun && elTahun.value.trim() !== "") ? elTahun.value.trim().toUpperCase() : "SEMUA TAHUN";
     
     let selSukuan = document.getElementById('filterSukuan');
     let fSukuan = (selSukuan && selSukuan.selectedIndex > -1 && selSukuan.value !== "") 
-                    ? selSukuan.options[selSukuan.selectedIndex].text.replace(/⏳ |-- /g, '').replace(' --', '') 
-                    : "Semua Sukuan";
+                    ? selSukuan.options[selSukuan.selectedIndex].text.replace(/⏳ |-- /g, '').replace(' --', '').toUpperCase() 
+                    : "SEMUA SUKUAN";
     
     let selJabatan = document.getElementById('filterJabatan');
     let fJabatan = (selJabatan && selJabatan.selectedIndex > -1 && selJabatan.value !== "") 
-                    ? selJabatan.options[selJabatan.selectedIndex].text.replace(/🏢 |-- /g, '').replace(' --', '') 
+                    ? selJabatan.options[selJabatan.selectedIndex].text.replace(/🏢 |-- /g, '').replace(' --', '').toUpperCase() 
                     : "SEMUA JABATAN";
 
-    fJabatan = fJabatan.toUpperCase();
-
+    // Logo Rasmi (Jika wujud)
     try {
         if (typeof logoJPPKKBase64 !== 'undefined' && logoJPPKKBase64.length > 100) {
-            doc.addImage(logoJPPKKBase64, 'PNG', 14, 15, 30, 15);
+            doc.addImage(logoJPPKKBase64, 'PNG', marginX, 10, 26, 13);
         }
         if (typeof logoPUOBase64 !== 'undefined' && logoPUOBase64.length > 100) {
-            doc.addImage(logoPUOBase64, 'PNG', 245, 12, 35, 20); 
+            doc.addImage(logoPUOBase64, 'PNG', pageWidth - marginX - 30, 8, 30, 17); 
         }
     } catch (e) {
         console.warn("Ralat memasukkan imej logo ke PDF:", e);
     }
 
-    doc.setFont("helvetica", "bold");
-    doc.setTextColor(30, 41, 59); 
-    const pageWidth = doc.internal.pageSize.width;
-    
-    doc.setFontSize(18); 
-    doc.text("RUMUSAN KERTAS PENYELIDIKAN YANG DITERBITKAN", pageWidth / 2, 22, { align: "center" });
-    
-    doc.setFontSize(16);
-    doc.text(fJabatan, pageWidth / 2, 32, { align: "center" }); 
-    
-    doc.setFontSize(14);
-    doc.text("POLITEKNIK UNGKU OMAR", pageWidth / 2, 40, { align: "center" });
+    // Header Tajuk Laporan
+    const tajukUtamaLaporan = (fTahun !== "SEMUA TAHUN") 
+        ? `RUMUSAN KERTAS PENYELIDIKAN YANG DITERBITKAN PADA TAHUN ${fTahun}` 
+        : "RUMUSAN KERTAS PENYELIDIKAN YANG DITERBITKAN";
 
-    let splitKpiText = doc.splitTextToSize(inputKpi, 250); 
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(71, 85, 105); 
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(15, 23, 42); 
+    // Laraskan saiz fon sedikit apabila tajuk lebih panjang (terutamanya mod Portrait)
+    doc.setFontSize(orientasi === 'landscape' ? 14 : (fTahun !== "SEMUA TAHUN" ? 11.5 : 13.5)); 
+    doc.text(tajukUtamaLaporan, pageWidth / 2, 17, { align: "center" });
     
-    let yPosAfterKpi = 52; 
-    if(inputKpi.trim() !== "") {
-        doc.text(splitKpiText, 14, yPosAfterKpi);
-        yPosAfterKpi += (splitKpiText.length * 5) + 3; 
+    doc.setFontSize(orientasi === 'landscape' ? 13 : 11.5);
+    doc.setTextColor(30, 58, 138);
+    doc.text(fJabatan, pageWidth / 2, 24, { align: "center" }); 
+    
+    doc.setFontSize(orientasi === 'landscape' ? 11 : 9.5);
+    doc.setTextColor(51, 65, 85);
+    doc.text("POLITEKNIK UNGKU OMAR", pageWidth / 2, 29.5, { align: "center" });
+
+    // Garis Pemisah Header
+    doc.setDrawColor(203, 213, 225);
+    doc.setLineWidth(0.4);
+    doc.line(marginX, 33, pageWidth - marginX, 33);
+
+    let yPos = 38;
+
+    // Deskripsi KPI (Jika diisi)
+    if (inputKpi !== "") {
+        let splitKpiText = doc.splitTextToSize(inputKpi, usableWidth); 
+        doc.setFontSize(8.8);
+        doc.setFont("helvetica", "normal");
+        doc.setTextColor(71, 85, 105); 
+        doc.text(splitKpiText, marginX, yPos);
+        yPos += (splitKpiText.length * 4) + 1.5; 
     }
 
-    doc.setFont("helvetica", "italic");
-    doc.text(`Tahun: ${fTahun}   |   Sukuan: ${fSukuan}`, 14, yPosAfterKpi);
-    yPosAfterKpi += 5; 
+    // Info Tapisan
+    doc.setFontSize(8.5);
+    doc.setFont("helvetica", "bold");
+    doc.setTextColor(51, 65, 85);
+    doc.text(`TAHUN: ${fTahun}   |   SUKUAN: ${fSukuan}`, marginX, yPos);
+    yPos += 3; 
 
+    // Kotak Rumusan Statistik
     const total = dataUntukEksport.length;
     const disahkan = dataUntukEksport.filter(r => (r.statusPengesahan || r.STATUSPENGESAHAN || r.status || "").toUpperCase() === "DISAHKAN").length;
     const ditolak = dataUntukEksport.filter(r => (r.statusPengesahan || r.STATUSPENGESAHAN || r.status || "").toUpperCase() === "DITOLAK").length;
     const menunggu = total - disahkan - ditolak;
 
-    doc.setDrawColor(226, 232, 240);
+    doc.setDrawColor(203, 213, 225);
     doc.setFillColor(248, 250, 252);
-    doc.rect(14, yPosAfterKpi, 269, 14, 'FD'); 
+    doc.roundedRect(marginX, yPos, usableWidth, 11.5, 2, 2, 'FD'); 
 
-    doc.setFontSize(10);
+    doc.setFontSize(8.5);
     doc.setFont("helvetica", "bold");
     doc.setTextColor(15, 23, 42);
-    doc.text("Rumusan Statistik:", 18, yPosAfterKpi + 6);
+    doc.text("RUMUSAN STATISTIK REKOD:", marginX + 4, yPos + 4.5);
     
     doc.setFont("helvetica", "normal");
-    doc.text(`Jumlah Rekod: ${total}   |   Disahkan: ${disahkan}   |   Menunggu: ${menunggu}   |   Ditolak: ${ditolak}`, 18, yPosAfterKpi + 11);
+    doc.setTextColor(51, 65, 85);
+    doc.text(`JUMLAH REKOD: ${total}    |    DISAHKAN: ${disahkan}    |    MENUNGGU: ${menunggu}    |    DITOLAK: ${ditolak}`, marginX + 4, yPos + 9.2);
+    yPos += 14.5;
 
-    yPosAfterKpi += 18; 
+    // =========================================================================
+    // 📊 BAHAGIAN MUKA SURAT 1: CARTA BAR & JADUAL PRESTASI JABATAN
+    // =========================================================================
+    if (sertakanCarta) {
+        const canvasCarta = document.getElementById('cartaJabatan');
+        if (canvasCarta && canvasCarta.width > 0 && canvasCarta.height > 0) {
+            try {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = canvasCarta.width;
+                tempCanvas.height = canvasCarta.height;
+                const tempCtx = tempCanvas.getContext('2d');
+                tempCtx.fillStyle = '#ffffff';
+                tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                tempCtx.drawImage(canvasCarta, 0, 0);
 
-    const tableColumn = ["Bil", "Maklumat Penerbitan", "Penulis", "Jabatan", "Laporan KPI", "Tahun", "Status"];
-    const tableRows = [];
+                const imgCartaData = tempCanvas.toDataURL('image/png', 1.0);
+                const nisbah = canvasCarta.height / canvasCarta.width;
 
-    dataUntukEksport.forEach((row, index) => {
-        let maklumat = `${(row.tajuk || row.TAJUK || '-').toUpperCase()}\n`;
-        if (row.namaJurnal || row.NAMA_JURNAL) maklumat += `\nJurnal: ${row.namaJurnal || row.NAMA_JURNAL}`;
-        maklumat += `\nPenerbit: ${row.publisher || row.PUBLISHER || '-'}`;
-        maklumat += `\nVol/Issue: ${row.volIssue || row.volumeIssue || row.volume_issue || row.VOLUME || '-'}`;
-        maklumat += `\nTarikh: ${row.tarikhTerbit || row.tarikhPenerbitan || row.tarikh_penerbitan || row.TARIKH || '-'}`;
+                // Laraskan ketinggian carta supaya cukup ruang jika Jadual Prestasi turut dipilih dalam Muka Surat 1
+                let maxTinggiCarta = orientasi === 'landscape'
+                    ? (sertakanJadualPrestasi ? 54 : 68)
+                    : (sertakanJadualPrestasi ? 75 : 95);
 
-        let statusTeks = (row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "MENUNGGU").toUpperCase();
-        if (statusTeks === "MENUNGGU PENGESAHAN") {
-            statusTeks = "MENUNGGU\nPENGESAHAN"; 
+                let cartaHeight = Math.min(usableWidth * nisbah, maxTinggiCarta);
+                let cartaWidth = Math.min(usableWidth, cartaHeight / nisbah);
+                const cartaX = marginX + ((usableWidth - cartaWidth) / 2);
+
+                doc.setDrawColor(226, 232, 240);
+                doc.setFillColor(255, 255, 255);
+                doc.roundedRect(marginX, yPos, usableWidth, cartaHeight + 8, 2, 2, 'FD');
+
+                doc.setFontSize(8.2);
+                doc.setFont("helvetica", "bold");
+                doc.setTextColor(30, 41, 59);
+                doc.text("CARTA PENCAPAIAN KPI PENERBITAN DISAHKAN MENGIKUT JABATAN", pageWidth / 2, yPos + 4.8, { align: "center" });
+
+                doc.addImage(imgCartaData, 'PNG', cartaX, yPos + 6.5, cartaWidth, cartaHeight);
+                yPos += cartaHeight + 11;
+            } catch (errCarta) {
+                console.warn("Gagal menyisipkan carta ke PDF:", errCarta);
+            }
         }
+    }
 
-        const rowData = [
-            index + 1,
-            maklumat,
-            (row.penulis || row.PENULIS || '-'),
-            (row.jabatan || row.JABATAN || '-'),
-            (row.laporanKpi || row.laporan_kpi || row.SUKUAN || '-'),
-            (row.tahun || row.TAHUN || '-'),
-            statusTeks
+    if (sertakanJadualPrestasi) {
+        const dataPrestasi = dapatkanDataPrestasiUntukPDF(dataUntukEksport);
+
+        doc.setFontSize(8.5);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(15, 23, 42);
+        doc.text("JADUAL PRESTASI & PENCAPAIAN SASARAN MENGIKUT JABATAN", marginX, yPos + 2);
+        yPos += 4;
+
+        const headPrestasi = [["JABATAN", ...dataPrestasi.map(d => d.kod)]];
+        const bodyPrestasi = [
+            ["PENERBITAN", ...dataPrestasi.map(d => String(d.penerbitan))],
+            ["SASARAN", ...dataPrestasi.map(d => String(d.sasaran))],
+            ["PENCAPAIAN", ...dataPrestasi.map(d => `${d.peratus}%`)],
+            ["BAKI DIPERLUKAN", ...dataPrestasi.map(d => String(d.baki))],
+            ["STATUS SASARAN", ...dataPrestasi.map(d => d.capai ? "TERCAPAI" : "BELUM CAPAI")]
         ];
-        tableRows.push(rowData);
+
+        const lebarColLabel = orientasi === 'landscape' ? 36 : 32;
+        const lebarColJabatan = (usableWidth - lebarColLabel) / Math.max(dataPrestasi.length, 1);
+        const colStylesPrestasi = {
+            0: { cellWidth: lebarColLabel, halign: 'center', fontStyle: 'bold', textColor: [71, 85, 105] }
+        };
+        dataPrestasi.forEach((_, idx) => {
+            colStylesPrestasi[idx + 1] = { cellWidth: lebarColJabatan, halign: 'center' };
+        });
+
+        doc.autoTable({
+            startY: yPos,
+            head: headPrestasi,
+            body: bodyPrestasi,
+            theme: 'grid',
+            styles: {
+                fontSize: orientasi === 'landscape' ? 7.5 : 6.8,
+                cellPadding: 1.8,
+                font: 'helvetica',
+                textColor: [30, 41, 59],
+                lineColor: [203, 213, 225],
+                lineWidth: 0.2,
+                valign: 'middle'
+            },
+            headStyles: {
+                fillColor: [18, 51, 84],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold',
+                halign: 'center',
+                fontSize: orientasi === 'landscape' ? 8 : 7
+            },
+            alternateRowStyles: {
+                fillColor: [248, 250, 252]
+            },
+            columnStyles: colStylesPrestasi,
+            margin: { left: marginX, right: marginX },
+            didParseCell: function (data) {
+                if (data.section === 'body' && data.column.index > 0) {
+                    const jabItem = dataPrestasi[data.column.index - 1];
+                    if (!jabItem) return;
+
+                    // Baris 0: Penerbitan (Bold)
+                    if (data.row.index === 0) {
+                        data.cell.styles.fontStyle = 'bold';
+                        data.cell.styles.textColor = [15, 23, 42];
+                    }
+                    // Baris 2: Pencapaian (%)
+                    if (data.row.index === 2) {
+                        data.cell.styles.fontStyle = 'bold';
+                        data.cell.styles.textColor = jabItem.capai ? [4, 120, 87] : [180, 83, 9];
+                    }
+                    // Baris 4: Status Sasaran
+                    if (data.row.index === 4) {
+                        data.cell.styles.fontStyle = 'bold';
+                        if (jabItem.capai) {
+                            data.cell.styles.fillColor = [209, 250, 229];
+                            data.cell.styles.textColor = [6, 95, 70];
+                        } else {
+                            data.cell.styles.fillColor = [254, 243, 199];
+                            data.cell.styles.textColor = [146, 64, 14];
+                        }
+                    }
+                }
+            }
+        });
+
+        // Mula Jadual Senarai Penerbitan pada Muka Surat 2 supaya Muka Surat 1 kekal kemas untuk Carta & Jadual Prestasi
+        doc.addPage();
+        yPos = 16;
+
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "bold");
+        doc.setTextColor(15, 23, 42);
+        doc.text("SENARAI REKOD PENERBITAN PENYELIDIKAN", marginX, yPos);
+        yPos += 4;
+    }
+
+    // =========================================================================
+    // 📋 JADUAL SENARAI PENERBITAN UTAMA
+    // =========================================================================
+    const lajurAktif = KONFIG_LAJUR_PDF.filter(l => lajurDipilihIds.includes(l.id));
+    const lebarBil = 10;
+    const bakiLebar = usableWidth - lebarBil;
+    const jumlahWeight = lajurAktif.reduce((acc, l) => acc + l.weight, 0);
+
+    const tableHeaders = ["BIL", ...lajurAktif.map(l => l.label.toUpperCase())];
+    const columnStyles = {
+        0: { cellWidth: lebarBil, halign: 'center', fontStyle: 'bold' }
+    };
+
+    lajurAktif.forEach((lajur, idx) => {
+        columnStyles[idx + 1] = {
+            cellWidth: (lajur.weight / jumlahWeight) * bakiLebar,
+            halign: lajur.align
+        };
+    });
+
+    const toUpperSafe = (val) => (val && String(val).trim() !== '' && String(val).trim() !== '-') ? String(val).trim().toUpperCase() : '-';
+
+    const tableRows = dataUntukEksport.map((row, index) => {
+        const baris = [index + 1];
+
+        lajurAktif.forEach(lajur => {
+            if (lajur.id === 'maklumat') {
+                let maklumat = `${toUpperSafe(row.tajuk || row.TAJUK)}\n`;
+                if (row.namaJurnal || row.NAMA_JURNAL) {
+                    maklumat += `\nJURNAL: ${toUpperSafe(row.namaJurnal || row.NAMA_JURNAL)}`;
+                }
+                maklumat += `\nPENERBIT: ${toUpperSafe(row.publisher || row.PUBLISHER)}`;
+                maklumat += `\nVOL/ISSUE: ${toUpperSafe(row.volIssue || row.volumeIssue || row.volume_issue || row.VOLUME)}`;
+                maklumat += `\nTARIKH: ${toUpperSafe(row.tarikhTerbit || row.tarikhPenerbitan || row.tarikh_penerbitan || row.TARIKH)}`;
+                baris.push(maklumat);
+            } else if (lajur.id === 'penulis') {
+                baris.push(toUpperSafe(row.penulis || row.PENULIS));
+            } else if (lajur.id === 'doi') {
+                baris.push(toUpperSafe(row.doiUrl || row.doi_url || row.DOI));
+            } else if (lajur.id === 'jabatan') {
+                const jabAsal = row.jabatan || row.JABATAN || '';
+                const singkatan = typeof formatSingkatanJabatan === 'function' ? formatSingkatanJabatan(jabAsal) : jabAsal;
+                baris.push(toUpperSafe(singkatan));
+            } else if (lajur.id === 'kpi') {
+                baris.push(toUpperSafe(row.laporanKpi || row.laporan_kpi || row.SUKUAN));
+            } else if (lajur.id === 'tahun') {
+                baris.push(toUpperSafe(row.tahun || row.TAHUN));
+            } else if (lajur.id === 'index') {
+                baris.push(toUpperSafe(row.indexStatus || row.index_status || row.INDEX));
+            } else if (lajur.id === 'status') {
+                let statusTeks = toUpperSafe(row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "MENUNGGU");
+                if (statusTeks === "MENUNGGU PENGESAHAN") statusTeks = "MENUNGGU\nPENGESAHAN";
+                baris.push(statusTeks);
+            } else if (lajur.id === 'ulasan') {
+                baris.push(toUpperSafe(row.ulasan || row.ULASAN));
+            }
+        });
+
+        return baris;
     });
 
     doc.autoTable({
-        startY: yPosAfterKpi,
-        head: [tableColumn],
+        startY: yPos,
+        head: [tableHeaders],
         body: tableRows,
         theme: 'grid',
-        rowPageBreak: 'avoid', 
-        styles: { fontSize: 8, cellPadding: 3, font: 'helvetica' },
-        headStyles: { fillColor: [30, 41, 59], textColor: [255, 255, 255], fontStyle: 'bold' },
-        columnStyles: {
-            0: { cellWidth: 10, halign: 'center' },      
-            1: { cellWidth: 100 },                       
-            2: { cellWidth: 50 },                        
-            3: { cellWidth: 35, halign: 'center' },     
-            4: { cellWidth: 25, halign: 'center' },      
-            5: { cellWidth: 15, halign: 'center' },      
-            6: { cellWidth: 34, halign: 'center', valign: 'middle' } 
+        rowPageBreak: 'avoid',
+        styles: {
+            fontSize: orientasi === 'landscape' ? 7.5 : 7,
+            cellPadding: 2.5,
+            font: 'helvetica',
+            textColor: [30, 41, 59],
+            lineColor: [203, 213, 225],
+            lineWidth: 0.2,
+            valign: 'middle',
+            overflow: 'linebreak'
         },
-        margin: { left: 14, right: 14 }, 
+        headStyles: {
+            fillColor: [18, 51, 84],
+            textColor: [255, 255, 255],
+            fontStyle: 'bold',
+            halign: 'center',
+            fontSize: orientasi === 'landscape' ? 8 : 7.2
+        },
+        alternateRowStyles: {
+            fillColor: [248, 250, 252]
+        },
+        columnStyles: columnStyles,
+        margin: { left: marginX, right: marginX, bottom: 14 },
         didDrawPage: function (data) {
-            let str = 'Muka Surat ' + doc.internal.getNumberOfPages();
-            doc.setFontSize(8);
-            doc.setTextColor(150, 150, 150);
-            doc.text(str, data.settings.margin.left, doc.internal.pageSize.height - 10);
+            const jumlahHalaman = doc.internal.getNumberOfPages();
+            doc.setFontSize(7.5);
+            doc.setFont("helvetica", "normal");
+            doc.setTextColor(100, 116, 139);
+            doc.text(`Muka Surat ${data.pageNumber} daripada ${jumlahHalaman}`, marginX, pageHeight - 7);
+            doc.text(`Dijana pada: ${new Date().toLocaleDateString('ms-MY')}`, pageWidth - marginX, pageHeight - 7, { align: 'right' });
         }
     });
 
+    tutupModalLaporan();
+
     let namaJabatanFail = fJabatan.replace(/ /g, '_').replace(/[^a-zA-Z0-9_]/g, '');
-    let fTahunDinamik = fTahun === "Semua Tahun" ? "SemuaTahun" : fTahun;
+    let fTahunDinamik = fTahun === "SEMUA TAHUN" ? "SemuaTahun" : fTahun;
     let fileName = `Laporan_KPI_Penyelidikan_${namaJabatanFail}_${fTahunDinamik}.pdf`;
     
     doc.save(fileName);
 }
-
 async function uploadSijilTerus(input, idRekod, tahun, jabatan) {
     const file = input.files[0];
     if (!file) return;
