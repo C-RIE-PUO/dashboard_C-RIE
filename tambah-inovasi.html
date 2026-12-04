@@ -64,9 +64,24 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-1">No. HP Ketua <span class="text-red-500">*</span></label>
                             <input type="text" name="no_hp_ketua" required placeholder="Contoh: 0123456789" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
                         </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-sm font-semibold text-gray-700 mb-1">Ahli Kumpulan (Pisahkan dengan koma)</label>
-                            <input type="text" name="ahli_kumpulan" placeholder="Contoh: Ali, Abu, Siti" oninput="this.value = this.value.toUpperCase()" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none uppercase">
+
+                        <!-- KAWALAN TAMBAH & PADAM AHLI KUMPULAN SECARA DINAMIK (MAKSIMUM 7 AHLI) -->
+                        <div class="md:col-span-2 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <label class="block text-sm font-semibold text-gray-700">Ahli Kumpulan (Maksimum 7 Ahli)</label>
+                                    <p id="statusBilanganAhli" class="text-xs text-gray-500 mt-0.5">Tiada ahli kumpulan ditambah (0 / 7 ahli)</p>
+                                </div>
+                                <button type="button" id="btnTambahAhli" onclick="tambahAhli()" class="bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 disabled:text-gray-500 disabled:cursor-not-allowed text-white text-sm font-semibold py-2 px-4 rounded shadow-sm transition flex items-center justify-center gap-1.5 self-start sm:self-auto">
+                                    <span>➕</span> <span>Tambah Ahli</span>
+                                </button>
+                            </div>
+
+                            <!-- Input tersembunyi untuk mengekalkan format simpanan asal (dipisahkan dengan koma) -->
+                            <input type="hidden" name="ahli_kumpulan" id="ahli_kumpulan" value="">
+
+                            <!-- Bekas dinamik bagi Ahli 1 hingga Nama Ahli 7 -->
+                            <div id="bekasAhliKumpulan" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 empty:hidden"></div>
                         </div>
                     </div>
 
@@ -79,7 +94,7 @@
                             <label class="block text-sm font-semibold text-gray-700 mb-1">Kategori Produk Inovasi <span class="text-red-500">*</span></label>
                             <select name="kategori_produk" id="kategori_produk" required class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none">
                                 <option value="" disabled selected>Sila Pilih Kategori...</option>
-                                </select>
+                            </select>
                         </div>
                     </div>
 
@@ -214,107 +229,201 @@
     </div>
 
     <script>
-    // URL WEB APP (Dialihkan ke atas supaya bersifat global dan sedia digunakan)
-const apiUrl = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec';
+        // URL WEB APP (Dialihkan ke atas supaya bersifat global dan sedia digunakan)
+        const apiUrl = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec';
 
-window.addEventListener('DOMContentLoaded', () => {
-    const userJabatan = sessionStorage.getItem("jabatan") || "TIDAK DIKETAHUI";
-    const userPeranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
-    
-    if(document.getElementById('jabatan')) {
-        document.getElementById('jabatan').value = userJabatan;
-    }
+        // SENARAI DINAMIK AHLI KUMPULAN (MAKSIMUM 7 AHLI)
+        const MAKSIMUM_AHLI = 7;
+        let senaraiAhliSemasa = [];
 
-    // SEMAK KELAYAKAN TAB UPLOAD
-    const rolesDibenarkan = ["ADMIN", "PENYELARAS INOVASI", "PENYELARAS PENYELIDIKAN", "KUPIK"];
-    if (rolesDibenarkan.includes(userPeranan)) {
-        const tabUploadEl = document.getElementById('tabUpload');
-        if (tabUploadEl) tabUploadEl.classList.remove('hidden');
-    }
-
-    // Jalankan fungsi untuk memuatkan data dropdown termasuk Kategori Produk
-    muatTetapanSenarai();
-});
-
-// KAWALAN TAB
-const tabManual = document.getElementById('tabManual');
-const tabUpload = document.getElementById('tabUpload');
-const tabPreview = document.getElementById('tabPreview');
-const bahagianManual = document.getElementById('bahagianManual');
-const bahagianUpload = document.getElementById('bahagianUpload');
-const bahagianPratonton = document.getElementById('bahagianPratonton');
-const bahagianBerjaya = document.getElementById('bahagianBerjaya');
-const statusMesej = document.getElementById('statusMesej');
-
-function resetTabs() {
-    [tabManual, tabUpload, tabPreview].forEach(t => {
-        if(t) {
-            t.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
-            t.classList.add('text-gray-500');
-        }
-    });
-    if (bahagianManual) bahagianManual.classList.add('hidden');
-    if (bahagianUpload) bahagianUpload.classList.add('hidden');
-    if (bahagianPratonton) bahagianPratonton.classList.add('hidden');
-    if (statusMesej) statusMesej.classList.add('hidden');
-}
-
-if (tabManual) {
-    tabManual.addEventListener('click', () => {
-        resetTabs();
-        tabManual.classList.replace('text-gray-500', 'text-blue-600');
-        tabManual.classList.add('border-b-2', 'border-blue-600');
-        if (bahagianManual) bahagianManual.classList.remove('hidden');
-    });
-}
-
-if (tabUpload) {
-    tabUpload.addEventListener('click', () => {
-        resetTabs();
-        tabUpload.classList.replace('text-gray-500', 'text-blue-600');
-        tabUpload.classList.add('border-b-2', 'border-blue-600');
-        if (bahagianUpload) bahagianUpload.classList.remove('hidden');
-    });
-}
-
-// 🌟 FUNGSI BARU TAMBAHAN: Mengambil data dari API dan mengisi Combo Box Kategori Produk
-// (RALAT SINTAKS TELAH DIBETULKAN DI SINI)
-async function muatTetapanSenarai() {
-    try {
-        // Memanggil API dengan parameter action=ambilTetapanSenarai
-        const respon = await fetch(`${apiUrl}?action=ambilTetapanSenarai`);
-        const dataGlobal = await respon.json();
-
-        if (dataGlobal.status === "BERJAYA") {
-            const selectKategori = document.getElementById('kategori_produk');
+        window.addEventListener('DOMContentLoaded', () => {
+            const userJabatan = sessionStorage.getItem("jabatan") || "TIDAK DIKETAHUI";
+            const userPeranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
             
-            // Semakan: Pastikan elemen id="kategori_produk" wujud dalam HTML
-            if (selectKategori) {
-                // Kosongkan pilihan lama kecuali pilihan pertama (Sila Pilih...)
-                selectKategori.innerHTML = '<option value="" disabled selected>Sila Pilih Kategori...</option>';
-                
-                // 🌟 Logik memasukkan data ke combo box
-                if (dataGlobal.KATEGORI_PRODUK && dataGlobal.KATEGORI_PRODUK.length > 0) {
-                    dataGlobal.KATEGORI_PRODUK.forEach(kategori => {
-                        const opt = document.createElement('option');
-                        opt.value = kategori;
-                        opt.textContent = kategori;
-                        selectKategori.appendChild(opt);
-                    });
-                    console.log("Kategori Produk berjaya dimuatkan!");
-                } else {
-                    console.warn("Data KATEGORI_PRODUK dari Google Sheet adalah kosong.");
-                }
-            } else {
-                console.error("Elemen dengan id 'kategori_produk' tidak dijumpai di dalam HTML.");
+            if(document.getElementById('jabatan')) {
+                document.getElementById('jabatan').value = userJabatan;
             }
-        } else {
-            console.error("Gagal mengambil tetapan senarai:", dataGlobal.mesej);
+
+            // SEMAK KELAYAKAN TAB UPLOAD
+            const rolesDibenarkan = ["ADMIN", "PENYELARAS INOVASI", "PENYELARAS PENYELIDIKAN", "KUPIK"];
+            if (rolesDibenarkan.includes(userPeranan)) {
+                const tabUploadEl = document.getElementById('tabUpload');
+                if (tabUploadEl) tabUploadEl.classList.remove('hidden');
+            }
+
+            // Papar keadaan awal senarai ahli (0 / 7)
+            paparSenaraiAhli();
+
+            // Jalankan fungsi untuk memuatkan data dropdown termasuk Kategori Produk
+            muatTetapanSenarai();
+        });
+
+        // ==========================================
+        // PENGURUSAN TAMBAH & PADAM AHLI KUMPULAN (MAKSIMUM 7 AHLI)
+        // ==========================================
+        function simpanNilaiInputAhliSemasa() {
+            senaraiAhliSemasa = senaraiAhliSemasa.map((_, idx) => {
+                const el = document.getElementById(`ahli_kumpulan_${idx + 1}`);
+                return el ? el.value : "";
+            });
+            segarNilaiAhliKumpulan();
         }
-    } catch (error) {
-        console.error("Ralat rangkaian/sistem semasa memuatkan senarai:", error);
-    }
-}
+
+        function segarNilaiAhliKumpulan() {
+            const gabunganKoma = senaraiAhliSemasa
+                .map(nama => nama.trim().toUpperCase())
+                .filter(nama => nama !== "")
+                .join(", ");
+            const inputHidden = document.getElementById('ahli_kumpulan');
+            if (inputHidden) inputHidden.value = gabunganKoma;
+            return gabunganKoma;
+        }
+
+        function tambahAhli() {
+            simpanNilaiInputAhliSemasa();
+            if (senaraiAhliSemasa.length >= MAKSIMUM_AHLI) {
+                alert("Maksimum 7 orang ahli kumpulan sahaja dibenarkan.");
+                return;
+            }
+            senaraiAhliSemasa.push("");
+            paparSenaraiAhli();
+
+            // Fokus automatik pada kotak input baharu
+            const inputBaharu = document.getElementById(`ahli_kumpulan_${senaraiAhliSemasa.length}`);
+            if (inputBaharu) inputBaharu.focus();
+        }
+
+        function padamAhli(indeks) {
+            simpanNilaiInputAhliSemasa();
+            senaraiAhliSemasa.splice(indeks, 1);
+            paparSenaraiAhli();
+        }
+
+        function kemaskiniNilaiAhli(indeks, inputEl) {
+            inputEl.value = inputEl.value.toUpperCase();
+            senaraiAhliSemasa[indeks] = inputEl.value;
+            segarNilaiAhliKumpulan();
+        }
+
+        function paparSenaraiAhli() {
+            const bekas = document.getElementById('bekasAhliKumpulan');
+            const btnTambah = document.getElementById('btnTambahAhli');
+            const statusTeks = document.getElementById('statusBilanganAhli');
+            const jumlah = senaraiAhliSemasa.length;
+
+            bekas.innerHTML = '';
+
+            senaraiAhliSemasa.forEach((nilai, idx) => {
+                const nombor = idx + 1;
+                // Label mengikut permintaan: Ahli 1, Nama Ahli 2, Nama Ahli 3, Nama Ahli 4, Nama Ahli 5, Nama Ahli 6, Nama Ahli 7
+                const labelTeks = (nombor === 1) ? 'Ahli 1' : `Nama Ahli ${nombor}`;
+                const colSpanClass = (jumlah % 2 === 1 && nombor === jumlah) ? 'md:col-span-2' : '';
+
+                bekas.insertAdjacentHTML('beforeend', `
+                    <div class="${colSpanClass} bg-white p-3.5 rounded-lg border border-gray-300 shadow-sm transition">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label for="ahli_kumpulan_${nombor}" class="block text-sm font-semibold text-gray-700">
+                                ${labelTeks} <span class="text-red-500">*</span>
+                            </label>
+                            <button type="button" onclick="padamAhli(${idx})" title="Padam ${labelTeks}" class="text-xs font-semibold text-red-600 hover:text-white hover:bg-red-600 border border-red-200 bg-red-50 px-2.5 py-1 rounded transition flex items-center gap-1">
+                                <span>🗑️</span> <span>Padam</span>
+                            </button>
+                        </div>
+                        <input type="text" id="ahli_kumpulan_${nombor}" value="${nilai.replace(/"/g, '&quot;')}" oninput="kemaskiniNilaiAhli(${idx}, this)" required placeholder="MASUKKAN ${labelTeks.toUpperCase()}" class="w-full px-4 py-2 border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none uppercase">
+                    </div>
+                `);
+            });
+
+            if (jumlah === 0) {
+                statusTeks.innerText = "Tiada ahli kumpulan ditambah (0 / 7 ahli)";
+            } else if (jumlah >= MAKSIMUM_AHLI) {
+                statusTeks.innerText = "Bilangan ahli kumpulan telah mencapai had maksimum (7 / 7 ahli)";
+            } else {
+                statusTeks.innerText = `${jumlah} ahli kumpulan ditambah (${jumlah} / 7 ahli)`;
+            }
+
+            btnTambah.disabled = (jumlah >= MAKSIMUM_AHLI);
+            segarNilaiAhliKumpulan();
+        }
+
+        // KAWALAN TAB
+        const tabManual = document.getElementById('tabManual');
+        const tabUpload = document.getElementById('tabUpload');
+        const tabPreview = document.getElementById('tabPreview');
+        const bahagianManual = document.getElementById('bahagianManual');
+        const bahagianUpload = document.getElementById('bahagianUpload');
+        const bahagianPratonton = document.getElementById('bahagianPratonton');
+        const bahagianBerjaya = document.getElementById('bahagianBerjaya');
+        const statusMesej = document.getElementById('statusMesej');
+
+        function resetTabs() {
+            [tabManual, tabUpload, tabPreview].forEach(t => {
+                if(t) {
+                    t.classList.remove('text-blue-600', 'border-b-2', 'border-blue-600');
+                    t.classList.add('text-gray-500');
+                }
+            });
+            if (bahagianManual) bahagianManual.classList.add('hidden');
+            if (bahagianUpload) bahagianUpload.classList.add('hidden');
+            if (bahagianPratonton) bahagianPratonton.classList.add('hidden');
+            if (statusMesej) statusMesej.classList.add('hidden');
+        }
+
+        if (tabManual) {
+            tabManual.addEventListener('click', () => {
+                resetTabs();
+                tabManual.classList.replace('text-gray-500', 'text-blue-600');
+                tabManual.classList.add('border-b-2', 'border-blue-600');
+                if (bahagianManual) bahagianManual.classList.remove('hidden');
+            });
+        }
+
+        if (tabUpload) {
+            tabUpload.addEventListener('click', () => {
+                resetTabs();
+                tabUpload.classList.replace('text-gray-500', 'text-blue-600');
+                tabUpload.classList.add('border-b-2', 'border-blue-600');
+                if (bahagianUpload) bahagianUpload.classList.remove('hidden');
+            });
+        }
+
+        // 🌟 FUNGSI BARU TAMBAHAN: Mengambil data dari API dan mengisi Combo Box Kategori Produk
+        async function muatTetapanSenarai() {
+            try {
+                // Memanggil API dengan parameter action=ambilTetapanSenarai
+                const respon = await fetch(`${apiUrl}?action=ambilTetapanSenarai`);
+                const dataGlobal = await respon.json();
+
+                if (dataGlobal.status === "BERJAYA") {
+                    const selectKategori = document.getElementById('kategori_produk');
+                    
+                    // Semakan: Pastikan elemen id="kategori_produk" wujud dalam HTML
+                    if (selectKategori) {
+                        // Kosongkan pilihan lama kecuali pilihan pertama (Sila Pilih...)
+                        selectKategori.innerHTML = '<option value="" disabled selected>Sila Pilih Kategori...</option>';
+                        
+                        // 🌟 Logik memasukkan data ke combo box
+                        if (dataGlobal.KATEGORI_PRODUK && dataGlobal.KATEGORI_PRODUK.length > 0) {
+                            dataGlobal.KATEGORI_PRODUK.forEach(kategori => {
+                                const opt = document.createElement('option');
+                                opt.value = kategori;
+                                opt.textContent = kategori;
+                                selectKategori.appendChild(opt);
+                            });
+                            console.log("Kategori Produk berjaya dimuatkan!");
+                        } else {
+                            console.warn("Data KATEGORI_PRODUK dari Google Sheet adalah kosong.");
+                        }
+                    } else {
+                        console.error("Elemen dengan id 'kategori_produk' tidak dijumpai di dalam HTML.");
+                    }
+                } else {
+                    console.error("Gagal mengambil tetapan senarai:", dataGlobal.mesej);
+                }
+            } catch (error) {
+                console.error("Ralat rangkaian/sistem semasa memuatkan senarai:", error);
+            }
+        }
 		
         // ==========================================
         // FUNGSI ISI BORANG MANUAL & PROSES FAIL SIJIL (DRAG & DROP)
@@ -489,18 +598,21 @@ async function muatTetapanSenarai() {
         // ==========================================
 
         function dapatkanDataBorang() {
+            simpanNilaiInputAhliSemasa();
+            const ahliDigabung = segarNilaiAhliKumpulan();
+
             return {
                 jabatan: document.getElementById('jabatan').value,
-                innovator: document.querySelector('input[name="innovator"]').value,
-                no_kp_ketua: document.querySelector('input[name="no_kp_ketua"]').value, // 🌟 DATA NO KP
-                email_ketua: document.querySelector('input[name="email_ketua"]').value, // 🌟 TAMBAHAN: DATA EMAIL KETUA
-                no_hp_ketua: document.querySelector('input[name="no_hp_ketua"]').value, // 🌟 TAMBAHAN: DATA NO HP KETUA
-                ahli_kumpulan: document.querySelector('input[name="ahli_kumpulan"]').value,
-                produk_inovasi: document.querySelector('input[name="produk_inovasi"]').value,
+                innovator: document.querySelector('input[name="innovator"]').value.trim().toUpperCase(),
+                no_kp_ketua: document.querySelector('input[name="no_kp_ketua"]').value.trim(), // 🌟 DATA NO KP
+                email_ketua: document.querySelector('input[name="email_ketua"]').value.trim(), // 🌟 TAMBAHAN: DATA EMAIL KETUA
+                no_hp_ketua: document.querySelector('input[name="no_hp_ketua"]').value.trim(), // 🌟 TAMBAHAN: DATA NO HP KETUA
+                ahli_kumpulan: ahliDigabung,
+                produk_inovasi: document.querySelector('input[name="produk_inovasi"]').value.trim().toUpperCase(),
                 kategori_produk: document.querySelector('select[name="kategori_produk"]').value, // 🌟 TAMBAHAN: DATA KATEGORI PRODUK
-                tajuk_pertandingan: document.querySelector('input[name="tajuk_pertandingan"]').value,
+                tajuk_pertandingan: document.querySelector('input[name="tajuk_pertandingan"]').value.trim().toUpperCase(),
                 tarikh_pertandingan: document.querySelector('input[name="tarikh_pertandingan"]').value,
-                tempat_pertandingan: document.querySelector('input[name="tempat_pertandingan"]').value,
+                tempat_pertandingan: document.querySelector('input[name="tempat_pertandingan"]').value.trim().toUpperCase(),
                 pingat: document.querySelector('select[name="pingat"]').value,
                 tahun: document.querySelector('input[name="tahun"]').value,
                 yuran_penyertaan: document.querySelector('input[name="yuran_penyertaan"]').value,
@@ -562,16 +674,16 @@ async function muatTetapanSenarai() {
             btn.innerHTML = 'Memproses & Memuat Naik Fail... ⏳'; 
 
             const d = dapatkanDataBorang();
-			const dataHantar = {
+            const dataHantar = {
                 action: 'tambahData',
                 "JABATAN": d.jabatan,
                 "INNOVATOR": d.innovator,
-                "NO_KP_KETUA": d.no_kp_ketua,       // Lajur P: NO KP KETUA
-                "EMAIL_KETUA": d.email_ketua,       // Lajur R: EMAIL KETUA
-                "NO_HP_KETUA": d.no_hp_ketua,       // Lajur S: NO HP KETUA
-                "AHLI": d.ahli_kumpulan,
+                "NO_KP_KETUA": d.no_kp_ketua,           // Lajur P: NO KP KETUA
+                "EMAIL_KETUA": d.email_ketua,           // Lajur R: EMAIL KETUA
+                "NO_HP_KETUA": d.no_hp_ketua,           // Lajur S: NO HP KETUA
+                "AHLI": d.ahli_kumpulan,                // Kekal simpan sebagai teks dipisahkan dengan koma
                 "PRODUK": d.produk_inovasi,
-                "KATEGORI_PRODUK": d.kategori_produk, // Lajur Q: KATEGORI PRODUK
+                "KATEGORI_PRODUK": d.kategori_produk,   // Lajur Q: KATEGORI PRODUK
                 "NAMA": d.tajuk_pertandingan,
                 "TARIKH": d.tarikh_pertandingan + ' (' + d.tempat_pertandingan + ')',
                 "PINGAT": d.pingat,
@@ -744,8 +856,13 @@ async function muatTetapanSenarai() {
         }
 
         document.getElementById('btnTambahLagi').addEventListener('click', () => {
+            const userJabatan = sessionStorage.getItem("jabatan") || "TIDAK DIKETAHUI";
             form.reset();
             document.getElementById('jabatan').value = userJabatan;
+
+            // 🌟 RESET SENARAI AHLI KUMPULAN DINAMIK
+            senaraiAhliSemasa = [];
+            paparSenaraiAhli();
             
             senaraiSijilBase64 = []; 
             document.getElementById('senaraiFailUI').innerHTML = ''; 

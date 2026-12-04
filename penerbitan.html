@@ -578,6 +578,26 @@
             return String(val).trim().toUpperCase();
         };
 
+        // ✨ PENAMBAHBAIKAN: SUSUN REKOD MENGIKUT TURUTAN STATUS PENGESAHAN
+        function susunIkutKeutamaanStatus(senaraiRekod) {
+            const keutamaanStatus = {
+                'MENUNGGU PENGESAHAN': 1,
+                'BAIKI SEMULA': 2,
+                'DISAHKAN': 3
+            };
+
+            return [...senaraiRekod].sort((a, b) => {
+                const statusA = keHurufBesar(a.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+                const statusB = keHurufBesar(b.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+
+                const skorA = keutamaanStatus[statusA] || 99;
+                const skorB = keutamaanStatus[statusB] || 99;
+
+                // Susun mengikut keutamaan status; jika sama, kekalkan turutan asal (terkini di atas)
+                return skorA - skorB;
+            });
+        }
+
         // FUNGSI PEMBANTU GLOBAL UNTUK MENCARI KUNCI DENGAN VARIATIF TAJUK LAJUR
         const cariKunci = (obj, ...kunci) => {
             if (!obj) return null;
@@ -1613,7 +1633,7 @@
             togolPaparanBorang(bukaBorang);
         }
 
-        // 🌟 KEMAS KINI LOGIK TAPIS JADUAL
+        // 🌟 KEMAS KINI LOGIK TAPIS JADUAL & SUSUNAN STATUS
         function tapisJadual() {
             halamanSemasa = 1; 
             const kataKunci = document.getElementById('inputCarian').value.toLowerCase();
@@ -1621,7 +1641,7 @@
             const filterJabatan = document.getElementById('filterJabatan').value;
             const filterBahasa = document.getElementById('filterBahasa').value;
 
-            dataBercetak = semuaData.filter(item => {
+            const hasilTapisan = semuaData.filter(item => {
                 const kodIdVal = item.KOD_ID || item.Kod_ID || '';
                 const matchCarian = (
                     (item.Tajuk && item.Tajuk.toLowerCase().includes(kataKunci)) ||
@@ -1639,6 +1659,10 @@
 
                 return matchCarian && matchTahun && matchJabatan && matchBahasa;
             });
+
+            // ✨ Susun mengikut turutan: MENUNGGU PENGESAHAN -> BAIKI SEMULA -> DISAHKAN
+            dataBercetak = susunIkutKeutamaanStatus(hasilTapisan);
+
             paparJadual(dataBercetak);
         }
 
