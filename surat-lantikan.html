@@ -744,29 +744,57 @@ function terapkanTapisan() {
         }
 
         function formatUntukInputTarikh(tarikhRaw) {
-            if (!tarikhRaw || tarikhRaw === "" || tarikhRaw === "-") return "";
-            try {
-                let d = new Date(tarikhRaw);
-                if (isNaN(d)) {
-                    const stringTarikh = String(tarikhRaw).trim();
-                    if (stringTarikh.includes('/')) {
-                        const parts = stringTarikh.split('/');
-                        if (parts.length === 3) {
-                            return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
-                        }
-                    }
-                    return ""; 
-                }
+    if (!tarikhRaw || tarikhRaw === "" || tarikhRaw === "-") return "";
+    
+    const stringTarikh = String(tarikhRaw).trim();
 
-                const year = d.getFullYear();
-                const month = String(d.getMonth() + 1).padStart(2, '0'); 
-                const day = String(d.getDate()).padStart(2, '0');
-                
-                return `${year}-${month}-${day}`;
-            } catch (e) {
-                return "";
-            }
+    // 1. Semak format Bahasa Melayu penuh/singkatan (cth: "13 Mei 2026" atau "13-Mei-2026")
+    const bulanMelayu = {
+        "januari": "01", "jan": "01",
+        "februari": "02", "feb": "02",
+        "mac": "03", "mar": "03",
+        "april": "04", "apr": "04",
+        "mei": "05", "may": "05",
+        "jun": "06", "june": "06",
+        "julai": "07", "jul": "07", "july": "07",
+        "ogos": "08", "aug": "08",
+        "september": "09", "sep": "09", "sept": "09",
+        "oktober": "10", "okt": "10", "oct": "10",
+        "november": "11", "nov": "11",
+        "disember": "12", "dis": "12", "dec": "12"
+    };
+
+    const matchMelayu = stringTarikh.match(/^(\d{1,2})[\s\-]+([a-zA-Z]+)[\s\-]+(\d{4})$/);
+    if (matchMelayu) {
+        const hari = matchMelayu[1].padStart(2, '0');
+        const namaBulan = matchMelayu[2].toLowerCase();
+        const tahun = matchMelayu[3];
+        if (bulanMelayu[namaBulan]) {
+            return `${tahun}-${bulanMelayu[namaBulan]}-${hari}`;
         }
+    }
+
+    // 2. Semak format DD/MM/YYYY
+    if (stringTarikh.includes('/')) {
+        const parts = stringTarikh.split('/');
+        if (parts.length === 3) {
+            return `${parts[2]}-${parts[1].padStart(2, '0')}-${parts[0].padStart(2, '0')}`;
+        }
+    }
+
+    // 3. Semak format standard / ISO Date (cth: YYYY-MM-DD atau objek Date)
+    try {
+        let d = new Date(stringTarikh);
+        if (isNaN(d)) return "";
+
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    } catch (e) {
+        return "";
+    }
+}
         
         function tutupModalGenerate() {
             document.getElementById('modalGenerateSurat').classList.add('hidden');
