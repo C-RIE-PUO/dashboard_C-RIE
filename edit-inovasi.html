@@ -6,7 +6,6 @@
     <title>Kemaskini Rekod Inovasi</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // HALANG AKSES JIKA BELUM LOGIN
         if (sessionStorage.getItem("userLulus") !== "YA") {
             alert("Akses ditolak! Sila log masuk terlebih dahulu.");
             window.location.href = "login.html"; 
@@ -66,11 +65,18 @@
                     </button>
                 </div>
 
-                <!-- Input tersembunyi untuk mengekalkan format simpanan asal (dipisahkan dengan koma) -->
                 <input type="hidden" id="ahli" name="ahli" value="">
-
-                <!-- Bekas dinamik bagi Ahli 1 hingga Nama Ahli 7 -->
                 <div id="bekasAhliKumpulan" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 empty:hidden"></div>
+            </div>
+
+            <!-- 🌟 PENGLIBATAN PELAJAR DALAM KUMPULAN (LAJUR Y) - SELEPAS AHLI KUMPULAN -->
+            <div>
+                <label class="block text-sm font-semibold text-gray-700">Penglibatan Pelajar dalam Kumpulan</label>
+                <select id="penglibatan_pelajar" name="penglibatan_pelajar" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                    <option value="">Sila Pilih...</option>
+                    <option value="YA">YA</option>
+                    <option value="TIDAK">TIDAK</option>
+                </select>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -89,11 +95,11 @@
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700">No KP Ketua (Lajur P)</label>
-                    <input type="text" id="no_kp" name="no_kp" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-yellow-50" placeholder="Tanpa sengkang (-) cth: 900101011234">
+                    <input type="text" id="no_kp" name="no_kp" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-yellow-50" placeholder="Tanpa sengkang (-) cth: 900101011234">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700">No. HP Ketua</label>
-                    <input type="text" id="no_hp_ketua" name="no_hp_ketua" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Cth: 0123456789">
+                    <input type="tel" id="no_hp_ketua" name="no_hp_ketua" required oninput="this.value = this.value.replace(/[^0-9]/g, '')" onblur="this.value = seragamkanNoHP(this.value)" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500" placeholder="Cth: 0123257824">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700">Email Ketua</label>
@@ -101,18 +107,35 @@
                 </div>
             </div>
 
+            <div>
+                <label class="block text-sm font-semibold text-gray-700">Nama / Tajuk Pertandingan</label>
+                <input type="text" id="pertandingan" name="pertandingan" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <!-- 🌟 PERINGKAT PERTANDINGAN (LAJUR X) & NAMA/INSTITUSI PENGANJUR (LAJUR AA) - SELEPAS TAJUK, SEBELUM TARIKH -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700">Nama Pertandingan</label>
-                    <input type="text" id="pertandingan" name="pertandingan" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <label class="block text-sm font-semibold text-gray-700">Peringkat Pertandingan</label>
+                    <select id="peringkat_pertandingan" name="peringkat_pertandingan" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
+                        <option value="">Pilih Peringkat...</option>
+                        <option value="INSTITUSI">INSTITUSI</option>
+                        <option value="NEGERI / ZON">NEGERI / ZON</option>
+                        <option value="KEBANGSAAN">KEBANGSAAN</option>
+                        <option value="ANTARABANGSA">ANTARABANGSA</option>
+                    </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-semibold text-gray-700">Tarikh & Tempat</label>
-                    <input type="text" id="tarikh_tempat" name="tarikh_tempat" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+                    <label class="block text-sm font-semibold text-gray-700">Nama / Institusi Penganjur</label>
+                    <input type="text" id="nama_penganjur" name="nama_penganjur" oninput="this.value = this.value.toUpperCase()" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 uppercase" placeholder="Cth: KEMENTERIAN PENDIDIKAN TINGGI">
                 </div>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <label class="block text-sm font-semibold text-gray-700">Tarikh & Tempat</label>
+                <input type="text" id="tarikh_tempat" name="tarikh_tempat" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
                 <div>
                     <label class="block text-sm font-semibold text-gray-700">Pingat / Pencapaian</label>
                     <select id="pingat" name="pingat" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
@@ -123,6 +146,11 @@
                         <option value="Sijil">📜 Sijil Penyertaan</option>
                         <option value="Lain-lain">Lain-lain</option>
                     </select>
+                </div>
+                <!-- 🌟 ANUGERAH KHAS (LAJUR Z) - SELEPAS PINGAT, SEBELUM TAHUN -->
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700">Anugerah Khas</label>
+                    <input type="text" id="anugerah_khas" name="anugerah_khas" oninput="this.value = this.value.toUpperCase()" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 uppercase" placeholder="Cth: BEST OF THE BEST">
                 </div>
                 <div>
                     <label class="block text-sm font-semibold text-gray-700">Tahun</label>
@@ -140,7 +168,6 @@
                     <option value="MENUNGGU PENGESAHAN">🟡 MENUNGGU PENGESAHAN</option>
                     <option value="DISAHKAN">🟢 DISAHKAN</option>
                     <option value="DITOLAK">🔴 DITOLAK</option>
-                    <!-- Pilihan BAIKI SEMULA ditambah agar boleh dipaparkan jika rekod asal berstatus sedemikian -->
                     <option value="BAIKI SEMULA">🟠 BAIKI SEMULA</option>
                 </select>
                 <p id="notaStatus" class="text-xs text-red-500 mt-2 hidden">*Hanya pihak Pengurusan/Penyelaras dibenarkan mengubah status ini.</p>
@@ -222,17 +249,28 @@
     </div>
 
     <script>
-        // ⚠️ JANGAN LUPA: TAMPAL URL WEB APP ANDA DI BAWAH INI
         const scriptURL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec'; 
 
         const urlParams = new URLSearchParams(window.location.search);
         const rekodId = urlParams.get('id');
-        let kpKetuaSebenar = ""; // Simpanan sementara KP dari server
-        let statusAsalRekod = ""; // 🌟 TAMBAHAN: Menyimpan status asal dari pangkalan data
+        let kpKetuaSebenar = "";
+        let statusAsalRekod = "";
 
-        // SENARAI DINAMIK AHLI KUMPULAN (MAKSIMUM 7 AHLI)
         const MAKSIMUM_AHLI = 7;
         let senaraiAhliSemasa = [];
+
+        function seragamkanNoHP(rawHp) {
+            if (rawHp === null || rawHp === undefined) return "";
+            let digits = String(rawHp).replace(/[^0-9]/g, "");
+            if (digits === "") return "";
+
+            if (digits.startsWith("60") && digits.length >= 10) {
+                digits = "0" + digits.slice(2);
+            } else if (!digits.startsWith("0")) {
+                digits = "0" + digits;
+            }
+            return digits;
+        }
 
         window.onload = async () => {
             if (!rekodId) {
@@ -243,14 +281,10 @@
             semakAksesStatus();
             paparSenaraiAhli();
         
-            // 🌟 TAMBAHAN: Muat naik tetapan dropdown kategori produk terlebih dahulu
             await muatNaikTetapanDropdown(); 
             await tarikDataSemasa();
         };
 
-        // ==========================================
-        // PENGURUSAN TAMBAH & PADAM AHLI KUMPULAN (MAKSIMUM 7 AHLI)
-        // ==========================================
         function muatSenaraiAhliDariTeks(teksAhli) {
             const bersih = String(teksAhli || '').trim();
             if (!bersih) {
@@ -292,7 +326,6 @@
             senaraiAhliSemasa.push("");
             paparSenaraiAhli();
 
-            // Fokus automatik pada kotak input baharu
             const inputBaharu = document.getElementById(`ahli_kumpulan_${senaraiAhliSemasa.length}`);
             if (inputBaharu) inputBaharu.focus();
         }
@@ -319,7 +352,6 @@
 
             senaraiAhliSemasa.forEach((nilai, idx) => {
                 const nombor = idx + 1;
-                // Label mengikut permintaan: Ahli 1, Nama Ahli 2, Nama Ahli 3, Nama Ahli 4, Nama Ahli 5, Nama Ahli 6, Nama Ahli 7
                 const labelTeks = (nombor === 1) ? 'Ahli 1' : `Nama Ahli ${nombor}`;
                 const colSpanClass = (jumlah % 2 === 1 && nombor === jumlah) ? 'md:col-span-2' : '';
 
@@ -358,8 +390,7 @@
                 document.getElementById('notaStatus').classList.remove('hidden');
             }
         }
-		
-        // 🌟 TAMBAHAN: Fungsi untuk tarik senarai Kategori Produk dari tab SISTEM
+        
         async function muatNaikTetapanDropdown() {
             try {
                 const fetchUrl = scriptURL.includes('?') ? `${scriptURL}&action=ambilTetapanSenarai` : `${scriptURL}?action=ambilTetapanSenarai`;
@@ -377,8 +408,19 @@
                         selectKategori.appendChild(option);
                     });
                 }
+
+                if (result.status === "BERJAYA" && result.PERINGKAT_PERTANDINGAN) {
+                    const selectPeringkat = document.getElementById('peringkat_pertandingan');
+                    selectPeringkat.innerHTML = '<option value="">Pilih Peringkat...</option>';
+                    result.PERINGKAT_PERTANDINGAN.forEach(peringkat => {
+                        const option = document.createElement('option');
+                        option.value = peringkat;
+                        option.textContent = peringkat;
+                        selectPeringkat.appendChild(option);
+                    });
+                }
             } catch (error) {
-                console.error("Gagal memuatkan kategori produk:", error);
+                console.error("Gagal memuatkan tetapan senarai:", error);
             }
         }
 
@@ -398,12 +440,20 @@
                         r.PRODUK || "", r.NAMAPERTANDINGAN || "", r.TARIKHTEMPATPERTANDINGAN || "", 
                         r.PINGAT || "", r.TAHUN || "", r.STATUS || "MENUNGGU PENGESAHAN",
                         r.SIJIL || "", "", r.YURAN || "", 
-                        r.GAMBAR_AHLI || r.N || r[13] || "", // Lajur N (13)
-                        r.GAMBAR_PRODUK || r.O || r[14] || "", // Lajur O (14)
-                        r.NO_KP_KETUA || r.P || r[15] || "",   // Lajur P (15)
-                        r.KATEGORI_PRODUK || r.Q || r[16] || "", // 🌟 DIPERBAIKI: Lajur Q (index 16)
-                        r.EMAIL_KETUA || r.R || r[17] || "",     // 🌟 DIPERBAIKI: Lajur R (index 17)
-                        r.NO_HP_KETUA || r.S || r[18] || ""      // 🌟 DIPERBAIKI: Lajur S (index 18)
+                        r.GAMBAR_AHLI || r.N || r[13] || "",
+                        r.GAMBAR_PRODUK || r.O || r[14] || "",
+                        r.NO_KP_KETUA || r.P || r[15] || "",
+                        r.KATEGORI_PRODUK || r.Q || r[16] || "",
+                        r.EMAIL_KETUA || r.R || r[17] || "",
+                        r.NO_HP_KETUA || r.S || r[18] || "",
+                        r.T || r[19] || "",
+                        r.U || r[20] || "",
+                        r.V || r[21] || "",
+                        r.W || r[22] || "",
+                        r.PERINGKAT_PERTANDINGAN || r.X || r[23] || "",
+                        r.PENGLIBATAN_PELAJAR || r.Y || r[24] || "",
+                        r.ANUGERAH_KHAS || r.Z || r[25] || "",
+                        r.NAMA_PENGANJUR || r.AA || r[26] || ""
                     ]);
                 } else if (Array.isArray(result) && Array.isArray(result[0])) {
                     dataDariSheet = result;
@@ -414,10 +464,7 @@
                 const rekodJumpa = dataDariSheet.find(row => String(row[0]) === String(rekodId));
 
                 if (rekodJumpa) {
-                    // Masukkan ke ruangan form
                     document.getElementById('innovator').value = rekodJumpa[1] || '';
-                    
-                    // Muatkan ahli sedia ada (dipisahkan koma) ke dalam paparan dinamik Ahli 1..7
                     muatSenaraiAhliDariTeks(rekodJumpa[2] || '');
 
                     document.getElementById('jabatan').value = rekodJumpa[3] || '';
@@ -427,28 +474,28 @@
                     document.getElementById('tahun').value = rekodJumpa[8] || '';
                     document.getElementById('yuran').value = rekodJumpa[12] || '';
                     
-                    // NO KP KETUA
                     kpKetuaSebenar = String(rekodJumpa[15] || '').trim();
                     document.getElementById('no_kp').value = kpKetuaSebenar;
 
-                    // 🌟 TAMBAHAN: Set nilai No HP, Email, dan Dropdown Kategori semasa muat (Load) ikut susunan indeks yang betul
-                    setSelectValue('kategori_produk', rekodJumpa[16], ""); // Lajur Q
-                    document.getElementById('email_ketua').value = rekodJumpa[17] || ''; // Lajur R
-                    document.getElementById('no_hp_ketua').value = rekodJumpa[18] || ''; // Lajur S
+                    setSelectValue('kategori_produk', rekodJumpa[16], "");
+                    document.getElementById('email_ketua').value = rekodJumpa[17] || '';
+                    document.getElementById('no_hp_ketua').value = seragamkanNoHP(rekodJumpa[18] || '');
 
-                    // Set Pingat & Status
+                    // 🌟 MUAT DATA 4 LAJUR BAHARU (X = 23, Y = 24, Z = 25, AA = 26)
+                    setSelectValue('peringkat_pertandingan', rekodJumpa[23], "");
+                    setSelectValue('penglibatan_pelajar', rekodJumpa[24], "");
+                    document.getElementById('anugerah_khas').value = rekodJumpa[25] || '';
+                    document.getElementById('nama_penganjur').value = rekodJumpa[26] || '';
+
                     setSelectValue('pingat', rekodJumpa[7], "Lain-lain");
                     
-                    // 🌟 TAMBAHAN: Simpan status asal untuk semakan semasa proses hantar kemaskini
                     statusAsalRekod = String(rekodJumpa[9] || "MENUNGGU PENGESAHAN").trim();
                     setSelectValue('status', statusAsalRekod, "MENUNGGU PENGESAHAN");
 
-                    // Paparan Pautan Sedia Ada
                     setupPaparanLink(rekodJumpa[10] || "", 'paparanSijilSemasa', 'linkSijilSemasa', 'linkSijilPencapaian', 'Sijil');
                     setupPaparanLink(rekodJumpa[13] || "", 'paparanAhliSemasa', 'linkAhliSemasa', 'linkGambarAhli', 'Gambar Ahli');
                     setupPaparanLink(rekodJumpa[14] || "", 'paparanProdukSemasa', 'linkProdukSemasa', 'linkGambarProduk', 'Gambar Produk');
 
-                    // Selesai muat naik, papar form atau sekuriti
                     document.getElementById('loadingStatus').classList.add('hidden');
                     semakKeperluanKP(); 
 
@@ -462,12 +509,11 @@
             }
         }
 
-        // --- FUNGSI SOKONGAN UI ---
         function setSelectValue(elementId, value, fallback) {
             let el = document.getElementById(elementId);
+            if (!el) return;
             let val = String(value || '').trim();
             let found = Array.from(el.options).some((opt, i) => {
-                // PENYELESAIAN MASALAH DI SINI: Abaikan jika value adalah kosong ""
                 if (opt.value === "") return false; 
                 
                 if (opt.value.toLowerCase() === val.toLowerCase() || val.toUpperCase().includes(opt.value.toUpperCase())) { 
@@ -493,13 +539,10 @@
             }
         }
 
-        // --- FUNGSI KESELAMATAN KATA LALUAN (NO KP) ---
         function semakKeperluanKP() {
             const perananPengguna = sessionStorage.getItem("peranan") || ""; 
             const isPenyelaras = ["ADMIN", "KUPIK", "PENYELARAS INOVASI", "PENYELARAS PENYELIDIKAN"].includes(perananPengguna.toUpperCase());
             
-            // 🌟 KEMASKINI: Hanya Penyelaras dibenarkan bypass. 
-            // STAF akan sentiasa diarahkan ke bahagian pengesahan walaupun kpKetuaSebenar kosong
             if (isPenyelaras) {
                 document.getElementById('formEdit').classList.remove('hidden');
             } else {
@@ -511,7 +554,6 @@
             const inputKPSemasa = document.getElementById('inputKPVerify').value.trim();
             const msgRalatKP = document.getElementById('msgRalatKP');
             
-            // 🌟 KEMASKINI: Jangan benarkan staf hantar ruangan kosong
             if (inputKPSemasa === "") {
                 msgRalatKP.innerText = "Sila masukkan NO KP KETUA. Ruangan tidak boleh dibiarkan kosong!";
                 msgRalatKP.classList.remove('hidden');
@@ -527,7 +569,6 @@
             }
         }
 
-        // --- PENGURUSAN DRAG & DROP FAIL BERGANDA ---
         function sahkanFail(filesSediaAda, filesBaru, jenisFail) {
             let adaRalat = false;
             if ((filesSediaAda.length + filesBaru.length) > 2) {
@@ -562,7 +603,7 @@
 
             function processFiles(newFiles, isChange = false) {
                 const dt = new DataTransfer();
-                if(!isChange) for (let f of fileInput.files) dt.items.add(f); // Jika drop, kekalkan yg lama
+                if(!isChange) for (let f of fileInput.files) dt.items.add(f);
                 for (let f of newFiles) dt.items.add(f);
 
                 if (sahkanFail(isChange ? [] : fileInput.files, newFiles, jenisFail)) {
@@ -590,7 +631,6 @@
             }
             fileInput.files = dt.files;
             
-            // Re-render UI
             const uiList = document.getElementById(uiId);
             uiList.innerHTML = "";
             Array.from(fileInput.files).forEach((file, index) => {
@@ -602,12 +642,10 @@
             });
         }
 
-        // Daftarkan semua zon
         setupDragAndDrop('dropZonePencapaian', 'failPencapaian', 'senaraiFailPencapaianUI', 'pdf');
         setupDragAndDrop('dropZoneAhli', 'failGambarAhli', 'senaraiFailAhliUI', 'gambar');
         setupDragAndDrop('dropZoneProduk', 'failGambarProduk', 'senaraiFailProdukUI', 'gambar');
 
-        // --- PENGHANTARAN FORM & BASE64 ---
         async function convertFilesToBase64(fileInput) {
             if (!fileInput || fileInput.files.length === 0) return [];
             const promises = Array.from(fileInput.files).map(file => {
@@ -627,9 +665,11 @@
             btnSimpan.innerHTML = "⏳ Sedang Menyimpan...";
             btnSimpan.classList.add('opacity-70', 'cursor-not-allowed');
 
-            // Pastikan gabungan nama ahli terkini dikemaskini sebelum penghantaran
             simpanNilaiInputAhliSemasa();
             const ahliDigabung = segarNilaiAhliKumpulan();
+
+            const noHpBersih = seragamkanNoHP(document.getElementById('no_hp_ketua').value);
+            document.getElementById('no_hp_ketua').value = noHpBersih;
 
             const statusEl = document.getElementById('status');
             const wasDisabled = statusEl.disabled;
@@ -637,7 +677,6 @@
 
             const form = document.getElementById('formEdit');
             
-            // 🌟 PENAMBAHBAIKAN: Jika status asal atau semasa ialah "BAIKI SEMULA", auto-tukar kepada "MENUNGGU PENGESAHAN"
             let statusHantar = form.status.value;
             if (statusAsalRekod.toUpperCase().includes("BAIKI") || statusHantar.toUpperCase().includes("BAIKI")) {
                 statusHantar = "MENUNGGU PENGESAHAN";
@@ -649,17 +688,21 @@
                 innovator: form.innovator.value,
                 jabatan: form.jabatan.value,
                 ahli: ahliDigabung,
+                penglibatan_pelajar: form.penglibatan_pelajar.value,           // Lajur Y
                 produk: form.produk.value,
                 kategori_produk: form.kategori_produk.value, 
                 pertandingan: form.pertandingan.value,
+                peringkat_pertandingan: form.peringkat_pertandingan.value,     // Lajur X
+                nama_penganjur: form.nama_penganjur.value.trim().toUpperCase(), // Lajur AA
                 tarikh_tempat: form.tarikh_tempat.value,
                 pingat: form.pingat.value,
+                anugerah_khas: form.anugerah_khas.value.trim().toUpperCase(),   // Lajur Z
                 tahun: form.tahun.value,
-                status: statusHantar, // 🌟 Menggunakan status yang telah diverifikasi
+                status: statusHantar,
                 yuran: form.yuran.value,
-                no_kp: form.no_kp.value, 
-                no_hp_ketua: form.no_hp_ketua.value,         
-                email_ketua: form.email_ketua.value,         
+                no_kp: form.no_kp.value.replace(/[^0-9]/g, ''), 
+                no_hp_ketua: noHpBersih,         
+                email_ketua: form.email_ketua.value.trim(),         
                 linkSijilPencapaian: form.linkSijilPencapaian.value,
                 linkGambarAhli: form.linkGambarAhli.value,       
                 linkGambarProduk: form.linkGambarProduk.value,   
@@ -671,7 +714,6 @@
             if (wasDisabled) statusEl.disabled = true; 
 
             try {
-                // Tukar semua fail yang di-upload ke Base64
                 payload.failPencapaianBase64 = await convertFilesToBase64(document.getElementById('failPencapaian'));
                 payload.failGambarAhliBase64 = await convertFilesToBase64(document.getElementById('failGambarAhli'));
                 payload.failGambarProdukBase64 = await convertFilesToBase64(document.getElementById('failGambarProduk'));

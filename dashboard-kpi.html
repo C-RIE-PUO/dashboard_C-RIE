@@ -414,135 +414,297 @@
     </div>
 </div>
  
-    <!-- MODAL EDIT DATA & UPLOAD SIJIL & LIHAT BUKTI -->
-    <div id="modalEdit" class="hidden fixed inset-0 bg-black bg-opacity-50 flex justify-center items-center z-50 p-4">
-        <div class="bg-white p-6 rounded-lg w-full max-w-4xl shadow-2xl max-h-[95vh] overflow-y-auto">
-            <h2 class="text-xl font-bold mb-4 text-blue-700 border-b pb-2">✏️ Kemaskini Rekod & Dokumen Bukti</h2>
+    <!-- 🌟 MODAL EDIT DATA & UPLOAD SIJIL & LIHAT BUKTI (4 BAHAGIAN KEMAS) 🌟 -->
+    <div id="modalEdit" class="hidden fixed inset-0 bg-black/60 backdrop-blur-xs flex justify-center items-center z-50 p-3 md:p-5">
+        <div class="bg-white rounded-2xl w-full max-w-4xl shadow-2xl border border-gray-200 max-h-[94vh] flex flex-col overflow-hidden">
+            
+            <!-- HEADER MODAL -->
+            <div class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-blue-700 to-indigo-700 text-white shrink-0">
+                <div class="flex items-center gap-3">
+                    <span class="text-2xl bg-white/15 p-2 rounded-xl">✏️</span>
+                    <div>
+                        <h2 class="text-lg md:text-xl font-bold tracking-wide">Kemaskini Rekod & Dokumen Bukti</h2>
+                        <p class="text-xs text-blue-100">Sila semak dan kemaskini maklumat mengikut bahagian di bawah.</p>
+                    </div>
+                </div>
+                <button type="button" onclick="tutupModal('modalEdit')" class="text-white/80 hover:text-white hover:bg-white/10 w-9 h-9 rounded-full flex items-center justify-center text-2xl font-bold transition">&times;</button>
+            </div>
+
             <input type="hidden" id="editIdBil">
             
-            <div id="kawasan-cetakan-modal" class="mt-6">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
-                    <div class="md:col-span-2">
-                        <label class="block text-sm font-semibold text-gray-700">Nama Produk / Projek</label>
-                        <input type="text" id="editNama" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400" required>
+            <!-- KANDUNGAN SKROL MODAL -->
+            <div id="kawasan-cetakan-modal" class="p-6 overflow-y-auto space-y-6 bg-slate-50/70">
+                
+                <!-- ============================================================== -->
+                <!-- BAHAGIAN 1: PENDAFTARAN INDIVIDU                               -->
+                <!-- ============================================================== -->
+                <div class="bg-white rounded-xl border border-blue-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-blue-50/90 px-4 py-3 border-b border-blue-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-blue-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">BAHAGIAN 1</span>
+                            <h3 class="text-sm md:text-base font-bold text-blue-900">👤 Pendaftaran Individu & Kumpulan</h3>
+                        </div>
+                        <span class="text-[11px] font-semibold text-blue-600 hidden sm:inline">Maklumat Ketua & Ahli Projek</span>
                     </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Ketua Projek</label>
-                        <input type="text" id="editKetua" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400" required>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">No. IC Ketua (Lajur R)</label>
-                        <input type="text" id="editNoIcKetua" placeholder="Contoh: 850101-08-1234" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">No telefon Ketua (Lajur D)</label>
-                        <input type="text" id="editNoTelKetua" placeholder="Contoh: 012-3456789" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Email ketua (Lajur E)</label>
-                        <input type="email" id="editEmailKetua" placeholder="Contoh: ketua@email.com" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Ahli (Pisahkan koma)</label>
-                        <input type="text" id="editAhli" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Jabatan</label>
-                        <select id="editJabatan" class="w-full border p-2.5 rounded-lg mt-1 bg-gray-50 focus:ring-2 focus:ring-blue-400 uppercase">
-                            <option value="">-- PILIH JABATAN --</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">APLIKASI DI (Lajur H)</label>
-                        <input type="text" id="editAplikasi" placeholder="Nyatakan aplikasi di..." class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Aplikasi di peringkat</label>
-                        <select id="editPeringkat" class="w-full border p-2.5 rounded-lg mt-1 bg-gray-50 focus:ring-2 focus:ring-blue-400 uppercase">
-                            <option value="">-- PILIH PERINGKAT --</option>
-                            <option value="JABATAN">JABATAN</option>
-                            <option value="POLITEKNIK">POLITEKNIK</option>
-                            <option value="KOLEJ KOMUNITI">KOLEJ KOMUNITI</option>
-                            <option value="SEKOLAH">SEKOLAH</option>
-                            <option value="KOMUNITI">KOMUNITI</option>
-                            <option value="KEMENTERIAN">KEMENTERIAN</option>
-                            <option value="AGENSI LUAR (INDUSTRI)">AGENSI LUAR (INDUSTRI)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Jenis Harta Intelek</label>
-                        <select id="editJenis" class="w-full border p-2.5 rounded-lg mt-1 bg-gray-50 focus:ring-2 focus:ring-blue-400 uppercase">
-                            <option value="">-- PILIH HARTA INTELEK --</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">No Daftar CR1 / Resit</label>
-                        <input type="text" id="editNoDaftar" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Tahun</label>
-                        <input type="number" id="editTahun" class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-semibold text-gray-700">Sukuan</label>
-                        <input type="text" id="editSukuan" placeholder="Contoh: S1, S2..." class="w-full border p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-blue-400 uppercase">
-                    </div>
-                    <div id="containerEditStatus" class="md:col-span-2 mt-2">
-                        <label class="block text-sm font-semibold text-gray-700">Status Pengesahan</label>
-                        <select id="editStatus" class="w-full border p-2.5 rounded-lg mt-1 bg-gray-50 focus:ring-2 focus:ring-blue-400">
-                            <option value="MENUNGGU PENGESAHAN">MENUNGGU PENGESAHAN</option>
-                            <option value="BAIKI SEMULA">BAIKI SEMULA</option>
-                            <option value="DISAHKAN">DISAHKAN</option>
-                        </select>
-                    </div>
-                    <div id="containerEditUlasan" class="md:col-span-2 hidden mt-2">
-                        <label class="block text-sm font-semibold text-purple-800">Ulasan Penilaian (Lajur P - Khas Penyelaras/Admin)</label>
-                        <textarea id="editUlasan" rows="2" placeholder="Ulasan penilaian atau catatan semakan..." class="w-full border border-purple-300 bg-purple-50 p-2.5 rounded-lg mt-1 focus:ring-2 focus:ring-purple-400"></textarea>
-                    </div>
-                </div>
 
-                <div class="mt-8 border-t pt-4">
-                    <h3 class="text-lg font-bold text-gray-800 mb-3">📂 Dokumen Bukti (Maksimum 10MB/Fail)</h3>
-                    <p class="text-xs text-gray-500 mb-4">Jika dokumen sedia ada salah, anda boleh muat naik fail PDF baharu untuk menggantikannya. Biarkan kosong jika tiada perubahan.</p>
-                    
-                    <div class="space-y-4">
-                        <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                            <label class="block text-sm font-bold text-blue-800 mb-1">1. Laporan Inovasi Produk</label>
-                            <div id="pautanLama1" class="text-xs mb-2"></div>
-                            <input type="hidden" id="urlLama1">
-                            <div class="flex flex-col md:flex-row gap-2 items-center">
-                                <input type="file" id="failEdit1" accept="application/pdf" class="w-full md:w-1/2 text-sm text-gray-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700" onchange="urusFailEdit(this, 1, 'Laporan_Inovasi_Produk')">
-                                <input type="text" id="namaFailEdit1" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border p-1.5 rounded outline-none text-sm hidden">
-                            </div>
+                    <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Nama Produk / Projek <span class="text-red-500">*</span></label>
+                            <input type="text" id="editNama" placeholder="Wajib diisi (Tidak boleh kosong)" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-semibold text-gray-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition" required>
                         </div>
 
-                        <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                            <label class="block text-sm font-bold text-blue-800 mb-1">2. Bukti Surat Pengesahan (Aplikasi)</label>
-                            <div id="pautanLama2" class="text-xs mb-2"></div>
-                            <input type="hidden" id="urlLama2">
-                            <div class="flex flex-col md:flex-row gap-2 items-center">
-                                <input type="file" id="failEdit2" accept="application/pdf" class="w-full md:w-1/2 text-sm text-gray-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700" onchange="urusFailEdit(this, 2, 'Surat_Pengesahan_Aplikasi')">
-                                <input type="text" id="namaFailEdit2" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border p-1.5 rounded outline-none text-sm hidden">
-                            </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Ketua Projek <span class="text-red-500">*</span></label>
+                            <input type="text" id="editKetua" placeholder="Nama penuh ketua projek" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 transition" required>
                         </div>
 
-                        <div class="p-4 border border-blue-200 bg-blue-50 rounded-lg">
-                            <label class="block text-sm font-bold text-blue-800 mb-1">3. Pendaftaran Harta Intelek (CR1 & Resit)</label>
-                            <div id="pautanLama3" class="text-xs mb-2"></div>
-                            <input type="hidden" id="urlLama3">
-                            <div class="flex flex-col md:flex-row gap-2 items-center">
-                                <input type="file" id="failEdit3" accept="application/pdf" class="w-full md:w-1/2 text-sm text-gray-600 file:mr-2 file:py-1 file:px-3 file:rounded file:border-0 file:bg-blue-600 file:text-white hover:file:bg-blue-700" onchange="urusFailEdit(this, 3, 'Borang_CR1_Resit_Pendaftaran')">
-                                <input type="text" id="namaFailEdit3" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border p-1.5 rounded outline-none text-sm hidden">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. IC Ketua</label>
+                            <input type="text" id="editNoIcKetua" placeholder="Contoh: 850101081234" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Jabatan</label>
+                            <select id="editJabatan" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                                <option value="">-- PILIH JABATAN --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">No. Telefon Ketua</label>
+                            <input type="text" id="editNoTelKetua" placeholder="Contoh: 0123257824" oninput="this.value = this.value.replace(/[^0-9]/g, '')" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Emel Ketua</label>
+                            <input type="email" id="editEmailKetua" placeholder="Contoh: ketua@puo.edu.my" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+
+                        <!-- SENARAI AHLI KUMPULAN DINAMIK (BOLEH TAMBAH / KURANG) -->
+                        <div class="md:col-span-2 bg-slate-50 border border-slate-200 rounded-xl p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                                <div>
+                                    <label class="block text-xs font-bold uppercase text-slate-700">Ahli Kumpulan</label>
+                                    <p class="text-[11px] text-slate-500">Klik <b>+ Tambah Ahli</b> untuk menambah ruangan ahli atau <b>✕</b> untuk mengurangkan (Maksimum 5 ahli).</p>
+                                </div>
+                                <button type="button" id="btnTambahAhliEdit" onclick="tambahBarisAhliEdit()" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-xs transition flex items-center gap-1">
+                                    ➕ Tambah Ahli
+                                </button>
+                            </div>
+                            <div id="senaraiAhliDinamikEdit" class="space-y-2">
+                                <!-- Input ahli dijana secara dinamik -->
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="flex justify-end mt-8 gap-3 pt-4 border-t">
-                    <button onclick="tutupModal('modalEdit')" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-lg">Batal</button>
-                    <button id="btnSimpanEdit" onclick="simpanKemaskini()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-5 py-2 rounded-lg shadow-md">Simpan Data & Dokumen</button>
+                <!-- ============================================================== -->
+                <!-- BAHAGIAN 2: PRODUK APLIKASI                                    -->
+                <!-- ============================================================== -->
+                <div class="bg-white rounded-xl border border-emerald-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-emerald-50/90 px-4 py-3 border-b border-emerald-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-emerald-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">BAHAGIAN 2</span>
+                            <h3 class="text-sm md:text-base font-bold text-emerald-900">🚀 Produk Aplikasi</h3>
+                        </div>
+                        <span class="text-[11px] font-semibold text-emerald-700 hidden sm:inline">Lokasi, Peringkat & Tahun Aplikasi</span>
+                    </div>
+
+                    <div class="p-4 md:p-5 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Aplikasi Di</label>
+                            <input type="text" id="editAplikasi" placeholder="Nyatakan lokasi / agensi / organisasi produk diaplikasikan..." class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        </div>
+
+                        <div class="md:col-span-2">
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Aplikasi di Peringkat</label>
+                            <select id="editPeringkat" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                                <option value="">-- PILIH PERINGKAT --</option>
+                                <option value="JABATAN">JABATAN</option>
+                                <option value="POLITEKNIK">POLITEKNIK</option>
+                                <option value="KOLEJ KOMUNITI">KOLEJ KOMUNITI</option>
+                                <option value="SEKOLAH">SEKOLAH</option>
+                                <option value="KOMUNITI">KOMUNITI</option>
+                                <option value="KEMENTERIAN">KEMENTERIAN</option>
+                                <option value="AGENSI LUAR (INDUSTRI)">AGENSI LUAR (INDUSTRI)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Tahun Aplikasi</label>
+                            <input type="number" id="editTahunAplikasi" placeholder="Contoh: 2026" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+                        </div>
+                    </div>
                 </div>
-            </div> 
+
+                <!-- ============================================================== -->
+                <!-- BAHAGIAN 3: HARTA INTELEK                                      -->
+                <!-- ============================================================== -->
+                <div class="bg-white rounded-xl border border-indigo-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-indigo-50/90 px-4 py-3 border-b border-indigo-100 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-indigo-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">BAHAGIAN 3</span>
+                            <h3 class="text-sm md:text-base font-bold text-indigo-950">🛡️ HARTA INTELEK</h3>
+                        </div>
+                        <span class="text-[11px] font-semibold text-indigo-700 bg-indigo-100/90 border border-indigo-200 px-3 py-1 rounded-full">
+                            ID Harta Intelek dijana secara automatik & unik mengikut tahun daftar
+                        </span>
+                    </div>
+
+                    <div class="p-4 md:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <!-- Baris 1 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Harta Intelek ID (Auto)</label>
+                            <input type="text" id="editHartaIntelekId" readonly placeholder="HI-2026-AUTO" class="w-full border border-indigo-300 bg-indigo-50/90 p-2.5 rounded-lg text-sm font-mono font-extrabold text-indigo-900 uppercase cursor-not-allowed focus:outline-none">
+                            <input type="hidden" id="editHartaIntelekIdAsal">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Jenis Harta Intelek <span class="text-red-500">*</span></label>
+                            <select id="editJenis" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="">-- Pilih Jenis --</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">No Pendaftaran <span class="text-red-500">*</span></label>
+                            <input type="text" id="editNoDaftar" placeholder="CONTOH: CRLY2026E09234" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Tahun Pendaftaran <span class="text-red-500">*</span></label>
+                            <input type="text" id="editTahun" maxlength="4" placeholder="Contoh: 2026" oninput="this.value = this.value.replace(/[^0-9]/g, '').slice(0, 4); kemaskiniPratontonIdHIEdit();" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <!-- Baris 2 -->
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Sumber Dana <span class="text-red-500">*</span></label>
+                            <select id="editSumberDana" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="">-- PILIH SUMBER DANA --</option>
+                                <option value="PERSENDIRIAN">PERSENDIRIAN</option>
+                                <option value="INSTITUSI">INSTITUSI</option>
+                                <option value="GERAN : OS 39000">GERAN : OS39000</option>
+								<option value="GERAN DALAMAN (PUO)">GERAN DALAMAN (PUO)</option>
+                                <option value="GERAN JPPKK / KPT">GERAN JPPKK / KPT</option>
+                                <option value="GERAN LUAR / INDUSTRI">GERAN LUAR / INDUSTRI</option>
+                                <option value="TABUNG INOVASI / C-RIE">TABUNG INOVASI / C-RIE</option>
+                                <option value="LAIN-LAIN">LAIN-LAIN</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Yuran (RM) <span class="text-red-500">*</span></label>
+                            <input type="number" id="editYuranRM" min="0" step="0.01" placeholder="Contoh: 200.00" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Status Komersilan <span class="text-red-500">*</span></label>
+                            <select id="editStatusKomersilan" onchange="kawalInputJumlahJualanEdit()" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                                <option value="TIDAK">TIDAK</option>
+                                <option value="YA">YA</option>
+                                <option value="DALAM PROSES">DALAM PROSES</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Jumlah Jualan (RM) (Jika ada)</label>
+                            <input type="number" id="editJumlahJualan" min="0" step="0.01" value="0" placeholder="0" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ============================================================== -->
+                <!-- BAHAGIAN 4: PELAPORAN & DOKUMEN BUKTI                          -->
+                <!-- ============================================================== -->
+                <div class="bg-white rounded-xl border border-amber-200/80 shadow-sm overflow-hidden">
+                    <div class="bg-amber-50/90 px-4 py-3 border-b border-amber-100 flex items-center justify-between">
+                        <div class="flex items-center gap-2">
+                            <span class="bg-amber-600 text-white text-xs font-extrabold px-2.5 py-1 rounded-md">BAHAGIAN 4</span>
+                            <h3 class="text-sm md:text-base font-bold text-amber-950">📊 Pelaporan & Dokumen Bukti</h3>
+                        </div>
+                        <span class="text-[11px] font-semibold text-amber-700 hidden sm:inline">Sukuan, Status, Ulasan & Fail PDF</span>
+                    </div>
+
+                    <div class="p-4 md:p-5 space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Sukuan</label>
+                                <input type="text" id="editSukuan" placeholder="Contoh: S1, S2, S3, S4" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                            </div>
+
+                            <div id="containerEditStatus">
+                                <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Status Pengesahan</label>
+                                <select id="editStatus" class="w-full border border-gray-300 bg-white p-2.5 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 transition">
+                                    <option value="MENUNGGU PENGESAHAN">MENUNGGU PENGESAHAN</option>
+                                    <option value="BAIKI SEMULA">BAIKI SEMULA</option>
+                                    <option value="DISAHKAN">DISAHKAN</option>
+                                </select>
+                            </div>
+
+                            <div id="containerEditUlasan" class="md:col-span-2">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                                    <label class="block text-xs font-bold uppercase text-purple-800">Ulasan Penilaian</label>
+                                    <span id="badgeAksesUlasanModal" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full"></span>
+                                </div>
+                                <textarea id="editUlasan" rows="2" placeholder="Tiada ulasan penilaian..." class="w-full border border-purple-300 bg-purple-50 p-2.5 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 transition"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- MUAT NAIK / GANTI DOKUMEN BUKTI -->
+                        <div class="border-t border-gray-200 pt-4">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-3">
+                                <h4 class="text-sm font-bold text-gray-800">📂 Dokumen Bukti (Format PDF, Maksimum 10MB/Fail)</h4>
+                                <span class="text-[11px] text-gray-500">Biarkan kosong jika tiada pertukaran fail.</span>
+                            </div>
+                            
+                            <div class="space-y-3">
+                                <div class="p-3.5 border border-blue-200 bg-blue-50/60 rounded-xl">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                        <label class="text-xs font-bold text-blue-900">1. Laporan Inovasi Produk</label>
+                                        <div id="pautanLama1" class="text-xs"></div>
+                                    </div>
+                                    <input type="hidden" id="urlLama1">
+                                    <div class="flex flex-col md:flex-row gap-2 items-center">
+                                        <input type="file" id="failEdit1" accept="application/pdf" class="w-full md:w-1/2 text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-700 cursor-pointer" onchange="urusFailEdit(this, 1, 'Laporan_Inovasi_Produk')">
+                                        <input type="text" id="namaFailEdit1" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border border-gray-300 bg-white p-2 rounded-lg outline-none text-xs hidden">
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 border border-blue-200 bg-blue-50/60 rounded-xl">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                        <label class="text-xs font-bold text-blue-900">2. Bukti Surat Pengesahan (Aplikasi)</label>
+                                        <div id="pautanLama2" class="text-xs"></div>
+                                    </div>
+                                    <input type="hidden" id="urlLama2">
+                                    <div class="flex flex-col md:flex-row gap-2 items-center">
+                                        <input type="file" id="failEdit2" accept="application/pdf" class="w-full md:w-1/2 text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-700 cursor-pointer" onchange="urusFailEdit(this, 2, 'Surat_Pengesahan_Aplikasi')">
+                                        <input type="text" id="namaFailEdit2" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border border-gray-300 bg-white p-2 rounded-lg outline-none text-xs hidden">
+                                    </div>
+                                </div>
+
+                                <div class="p-3.5 border border-blue-200 bg-blue-50/60 rounded-xl">
+                                    <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                        <label class="text-xs font-bold text-blue-900">3. Pendaftaran Harta Intelek (CR1 & Resit)</label>
+                                        <div id="pautanLama3" class="text-xs"></div>
+                                    </div>
+                                    <input type="hidden" id="urlLama3">
+                                    <div class="flex flex-col md:flex-row gap-2 items-center">
+                                        <input type="file" id="failEdit3" accept="application/pdf" class="w-full md:w-1/2 text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-600 file:text-white file:font-semibold hover:file:bg-blue-700 cursor-pointer" onchange="urusFailEdit(this, 3, 'Borang_CR1_Resit_Pendaftaran')">
+                                        <input type="text" id="namaFailEdit3" placeholder="Nama Dokumen (Boleh dipinda)" class="w-full md:w-1/2 border border-gray-300 bg-white p-2 rounded-lg outline-none text-xs hidden">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- FOOTER BUTANG TINDAKAN MODAL -->
+            <div class="flex justify-end items-center gap-3 px-6 py-4 bg-white border-t border-gray-200 shrink-0">
+                <button type="button" onclick="tutupModal('modalEdit')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-2.5 rounded-xl transition">Batal</button>
+                <button type="button" id="btnSimpanEdit" onclick="simpanKemaskini()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">💾 Simpan Data & Dokumen</button>
+            </div>
         </div> 
     </div> 
         
@@ -612,6 +774,15 @@
             "PENYELARAS PENYELIDIKAN (C-RIE)"
         ];
 
+        // 4 Peranan Sah yang Layak Memberi / Mengedit Ulasan (Lajur X)
+        const perananLayakEditUlasan = [
+            "KUPIK",
+            "ADMIN",
+            "PENYELARAS INOVASI (C-RIE)",
+            "PENYELARAS PENYELIDIKAN (C-RIE)"
+        ];
+
+        // Semua peranan dibenarkan MELIHAT ulasan (tetapi hanya 4 peranan di atas boleh edit)
         const perananLayakUlasan = [
             "KUPIK", 
             "ADMIN", 
@@ -633,6 +804,7 @@
         const roleUpper = userPeranan.toUpperCase().trim();
         const isPrivileged = perananLayakTindakan.includes(roleUpper);
         const bolehKemaskiniSasaran = perananLayakTetapanSasaran.includes(roleUpper);
+        const canEditUlasan = perananLayakEditUlasan.includes(roleUpper);
         const canViewUlasan = perananLayakUlasan.includes(roleUpper);
         const totalLajur = canViewUlasan ? 15 : 14; 
 
@@ -653,7 +825,7 @@
                 btnSasaran.classList.remove('hidden');
                 btnSasaran.classList.add('flex');
             } else {
-                btnSasaran.remove(); // Buang terus dari DOM untuk keselamatan ekstra
+                btnSasaran.remove(); 
             }
         }
 
@@ -716,14 +888,12 @@
 
             const singkatan = dapatkanSingkatanJabatan(str);
             
-            // Kecualikan unit bukan jabatan seperti C-RIE, ULPL, UPLI dan sebagainya
             for (let unit of senaraiUnitDikecualikan) {
                 if (singkatan === unit || str === unit || str.startsWith(unit + " ") || str.includes("(" + unit + ")")) {
                     return false;
                 }
             }
 
-            // Terima jika mengandungi perkataan JABATAN atau mempunyai format kurungan singkatan (cth: JKA, JKP, JMSK)
             const adaKurungan = /\(([^)]+)\)/.test(str);
             const mulaJabatan = str.startsWith("JABATAN ") || /^J[A-Z]{1,4}$/.test(singkatan);
             return adaKurungan || mulaJabatan;
@@ -732,21 +902,18 @@
         function dapatkanSenaraiJabatanAkademikUnik() {
             const setSingkatan = new Set();
 
-            // 1. Dari tab SISTEM
             senaraiJabatanSistem.forEach(j => {
                 if (adalahJabatanAkademikLayak(j)) {
                     setSingkatan.add(dapatkanSingkatanJabatan(j));
                 }
             });
 
-            // 2. Dari tab TETAPAN_SASARAN_JABATAN_INOVASI
             Object.keys(sasaranJabatanMap).forEach(j => {
                 if (adalahJabatanAkademikLayak(j)) {
                     setSingkatan.add(dapatkanSingkatanJabatan(j));
                 }
             });
 
-            // 3. Dari data KPI sedia ada
             semuaData.forEach(r => {
                 if (adalahJabatanAkademikLayak(r[6])) {
                     setSingkatan.add(dapatkanSingkatanJabatan(r[6]));
@@ -1037,7 +1204,7 @@
         // =========================================================================
         // 🌟 ANALITIK STATISTIK, JADUAL PENCAPAIAN SASARAN & CARTA INTERAKTIF 🌟
         // =========================================================================
-		let dataStatistikUntukCarta = [];
+        let dataStatistikUntukCarta = [];
         let senaraiPaparanTersusunSemasa = [];
         function kemaskiniAnalitikDanCarta() {
             const modKiraan = document.getElementById('modKiraanSasaran') ? document.getElementById('modKiraanSasaran').value : "DISAHKAN";
@@ -1118,7 +1285,6 @@
             document.getElementById('statJabatanCapai').innerText = `${bilJabatanCapai} / ${jumlahJabatanAdaSasaran || senaraiJabatan.length}`;
             document.getElementById('statJumlahSasaran').innerText = `Jumlah Sasaran: ${jumlahSasaranKeseluruhan} Produk`;
 
-            // Render jadual & automatik kemaskini susunan carta mengikut jadual
             renderJadualStatistikJabatan();
         }
 
@@ -1133,14 +1299,12 @@
 
             let senaraiPaparan = [...ringkasanStatistikJabatan];
 
-            // Tapis mengikut status pencapaian
             if (tapisStatus === "TERCAPAI") {
                 senaraiPaparan = senaraiPaparan.filter(item => item.sasaran > 0 && item.nilaiKira >= item.sasaran);
             } else if (tapisStatus === "BELUM") {
                 senaraiPaparan = senaraiPaparan.filter(item => item.sasaran === 0 || item.nilaiKira < item.sasaran);
             }
 
-            // Susun secara fleksibel
             senaraiPaparan.sort((a, b) => {
                 if (susunan === "PERATUS_DESC") {
                     if (b.peratus !== a.peratus) return b.peratus - a.peratus;
@@ -1152,7 +1316,6 @@
                 }
             });
 
-            // Simpan susunan semasa supaya carta bar mengikut urutan yang sama
             senaraiPaparanTersusunSemasa = senaraiPaparan;
 
             if (senaraiPaparan.length === 0) {
@@ -1177,9 +1340,6 @@
             const bezaFooter = totSasaran === 0 ? "-" : (bezaKeseluruhan >= 0 ? `+${bezaKeseluruhan}` : `${bezaKeseluruhan}`);
 
             if (orientasi === "MENDATAR") {
-                // =========================================================
-                // MOD PAPARAN MENDATAR (JABATAN SEBAGAI LAJUR MELINTANG)
-                // =========================================================
                 let headerHTML = `<tr class="bg-slate-800 text-white text-xs uppercase">
                     <th class="p-3 sticky left-0 bg-slate-800 z-10 min-w-[170px]">METRIK / JABATAN</th>`;
                 senaraiPaparan.forEach(item => {
@@ -1269,9 +1429,6 @@
                 tfoot.innerHTML = "";
 
             } else {
-                // =========================================================
-                // MOD PAPARAN MENEGAK (ASAL)
-                // =========================================================
                 thead.innerHTML = `
                     <tr class="bg-slate-800 text-white text-xs uppercase">
                         <th class="p-3 text-center w-12">BIL</th>
@@ -1342,7 +1499,6 @@
                 `;
             }
 
-            // Kemaskini carta bar supaya susunan bar mengikut susunan jadual terkini
             kemaskiniCarta(dataStatistikUntukCarta, modKiraan, senaraiPaparanTersusunSemasa);
         }
 
@@ -1351,7 +1507,6 @@
             const dropJabatan = document.getElementById('filterJabatan');
             if (!dropJabatan) return;
 
-            // Cari pilihan dropdown yang mempunyai singkatan sepadan
             let jumpa = false;
             for (let i = 0; i < dropJabatan.options.length; i++) {
                 if (dapatkanSingkatanJabatan(dropJabatan.options[i].value) === singkatanJabatan) {
@@ -1361,8 +1516,6 @@
                 }
             }
 
-            // Jika jabatan (cth: JPA) tiada dalam dropdown kerana 0 rekod,
-            // tambah pilihan sementara & pilih jabatan tersebut supaya jadual menapis kepada 0 rekod
             if (!jumpa) {
                 let optTemp = dropJabatan.querySelector('option[data-temp="true"]');
                 if (!optTemp) {
@@ -1402,7 +1555,6 @@
 
             document.getElementById('tajukCarta').innerText = tajuk;
 
-            // Gunakan susunan terkini daripada Jadual Statistik Pencapaian & Sasaran Jabatan
             const sumberStatistik = (senaraiTersusun && senaraiTersusun.length > 0) 
                 ? senaraiTersusun 
                 : (senaraiPaparanTersusunSemasa.length > 0 ? senaraiPaparanTersusunSemasa : ringkasanStatistikJabatan);
@@ -1414,8 +1566,8 @@
 
             const warnaBarDinamik = sumberStatistik.map((item, idx) => {
                 const capaiSemasa = dataCapai[idx];
-                if (item.sasaran > 0 && capaiSemasa >= item.sasaran) return '#10b981'; // Hijau (Tercapai)
-                return '#f59e0b'; // Kuning (Belum Tercapai)
+                if (item.sasaran > 0 && capaiSemasa >= item.sasaran) return '#10b981'; 
+                return '#f59e0b'; 
             });
 
             const labelAtasBarPlugin = {
@@ -1496,7 +1648,6 @@
                 }
             });
 
-            // Carta Kedua: Prestasi 3 Tahun Terkini Mengikut Jabatan Akademik (mengikut susunan jadual)
             const bekasJabatan = document.getElementById('bekasJabatanChart');
             const bekasTahun = document.getElementById('bekasTahunChart');
 
@@ -1969,8 +2120,9 @@
                     `;
                 }
 
-                let ulasanTeks = row[15] ? String(row[15]).trim() : '-';
-                let ulasanContent = ulasanTeks !== '-' 
+                // Ulasan diambil daripada Lajur X (row[23])
+                let ulasanTeks = row[23] ? String(row[23]).trim() : '-';
+                let ulasanContent = (ulasanTeks !== '' && ulasanTeks !== '-') 
                     ? `<span class="bg-purple-100 text-purple-800 border border-purple-300 px-2.5 py-1.5 rounded-md text-[11px] font-bold block max-w-[150px] break-words shadow-sm cursor-pointer hover:bg-purple-200 transition" title="${ulasanTeks}">💬 ${ulasanTeks}</span>` 
                     : `<span class="text-gray-400 italic text-xs block text-center">-</span>`;
                     
@@ -2015,10 +2167,120 @@
             if (!tel) return "";
             let bersih = String(tel).replace(/^'/, "").trim();
             let digit = bersih.replace(/[^0-9]/g, "");
-            if (digit !== "" && !digit.startsWith("0")) {
+            if (digit === "") return "";
+            if (digit.startsWith("60") && digit.length >= 10) {
+                return "0" + digit.substring(2);
+            }
+            if (!digit.startsWith("0")) {
                 return "0" + digit;
             }
-            return bersih;
+            return digit;
+        }
+
+        // =========================================================================
+        // 🌟 PENGURUSAN AHLI KUMPULAN DINAMIK (TAMBAH / KURANG) DALAM MODAL EDIT 🌟
+        // =========================================================================
+        const MAKSIMUM_AHLI = 5;
+
+        function binaSenaraiAhliEdit(ahliString) {
+            const container = document.getElementById('senaraiAhliDinamikEdit');
+            container.innerHTML = "";
+
+            const senarai = String(ahliString || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(s => s !== "" && s !== "-");
+
+            if (senarai.length === 0) {
+                tambahBarisAhliEdit("");
+            } else {
+                senarai.slice(0, MAKSIMUM_AHLI).forEach(nama => tambahBarisAhliEdit(nama));
+            }
+        }
+
+        function tambahBarisAhliEdit(nilaiAwal = "") {
+            const container = document.getElementById('senaraiAhliDinamikEdit');
+            const bilSemasa = container.querySelectorAll('.baris-ahli-item').length;
+
+            if (bilSemasa >= MAKSIMUM_AHLI) {
+                alert(`⚠️ Maksimum ${MAKSIMUM_AHLI} orang ahli kumpulan sahaja dibenarkan.`);
+                return;
+            }
+
+            const baris = document.createElement('div');
+            baris.className = "baris-ahli-item flex items-center gap-2";
+            baris.innerHTML = `
+                <span class="label-no-ahli text-xs font-bold text-slate-500 w-16 shrink-0">Ahli ${bilSemasa + 1}:</span>
+                <input type="text" value="${String(nilaiAwal).replace(/"/g, '&quot;')}" placeholder="Nama penuh ahli kumpulan" class="input-ahli-item flex-1 border border-gray-300 bg-white p-2 rounded-lg text-sm uppercase focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                <button type="button" onclick="buangBarisAhliEdit(this)" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 px-2.5 py-2 rounded-lg text-xs font-bold transition shrink-0" title="Padam ahli ini">✕</button>
+            `;
+            container.appendChild(baris);
+            kemaskiniLabelDanButangAhli();
+        }
+
+        function buangBarisAhliEdit(btn) {
+            const container = document.getElementById('senaraiAhliDinamikEdit');
+            const barisSemua = container.querySelectorAll('.baris-ahli-item');
+
+            if (barisSemua.length <= 1) {
+                const inp = barisSemua[0].querySelector('.input-ahli-item');
+                if (inp) inp.value = "";
+                return;
+            }
+
+            btn.closest('.baris-ahli-item').remove();
+            kemaskiniLabelDanButangAhli();
+        }
+
+        function kemaskiniLabelDanButangAhli() {
+            const container = document.getElementById('senaraiAhliDinamikEdit');
+            const barisSemua = container.querySelectorAll('.baris-ahli-item');
+
+            barisSemua.forEach((baris, idx) => {
+                const lbl = baris.querySelector('.label-no-ahli');
+                if (lbl) lbl.innerText = `Ahli ${idx + 1}:`;
+            });
+
+            const btnTambah = document.getElementById('btnTambahAhliEdit');
+            if (btnTambah) {
+                if (barisSemua.length >= MAKSIMUM_AHLI) {
+                    btnTambah.disabled = true;
+                    btnTambah.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btnTambah.disabled = false;
+                    btnTambah.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function dapatkanNilaiAhliGabungan() {
+            const inputs = document.querySelectorAll('#senaraiAhliDinamikEdit .input-ahli-item');
+            const senarai = [];
+            inputs.forEach(inp => {
+                const val = inp.value.trim().toUpperCase();
+                if (val !== "") senarai.push(val);
+            });
+            return senarai.join(", ");
+        }
+		
+		function kemaskiniPratontonIdHIEdit() {
+            const idAsal = document.getElementById('editHartaIntelekIdAsal').value.trim();
+            const paparanId = document.getElementById('editHartaIntelekId');
+            if (idAsal !== "") {
+                paparanId.value = idAsal;
+                return;
+            }
+            const tahunInput = document.getElementById('editTahun').value.trim();
+            const tahunPaparan = /^\d{4}$/.test(tahunInput) ? tahunInput : new Date().getFullYear();
+            paparanId.value = `HI-${tahunPaparan}-AUTO`;
+        }
+
+        function kawalInputJumlahJualanEdit() {
+            const statusKom = document.getElementById('editStatusKomersilan').value.trim().toUpperCase();
+            const inputJualan = document.getElementById('editJumlahJualan');
+            if (statusKom === "TIDAK") {
+                if (!inputJualan.value) inputJualan.value = "0";
+            }
         }
 
         function editRekod(idBil) {
@@ -2031,7 +2293,9 @@
             document.getElementById('editNoIcKetua').value = String(rowData[17] || "").replace(/^'/, ""); 
             document.getElementById('editNoTelKetua').value = formatPaparanTelefon(rowData[3]); 
             document.getElementById('editEmailKetua').value = rowData[4] || ""; 
-            document.getElementById('editAhli').value = rowData[5] || "";
+            
+            // Jana ruangan ahli kumpulan boleh tambah/kurang
+            binaSenaraiAhliEdit(rowData[5] || "");
             
             const selJabatan = document.getElementById('editJabatan');
             const nilaiJabatan = String(rowData[6] || "").trim();
@@ -2040,8 +2304,15 @@
             }
             selJabatan.value = nilaiJabatan;
 
+            // Bahagian 2: Produk Aplikasi
             document.getElementById('editAplikasi').value = rowData[7] || ""; 
+            document.getElementById('editPeringkat').value = rowData[16] || ""; 
+            document.getElementById('editTahunAplikasi').value = rowData[15] || rowData[10] || "";
             
+            // Bahagian 3: Harta Intelek (termasuk Lajur S, T, U, V, W)
+            const idHISediaAda = String(rowData[20] || "").trim().toUpperCase();
+            document.getElementById('editHartaIntelekIdAsal').value = idHISediaAda;
+
             const selJenis = document.getElementById('editJenis');
             const nilaiJenis = String(rowData[8] || "").trim();
             if (nilaiJenis && !senaraiHISistem.includes(nilaiJenis)) {
@@ -2050,10 +2321,47 @@
             selJenis.value = nilaiJenis;
 
             document.getElementById('editNoDaftar').value = rowData[9] || "";
-            document.getElementById('editTahun').value = rowData[10] || "";
+            document.getElementById('editTahun').value = String(rowData[10] || "").trim();
+            kemaskiniPratontonIdHIEdit();
+
+            // Sumber Dana (Lajur S / indeks 18)
+            const selSumberDana = document.getElementById('editSumberDana');
+            const nilaiSumberDana = String(rowData[18] || "").trim().toUpperCase();
+            if (nilaiSumberDana !== "") {
+                const wujudOpsyen = Array.from(selSumberDana.options).some(opt => opt.value.toUpperCase() === nilaiSumberDana);
+                if (!wujudOpsyen) {
+                    selSumberDana.innerHTML += `<option value="${nilaiSumberDana}">${nilaiSumberDana}</option>`;
+                }
+                selSumberDana.value = nilaiSumberDana;
+            } else {
+                selSumberDana.value = "";
+            }
+
+            // Yuran (RM) (Lajur T / indeks 19)
+            const nilaiYuran = (rowData[19] !== undefined && String(rowData[19]).trim() !== "") ? parseFloat(rowData[19]) : "";
+            document.getElementById('editYuranRM').value = (!isNaN(nilaiYuran) && nilaiYuran !== "") ? nilaiYuran : "";
+
+            // Status Komersilan (Lajur V / indeks 21)
+            const selStatusKom = document.getElementById('editStatusKomersilan');
+            const nilaiStatusKom = String(rowData[21] || "TIDAK").trim().toUpperCase();
+            if (nilaiStatusKom !== "") {
+                const wujudKom = Array.from(selStatusKom.options).some(opt => opt.value.toUpperCase() === nilaiStatusKom);
+                if (!wujudKom) {
+                    selStatusKom.innerHTML += `<option value="${nilaiStatusKom}">${nilaiStatusKom}</option>`;
+                }
+                selStatusKom.value = nilaiStatusKom;
+            } else {
+                selStatusKom.value = "TIDAK";
+            }
+
+            // Jumlah Jualan (RM) (Lajur W / indeks 22)
+            const nilaiJualan = (rowData[22] !== undefined && String(rowData[22]).trim() !== "") ? parseFloat(rowData[22]) : 0;
+            document.getElementById('editJumlahJualan').value = !isNaN(nilaiJualan) ? nilaiJualan : 0;
+            kawalInputJumlahJualanEdit();
+
+            // Bahagian 4: Pelaporan
             document.getElementById('editSukuan').value = rowData[12] || "";
             document.getElementById('editStatus').value = rowData[13] || "DISAHKAN";
-            document.getElementById('editPeringkat').value = rowData[16] || ""; 
             
             if (perananBiasa.includes(roleUpper)) {
                 document.getElementById('containerEditStatus').classList.add('hidden');
@@ -2061,19 +2369,24 @@
                 document.getElementById('containerEditStatus').classList.remove('hidden');
             }
 
-            if (canViewUlasan) {
-                document.getElementById('containerEditUlasan').classList.remove('hidden');
-                document.getElementById('editUlasan').value = rowData[15] || "";
-                
-                if (perananBiasa.includes(roleUpper)) {
-                    document.getElementById('editUlasan').setAttribute('readonly', 'readonly');
-                    document.getElementById('editUlasan').classList.add('bg-gray-200', 'cursor-not-allowed');
-                } else {
-                    document.getElementById('editUlasan').removeAttribute('readonly');
-                    document.getElementById('editUlasan').classList.remove('bg-gray-200', 'cursor-not-allowed');
-                }
+            // Kawalan Ulasan (Lajur X / rowData[23]):
+            const kotakUlasan = document.getElementById('editUlasan');
+            const badgeAksesUlasan = document.getElementById('badgeAksesUlasanModal');
+            document.getElementById('containerEditUlasan').classList.remove('hidden');
+            kotakUlasan.value = rowData[23] || "";
+
+            if (canEditUlasan) {
+                kotakUlasan.removeAttribute('readonly');
+                kotakUlasan.classList.remove('bg-gray-200', 'text-gray-600', 'cursor-not-allowed');
+                kotakUlasan.classList.add('bg-purple-50', 'text-gray-800');
+                badgeAksesUlasan.innerText = "✏️ Akses Suntingan Dibuka";
+                badgeAksesUlasan.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-200 text-purple-900";
             } else {
-                document.getElementById('containerEditUlasan').classList.add('hidden');
+                kotakUlasan.setAttribute('readonly', 'readonly');
+                kotakUlasan.classList.remove('bg-purple-50', 'text-gray-800');
+                kotakUlasan.classList.add('bg-gray-200', 'text-gray-600', 'cursor-not-allowed');
+                badgeAksesUlasan.innerText = "👁️ Lihat Sahaja (Tidak Boleh Edit)";
+                badgeAksesUlasan.className = "text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-gray-200 text-gray-700";
             }
             
             failSimpananEdit = { 1: null, 2: null, 3: null };
@@ -2092,7 +2405,7 @@
                     if(i < 3) {
                         let linkValid = urlArray[i].startsWith("http") ? urlArray[i] : "https://" + urlArray[i];
                         document.getElementById('urlLama'+(i+1)).value = linkValid;
-                        document.getElementById('pautanLama'+(i+1)).innerHTML = `✅ <a href="${linkValid}" target="_blank" class="text-blue-600 hover:underline">Sedia ada terisi (Klik untuk lihat)</a>`;
+                        document.getElementById('pautanLama'+(i+1)).innerHTML = `✅ <a href="${linkValid}" target="_blank" class="text-blue-700 font-semibold hover:underline">Fail sedia ada (Lihat &nearr;)</a>`;
                     }
                 }
             }
@@ -2140,31 +2453,78 @@
 
         async function simpanKemaskini() {
             const idBil = document.getElementById('editIdBil').value;
-            const nama = document.getElementById('editNama').value;
+            const inputNama = document.getElementById('editNama');
+            const nama = inputNama.value;
             const ketua = document.getElementById('editKetua').value;
-            const ahli = document.getElementById('editAhli').value;
+            const ahli = dapatkanNilaiAhliGabungan();
             const jabatan = document.getElementById('editJabatan').value;
             const aplikasi = document.getElementById('editAplikasi').value; 
+            const tahunAplikasi = document.getElementById('editTahunAplikasi').value.trim();
             const jenis = document.getElementById('editJenis').value;
-            const noDaftar = document.getElementById('editNoDaftar').value;
-            const tahun = document.getElementById('editTahun').value;
+            const noDaftar = document.getElementById('editNoDaftar').value.trim().toUpperCase();
+            const tahun = document.getElementById('editTahun').value.trim();
+            const sumberDana = document.getElementById('editSumberDana').value.trim().toUpperCase();
+            const yuranRaw = document.getElementById('editYuranRM').value.trim();
+            const yuranRM = parseFloat(yuranRaw || 0) || 0;
+            const statusKomersilan = document.getElementById('editStatusKomersilan').value.trim().toUpperCase();
+            const jumlahJualan = parseFloat(document.getElementById('editJumlahJualan').value || 0) || 0;
+            const hartaIntelekIdAsal = document.getElementById('editHartaIntelekIdAsal').value.trim().toUpperCase();
+
             const sukuan = document.getElementById('editSukuan').value;
             const peringkat = document.getElementById('editPeringkat').value; 
             const noIcKetua = document.getElementById('editNoIcKetua').value; 
-            const noTelKetua = document.getElementById('editNoTelKetua').value; 
+            const noTelKetua = formatPaparanTelefon(document.getElementById('editNoTelKetua').value); 
             const emailKetua = document.getElementById('editEmailKetua').value; 
             
+            // Pengesahan wajib: Nama Produk tidak boleh kosong
+            if (!nama || nama.trim() === "") {
+                alert("⚠️ Nama Produk adalah wajib diisi dan tidak boleh kosong.");
+                inputNama.focus();
+                return;
+            }
+
+            if (ketua.trim() === "") {
+                alert("⚠️ Sila isi Ketua Projek sebelum menyimpan.");
+                document.getElementById('editKetua').focus();
+                return; 
+            }
+
+            // Pengesahan wajib Bahagian 3: Jenis, No. Pendaftaran & Tahun Daftar (4 digit)
+            if (jenis.trim() === "") {
+                alert("⚠️ Sila pilih Jenis Harta Intelek.");
+                document.getElementById('editJenis').focus();
+                return;
+            }
+
+            if (noDaftar === "" || noDaftar === "TIADA" || noDaftar === "-" || noDaftar === "N/A" || noDaftar === "NULL") {
+                alert("⚠️ No. Pendaftaran Harta Intelek wajib diisi dan tidak boleh guna 'TIADA' atau '-'.");
+                document.getElementById('editNoDaftar').focus();
+                return;
+            }
+
+            if (!/^\d{4}$/.test(tahun)) {
+                alert("⚠️ Tahun Pendaftaran wajib diisi dengan 4 digit tahun yang sah (contoh: 2026).");
+                document.getElementById('editTahun').focus();
+                return;
+            }
+
+            if (sumberDana === "") {
+                alert("⚠️ Sila pilih Sumber Dana Harta Intelek.");
+                document.getElementById('editSumberDana').focus();
+                return;
+            }
+
+            if (yuranRaw === "" || isNaN(parseFloat(yuranRaw)) || parseFloat(yuranRaw) < 0) {
+                alert("⚠️ Sila masukkan jumlah Yuran (RM) yang sah (masukkan 0 jika percuma).");
+                document.getElementById('editYuranRM').focus();
+                return;
+            }
+
             let status = document.getElementById('editStatus').value;
-            let ulasan = canViewUlasan ? document.getElementById('editUlasan').value : undefined; 
+            let ulasan = canEditUlasan ? document.getElementById('editUlasan').value.trim() : undefined; 
 
             if (perananBiasa.includes(roleUpper)) {
                 status = "MENUNGGU PENGESAHAN";
-                ulasan = ""; 
-            }
-
-            if (nama.trim() === "" || ketua.trim() === "") {
-                alert("Sila isi Nama Produk dan Ketua Projek sebelum menyimpan.");
-                return; 
             }
 
             const btnSimpan = document.getElementById('btnSimpanEdit');
@@ -2221,31 +2581,64 @@
 
                 if(btnSimpan) btnSimpan.innerHTML = '💾 Merekod kemaskini...';
 
+                const payloadKemaskini = { 
+                    action: "kemaskiniKPI", 
+                    BIL: idBil,
+                    id: idBil, 
+                    NAMA_PRODUK: nama.trim().toUpperCase(),
+                    namaProduk: nama.trim().toUpperCase(), 
+                    KETUA: ketua.toUpperCase(),
+                    ketua: ketua.toUpperCase(),
+                    NO_TELEFON: noTelKetua,
+                    noTel: noTelKetua,
+                    noTelefon: noTelKetua,
+                    EMAIL: emailKetua,
+                    emel: emailKetua,
+                    AHLI: ahli.toUpperCase(),
+                    ahli: ahli.toUpperCase(),
+                    JABATAN: jabatan.toUpperCase(),
+                    jabatan: jabatan.toUpperCase(),
+                    APLIKASI: aplikasi.toUpperCase(),
+                    aplikasi: aplikasi.toUpperCase(),
+                    TAHUN_APLIKASI: tahunAplikasi || tahun,
+                    JENIS: jenis.toUpperCase(),
+                    jenis: jenis.toUpperCase(),
+                    NO_PENDAFTARAN: noDaftar,
+                    pendaftaran: noDaftar,
+                    TAHUN: tahun,
+                    tahun: tahun,
+                    HARTA_INTELEK_ID: hartaIntelekIdAsal,
+                    SUMBER_DANA: sumberDana,
+                    sumberDana: sumberDana,
+                    YURAN_RM: yuranRM,
+                    yuranRM: yuranRM,
+                    STATUS_KOMERSILAN: statusKomersilan,
+                    statusKomersilan: statusKomersilan,
+                    JUMLAH_JUALAN: jumlahJualan,
+                    jumlahJualan: jumlahJualan,
+                    SUKUAN: sukuan.toUpperCase(),
+                    sukuan: sukuan.toUpperCase(),
+                    STATUS: status,
+                    status: status,
+                    URL_GABUNGAN: pautanAkhir.join(",\n"),
+                    url: pautanAkhir.join(",\n"),
+                    PERINGKAT: peringkat.toUpperCase(),
+                    peringkat: peringkat.toUpperCase(),
+                    NO_IC_KETUA: noIcKetua,
+                    noIcKetua: noIcKetua,
+                    icKetua: noIcKetua,
+                    PERANAN_PENGGUNA: userPeranan,
+                    peranan: userPeranan
+                };
+
+                if (canEditUlasan) {
+                    payloadKemaskini.ULASAN = ulasan;
+                    payloadKemaskini.ulasan = ulasan;
+                }
+
                 const response = await fetch(scriptURL, {
                     method: 'POST',
-                    body: JSON.stringify({ 
-                        action: "kemaskiniKPI", 
-                        id: idBil, 
-                        namaProduk: nama.toUpperCase(), 
-                        ketua: ketua.toUpperCase(),
-                        noTel: noTelKetua,
-                        noTelefon: noTelKetua,
-                        emel: emailKetua,
-                        ahli: ahli.toUpperCase(),
-                        jabatan: jabatan.toUpperCase(),
-                        aplikasi: aplikasi.toUpperCase(),
-                        jenis: jenis.toUpperCase(),
-                        pendaftaran: noDaftar.toUpperCase(),
-                        tahun: tahun,
-                        sukuan: sukuan.toUpperCase(),
-                        status: status,
-                        url: pautanAkhir.join(",\n"),
-                        ulasan: ulasan,
-                        peringkat: peringkat.toUpperCase(),
-                        noIcKetua: noIcKetua,
-                        icKetua: noIcKetua,
-                        peranan: userPeranan
-                    })
+                    body: JSON.stringify(payloadKemaskini)
                 });
                 const res = await response.json();
                 alert(res.mesej);
@@ -2257,11 +2650,10 @@
             } finally {
                 if(btnSimpan) {
                     btnSimpan.disabled = false;
-                    btnSimpan.innerHTML = "Simpan Data & Dokumen";
+                    btnSimpan.innerHTML = "💾 Simpan Data & Dokumen";
                 }
             }
         }
-
         async function padamRekod(idBil) {
             if(confirm(`⚠️ ADAKAH ANDA PASTI?\n\nRekod akan dipadamkan sepenuhnya. Tindakan ini tidak boleh diundur!`)) {
                 document.getElementById('isiJadual').innerHTML = `<tr><td colspan="${totalLajur}" class="p-10 text-center font-semibold text-red-500 animate-pulse">🗑️ Sedang memadam rekod...</td></tr>`;
@@ -2396,7 +2788,7 @@
             ];
 
             if (canViewUlasan) {
-                lajur.push({ id: "ulasan", label: "ULASAN", defaultPDF: false, weight: 20, align: "left", getValue: (row) => String(row[15] || "-") });
+                lajur.push({ id: "ulasan", label: "ULASAN", defaultPDF: false, weight: 20, align: "left", getValue: (row) => String(row[23] || "-") });
             }
             return lajur;
         }
