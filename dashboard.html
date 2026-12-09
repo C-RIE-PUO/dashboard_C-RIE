@@ -35,6 +35,10 @@
                 <a href="pengesahan-inovasi.html" id="btnPengesahan" class="hidden bg-purple-600 hover:bg-purple-700 text-white px-4 py-2.5 rounded-lg font-semibold transition shadow-md items-center gap-1">
                     🔐 Pengesahan inovasi
                 </a>
+                <!-- BUTANG HANTAR PUKAL KE JPPKK (KHUSUS PERANAN DIBENARKAN) -->
+                <button type="button" id="btnHantarJPPKK" onclick="bukaModalJPPKK()" class="hidden bg-teal-600 hover:bg-teal-700 text-white px-4 py-2.5 rounded-lg font-semibold transition shadow-md items-center gap-1.5" title="Muat Naik CSV & Hantar Laporan Pukal ke Borang JPPKK">
+                    🏛️ Hantar Data ke JPPKK
+                </button>
                 <a href="dashboard-kpi.html" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2.5 rounded-lg font-semibold transition shadow-md flex items-center gap-1">
                     📈 KPI
                 </a>
@@ -385,6 +389,166 @@
         </div>
     </div>
 
+    <!-- ========================================================================= -->
+    <!-- MODAL PENGHANTARAN PUKAL CSV KE BORANG GOOGLE JPPKK (PELAPORAN)           -->
+    <!-- ========================================================================= -->
+    <div id="modalJPPKK" class="hidden fixed inset-0 bg-slate-900/75 z-50 justify-center items-center p-3 sm:p-5 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[94vh] flex flex-col border border-teal-200 overflow-hidden">
+            
+            <!-- Header Modal JPPKK -->
+            <div class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 px-6 py-4 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-2xl">🏛️</span>
+                        <h2 class="text-xl sm:text-2xl font-bold">Penghantaran Data Pukal ke JPPKK</h2>
+                    </div>
+                    <p class="text-xs text-teal-100 mt-1 flex flex-wrap items-center gap-2">
+                        <span>Muat naik fail CSV dan padankan lajur dengan medan rasmi pelaporan JPPKK.</span>
+                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_j3UwN4ChlMVMlZhBOHC0xNWpHIdRZGGyJSQZkhAVVLrPMg/viewform" target="_blank" rel="noopener noreferrer" class="underline font-bold bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded text-white transition">
+                            🔗 Rujuk Borang Google JPPKK ↗
+                        </a>
+                    </p>
+                </div>
+                <button type="button" onclick="tutupModalJPPKK()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white text-xl font-bold transition" title="Tutup">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Badan Modal JPPKK (Scrollable) -->
+            <div class="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1 bg-slate-50/60">
+                
+                <!-- LANGKAH 1: MUAT NAIK FAIL CSV & SEGERAK MEDAN JPPKK -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md">Langkah 1</span>
+                            <h3 class="text-base font-bold text-gray-800 mt-1.5">Muat Naik Fail CSV Input & Muat Struktur Medan JPPKK</h3>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span id="statusStrukturJPPKK" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                                ⏳ Menunggu penyegerakan medan JPPKK...
+                            </span>
+                            <button type="button" onclick="muatStrukturBorangJPPKK(true)" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg transition">
+                                🔄 Segerak Medan Form
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
+                        <div class="lg:col-span-2">
+                            <label for="inputFailCSVJPPKK" class="flex flex-col items-center justify-center w-full h-28 border-2 border-dashed border-teal-400 hover:border-teal-600 rounded-xl cursor-pointer bg-teal-50/40 hover:bg-teal-50 transition p-4 text-center">
+                                <span class="text-2xl mb-1">📂</span>
+                                <span id="labelNamaFailCSV" class="text-sm font-bold text-teal-900">Klik untuk pilih fail CSV (.csv) daripada komputer anda</span>
+                                <span class="text-xs text-gray-500 mt-0.5">Sokongan format UTF-8 / Excel CSV dengan baris tajuk (header) di baris pertama</span>
+                                <input id="inputFailCSVJPPKK" type="file" accept=".csv,text/csv" onchange="kendaliMuatNaikCSV(event)" class="hidden">
+                            </label>
+                        </div>
+
+                        <div class="bg-slate-50 border border-slate-200 rounded-xl p-3.5 text-xs space-y-1.5">
+                            <p class="font-extrabold text-slate-700 uppercase">Ringkasan Fail CSV Dimuat Naik:</p>
+                            <p class="text-slate-600">Bilangan Rekod (Baris): <span id="bilRekodCSV" class="font-bold text-teal-700 text-sm">0</span></p>
+                            <p class="text-slate-600">Bilangan Lajur CSV: <span id="bilLajurCSV" class="font-bold text-blue-700 text-sm">0</span></p>
+                            <p class="text-[11px] text-slate-500 italic pt-1">Tip: Anda boleh memuat turun fail CSV dari butang "Jana Laporan (PDF / CSV)" terlebih dahulu, kemas kini jika perlu, dan muat naik di sini.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LANGKAH 2: PEMETAAN LAJUR CSV KEPADA MEDAN JPPKK (COMBO BOX DROPDOWN) -->
+                <div id="seksyenPemetaanJPPKK" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md">Langkah 2</span>
+                            <h3 class="text-base font-bold text-gray-800 mt-1.5">Padankan Lajur Input CSV Dengan Medan Borang JPPKK</h3>
+                            <p class="text-xs text-gray-500">Pilih lajur dari fail CSV anda melalui dropdown di sebelah kanan bagi setiap medan JPPKK.</p>
+                        </div>
+                        <button type="button" onclick="autoPadanLajurJPPKK()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-lg text-xs font-bold transition shrink-0">
+                            ✨ Auto-Padan Lajur Sepadan
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-gray-200 rounded-xl">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-800 text-white text-xs uppercase">
+                                    <th class="p-3 w-12 text-center">Bil</th>
+                                    <th class="p-3 w-1/3">Medan Ditetapkan JPPKK (Google Form)</th>
+                                    <th class="p-3 w-1/3">Pilih Lajur Data Input CSV (Dropdown)</th>
+                                    <th class="p-3">Pratonton Nilai Rekod #1 (CSV)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="jadualPemetaanJPPKK" class="divide-y divide-gray-200 text-sm bg-white">
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- PRATONTON JADUAL DATA YANG AKAN DIHANTAR -->
+                    <div class="pt-2">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="text-xs font-extrabold text-gray-700 uppercase tracking-wider">Pratonton Data Terpetakan (5 Rekod Terawal)</h4>
+                            <span id="badgeJumlahHantarJPPKK" class="text-xs font-bold text-teal-800 bg-teal-100 px-2.5 py-0.5 rounded-full">0 rekod sedia</span>
+                        </div>
+                        <div class="overflow-x-auto border border-gray-200 rounded-lg max-h-56">
+                            <table class="w-full text-left border-collapse text-xs">
+                                <thead id="theadPratontonJPPKK" class="bg-gray-100 text-gray-700 font-bold sticky top-0"></thead>
+                                <tbody id="tbodyPratontonJPPKK" class="divide-y divide-gray-100 bg-white"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LANGKAH 3: KOTAK PENGESAHAN AKHIR SEBELUM HANTAR -->
+                <div id="kotakPengesahanAkhirJPPKK" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl p-5 space-y-4 shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl shrink-0">⚠️</span>
+                        <div class="flex-1">
+                            <h4 class="text-base font-extrabold text-amber-950">Pengesahan Keselarasan Lajur & Nilai Data JPPKK</h4>
+                            <p class="text-xs text-amber-900 mt-1 leading-relaxed">
+                                Sila semak ringkasan pemetaan di bawah sekali lagi. Adakah lajur-lajur yang dipilih dari data input CSV anda <strong>betul dan selari dengan nilai-nilai pada lajur yang ditetapkan oleh JPPKK</strong>?
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="ringkasanSemakanJPPKK" class="bg-white border border-amber-200 rounded-lg p-3.5 max-h-52 overflow-y-auto text-xs space-y-1.5">
+                    </div>
+
+                    <label class="flex items-center gap-2.5 bg-white p-3 rounded-lg border border-amber-300 cursor-pointer">
+                        <input type="checkbox" id="chkSahkanSelariJPPKK" onchange="toggleButangSahkanHantarJPPKK()" class="w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                        <span class="text-xs font-bold text-gray-800">
+                            YA, saya mengesahkan semua lajur CSV yang dipadankan adalah tepat dan selari dengan format pelaporan JPPKK.
+                        </span>
+                    </label>
+
+                    <div class="flex flex-wrap justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="batalPengesahanJPPKK()" class="px-4 py-2 rounded-lg text-xs font-bold bg-white hover:bg-gray-100 text-gray-700 border border-gray-300 transition">
+                            ✏️ Semak Semula Pemetaan
+                        </button>
+                        <button type="button" id="btnMuktamadHantarJPPKK" disabled onclick="laksanaHantarKeJPPKK()" class="px-5 py-2.5 rounded-lg text-xs font-extrabold bg-teal-600 hover:bg-teal-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white shadow-md transition flex items-center gap-1.5">
+                            🚀 Ya, Hantar Data Pukal ke JPPKK Sekarang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PAPARAN STATUS KEPUTUSAN PENGHANTARAN -->
+                <div id="statusKeputusanHantarJPPKK" class="hidden rounded-xl p-4 border text-sm"></div>
+
+            </div>
+
+            <!-- Footer Modal JPPKK -->
+            <div class="bg-white px-6 py-3.5 border-t border-gray-200 flex flex-wrap justify-between items-center gap-3 shrink-0">
+                <span class="text-xs text-gray-500">Akses terhad kepada ADMIN, KUPIK & Penyelaras C-RIE sahaja.</span>
+                <div class="flex gap-2.5">
+                    <button type="button" onclick="tutupModalJPPKK()" class="bg-gray-500 hover:bg-gray-600 text-white px-5 py-2 rounded-lg text-sm font-bold transition">
+                        Tutup
+                    </button>
+                    <button type="button" id="btnBukaPengesahanJPPKK" onclick="paparPengesahanAkhirJPPKK()" class="hidden bg-teal-600 hover:bg-teal-700 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md transition items-center gap-1.5">
+                        ✅ Semak & Sahkan Penghantaran
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
     <script>
         // Daftar plugin datalabels secara global jika tersedia
         if (typeof ChartDataLabels !== 'undefined') {
@@ -442,6 +606,13 @@
                 btnLaporan.classList.remove('hidden');
                 btnLaporan.classList.add('flex');
             }
+
+            // Papar butang Hantar Data ke JPPKK hanya untuk ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE) & PENYELARAS PENYELIDIKAN (C-RIE)
+            const btnJPPKK = document.getElementById('btnHantarJPPKK');
+            if (btnJPPKK) {
+                btnJPPKK.classList.remove('hidden');
+                btnJPPKK.classList.add('flex');
+            }
         }
 
         if(ialahPerananJabatan && userJabatan) {
@@ -452,6 +623,615 @@
             document.getElementById('divFilterJabatan').classList.add('flex');
         }
 
+        // =========================================================================
+        // SISTEM PENGHANTARAN DATA PUKAL CSV KE JPPKK
+        // =========================================================================
+        let medanJPPKK = [];
+        let csvHeadersJPPKK = [];
+        let csvRowsJPPKK = [];
+        let pemetaanJPPKK = {}; // { entryId: indeksLajurCSV (-1 jika diabaikan) }
+
+       // =========================================================================
+        // SENARAI RASMI 18 MEDAN GOOGLE FORM JPPKK (ENTRY ID SEBENAR)
+        // =========================================================================
+        const medanLalainyaJPPKK = [
+            { entryId: "entry.1553103201", tajuk: "1. Nama Pertandingan Inovasi :", wajib: true, pilihan: [] },
+            { entryId: "entry.1160054946", tajuk: "2. Peringkat penganjuran :", wajib: true, pilihan: ["Kebangsaan", "Antarabangsa"] },
+            { entryId: "entry.237034140", tajuk: "3. Tarikh Pertandingan :", wajib: true, pilihan: [] },
+            { entryId: "entry.1851435273", tajuk: "4. Nama/Institusi Penganjur :", wajib: true, pilihan: [] },
+            { entryId: "entry.846073643", tajuk: "5. Tajuk Projek Inovasi:", wajib: true, pilihan: [] },
+            { entryId: "entry.1588630023", tajuk: "6. Nama Peserta/Ketua Kumpulan:", wajib: true, pilihan: [] },
+            { entryId: "entry.1304673784", tajuk: "7. Nama Ahli ke-2:", wajib: false, pilihan: [] },
+            { entryId: "entry.677159827", tajuk: "8. Nama Ahli ke-3:", wajib: false, pilihan: [] },
+            { entryId: "entry.94033455", tajuk: "9. Nama Ahli ke-4:", wajib: false, pilihan: [] },
+            { entryId: "entry.2123060980", tajuk: "10. E-mel rasmi peserta/ketua kumpulan :", wajib: true, pilihan: [] },
+            { entryId: "entry.1143396633", tajuk: "11. No. Telefon peserta/ketua kumpulan :", wajib: true, pilihan: [] },
+            { entryId: "entry.181950467", tajuk: "12. Institusi peserta/ketua kumpulan :", wajib: true, pilihan: [], lalaiTetap: "POLITEKNIK UNGKU OMAR" },
+            { entryId: "entry.1932166662", tajuk: "13. Adakah pelajar merupakan sebahagian daripada ahli kumpulan ini?", wajib: true, pilihan: ["Ya", "Tidak"] },
+            { entryId: "entry.528477314", tajuk: "14. Pencapaian :", wajib: true, pilihan: ["Emas", "Perak", "Gangsa", "Lain-lain"] },
+            { entryId: "entry.1211210367", tajuk: "15. Anugerah Khas (Jika ada, Cth: Anugerah Khas Juri, Anugerah Inovasi Terbaik) :", wajib: false, pilihan: [] },
+            { entryId: "entry.2073168796", tajuk: "16. Gambar 1 (individu/berkumpulan) [Fail]:", wajib: true, pilihan: [] },
+            { entryId: "entry.2038175197", tajuk: "17. Gambar 2 (Produk Inovasi) [Fail]:", wajib: true, pilihan: [] },
+            { entryId: "entry.2093045135", tajuk: "18. Sijil Yang Berkaitan [Fail]:", wajib: false, pilihan: [] }
+        ];
+		
+		// Penyeragaman nilai CSV supaya menepati pilihan eksak Google Form JPPKK
+        function selaraskanNilaiUntukJPPKK(tajukMedan, nilaiMentah, barisCSV) {
+            let val = String(nilaiMentah || "").trim();
+            const t = tajukMedan.toUpperCase();
+
+            // 1. No Telefon Ketua: buang simbol '-' atau jarak, kekalkan '0' di hadapan
+            if (t.includes("TELEFON")) {
+                val = val.replace(/[^0-9]/g, "");
+                if (val !== "" && !val.startsWith("0") && !val.startsWith("60")) {
+                    val = "0" + val;
+                }
+                return val;
+            }
+
+            // 2. Pecahan Nama Ahli ke-2, ke-3, ke-4 daripada lajur senarai ahli (dipisah koma / baris baharu)
+            if (t.includes("NAMA AHLI KE-2") || t.includes("NAMA AHLI KE-3") || t.includes("NAMA AHLI KE-4")) {
+                if (val === "" || val === "-" || val.toUpperCase() === "TIADA") return "";
+                const senaraiAhli = val.split(/[\n,;]+/).map(s => s.trim()).filter(s => s !== "" && s !== "-");
+                if (t.includes("KE-2")) return senaraiAhli[0] || "";
+                if (t.includes("KE-3")) return senaraiAhli[1] || "";
+                if (t.includes("KE-4")) return senaraiAhli[2] || "";
+            }
+
+            // 3. Penglibatan Pelajar (Soalan 13): Ya / Tidak
+            if (t.includes("PELAJAR")) {
+                return val.toUpperCase().includes("YA") ? "Ya" : "Tidak";
+            }
+
+            // 4. Tarikh Pertandingan (Soalan 3): ambil bahagian tarikh sebelum '|' dan tukar ke format YYYY-MM-DD jika perlu
+            if (t.includes("TARIKH PERTANDINGAN")) {
+                const bahagianTarikh = val.split("|")[0].trim();
+                const padanDMY = bahagianTarikh.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+                if (padanDMY) {
+                    const dd = padanDMY[1].padStart(2, '0');
+                    const mm = padanDMY[2].padStart(2, '0');
+                    return `${padanDMY[3]}-${mm}-${dd}`;
+                }
+                return bahagianTarikh;
+            }
+
+            // 5. Peringkat Penganjuran (Soalan 2): Kebangsaan / Antarabangsa
+            if (t.includes("PERINGKAT PENGANJURAN")) {
+                const u = val.toUpperCase();
+                if (u.includes("ANTARABANGSA")) return "Antarabangsa";
+                if (u.includes("KEBANGSAAN")) return "Kebangsaan";
+                return val;
+            }
+
+            // 6. Pencapaian (Soalan 14): Emas / Perak / Gangsa / Lain-lain
+            if (t.includes("PENCAPAIAN")) {
+                const u = val.toUpperCase();
+                if (u.includes("EMAS")) return "Emas";
+                if (u.includes("PERAK")) return "Perak";
+                if (u.includes("GANGSA")) return "Gangsa";
+                if (u !== "" && u !== "-") return "Lain-lain";
+                return val;
+            }
+
+            // 7. Anugerah Khas (Soalan 15): kosongkan jika '-' atau 'Tiada'
+            if (t.includes("ANUGERAH KHAS")) {
+                const u = val.toUpperCase();
+                return (u === "-" || u === "TIADA" || u === "TIDAK") ? "" : val;
+            }
+
+            return val;
+        }
+
+        function bukaModalJPPKK() {
+            if (!adaAksesPengesahan) {
+                alert("Akses ditolak! Fungsi ini hanya untuk ADMIN, KUPIK dan Penyelaras C-RIE.");
+                return;
+            }
+
+            const modal = document.getElementById('modalJPPKK');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            document.getElementById('kotakPengesahanAkhirJPPKK').classList.add('hidden');
+            document.getElementById('statusKeputusanHantarJPPKK').classList.add('hidden');
+            document.getElementById('chkSahkanSelariJPPKK').checked = false;
+
+            if (medanJPPKK.length === 0) {
+                muatStrukturBorangJPPKK(false);
+            }
+        }
+
+        function tutupModalJPPKK() {
+            const modal = document.getElementById('modalJPPKK');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function muatStrukturBorangJPPKK(paksaSegar) {
+            const statusEl = document.getElementById('statusStrukturJPPKK');
+            statusEl.className = "text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200";
+            statusEl.innerText = "⏳ Menyegerak medan dari Google Form JPPKK...";
+
+            try {
+                const url = scriptURL.includes('?')
+                    ? `${scriptURL}&action=getStrukturJPPKK`
+                    : `${scriptURL}?action=getStrukturJPPKK`;
+
+                const res = await fetch(url);
+                const data = await res.json();
+
+                if (data.status === "BERJAYA" && Array.isArray(data.medan) && data.medan.length > 0) {
+                    medanJPPKK = data.medan;
+                    statusEl.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    statusEl.innerText = `✅ ${medanJPPKK.length} Medan JPPKK Disegerakkan`;
+                } else {
+                    throw new Error(data.mesej || "Struktur medan kosong");
+                }
+            } catch (err) {
+                console.warn("Guna struktur medan sandaran JPPKK:", err);
+                medanJPPKK = medanLalainyaJPPKK;
+                statusEl.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-blue-50 text-blue-800 border border-blue-200";
+                statusEl.innerText = `ℹ️ Menggunakan ${medanJPPKK.length} Medan Standard JPPKK`;
+            }
+
+            if (csvHeadersJPPKK.length > 0) {
+                autoPadanLajurJPPKK();
+            }
+        }
+
+        // Penghurai (Parser) CSV lengkap yang menyokong tanda petikan (") dan koma dalam sel
+        function parseTeksCSV(teks) {
+            const bersih = teks.replace(/^\uFEFF/, '');
+            const barisSemua = [];
+            let barisSemasa = [];
+            let medanSemasa = '';
+            let dalamPetikan = false;
+
+            for (let i = 0; i < bersih.length; i++) {
+                const ch = bersih[i];
+                const chSeterusnya = bersih[i + 1];
+
+                if (dalamPetikan) {
+                    if (ch === '"' && chSeterusnya === '"') {
+                        medanSemasa += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        dalamPetikan = false;
+                    } else {
+                        medanSemasa += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        dalamPetikan = true;
+                    } else if (ch === ',') {
+                        barisSemasa.push(medanSemasa.trim());
+                        medanSemasa = '';
+                    } else if (ch === '\r' && chSeterusnya === '\n') {
+                        barisSemasa.push(medanSemasa.trim());
+                        barisSemua.push(barisSemasa);
+                        barisSemasa = [];
+                        medanSemasa = '';
+                        i++;
+                    } else if (ch === '\n' || ch === '\r') {
+                        barisSemasa.push(medanSemasa.trim());
+                        barisSemua.push(barisSemasa);
+                        barisSemasa = [];
+                        medanSemasa = '';
+                    } else {
+                        medanSemasa += ch;
+                    }
+                }
+            }
+
+            if (medanSemasa.length > 0 || barisSemasa.length > 0) {
+                barisSemasa.push(medanSemasa.trim());
+                barisSemua.push(barisSemasa);
+            }
+
+            // Buang baris kosong sepenuhnya
+            return barisSemua.filter(r => r.some(sel => String(sel).trim() !== ""));
+        }
+
+        function bersihkanFormatExcelCSV(nilai) {
+            let s = String(nilai || "").trim();
+            // Tukar format perlindungan Excel ="850101085544" kepada 850101085544
+            if (s.startsWith('="') && s.endsWith('"')) {
+                s = s.slice(2, -1);
+            }
+            return s;
+        }
+
+        function kendaliMuatNaikCSV(event) {
+            const fail = event.target.files[0];
+            if (!fail) return;
+
+            document.getElementById('labelNamaFailCSV').innerText = `📄 Fail Dipilih: ${fail.name}`;
+            document.getElementById('kotakPengesahanAkhirJPPKK').classList.add('hidden');
+            document.getElementById('statusKeputusanHantarJPPKK').classList.add('hidden');
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const kandungan = e.target.result;
+                const parsed = parseTeksCSV(kandungan);
+
+                if (parsed.length < 2) {
+                    alert("⚠️ Fail CSV mestilah mengandungi sekurang-kurangnya 1 baris tajuk (header) dan 1 baris data.");
+                    return;
+                }
+
+                csvHeadersJPPKK = parsed[0].map((h, i) => h || `Lajur_${i + 1}`);
+                csvRowsJPPKK = parsed.slice(1).map(r => r.map(sel => bersihkanFormatExcelCSV(sel)));
+
+                document.getElementById('bilRekodCSV').innerText = csvRowsJPPKK.length;
+                document.getElementById('bilLajurCSV').innerText = csvHeadersJPPKK.length;
+                document.getElementById('badgeJumlahHantarJPPKK').innerText = `${csvRowsJPPKK.length} rekod sedia`;
+
+                document.getElementById('seksyenPemetaanJPPKK').classList.remove('hidden');
+                const btnSemak = document.getElementById('btnBukaPengesahanJPPKK');
+                btnSemak.classList.remove('hidden');
+                btnSemak.classList.add('flex');
+
+                autoPadanLajurJPPKK();
+            };
+            reader.readAsText(fail, 'UTF-8');
+        }
+
+        function autoPadanLajurJPPKK() {
+            pemetaanJPPKK = {};
+
+            const kataKunciPadanan = [
+                { kunciMedan: ["NAMA PERTANDINGAN"], kunciCSV: ["PERTANDINGAN", "NAMA PERTANDINGAN"] },
+                { kunciMedan: ["PERINGKAT"], kunciCSV: ["PERINGKAT"] },
+                { kunciMedan: ["TARIKH"], kunciCSV: ["TARIKH"] },
+                { kunciMedan: ["PENGANJUR", "INSTITUSI PENGANJUR"], kunciCSV: ["PENGANJUR", "NAMA / INSTITUSI PENGANJUR"] },
+                { kunciMedan: ["TAJUK PROJEK", "PRODUK"], kunciCSV: ["PRODUK INOVASI", "PRODUK", "TAJUK"] },
+                { kunciMedan: ["PESERTA/KETUA", "KETUA KUMPULAN"], kunciCSV: ["INNOVATOR", "KETUA", "NAMA KETUA"] },
+                { kunciMedan: ["NAMA AHLI KE-2", "NAMA AHLI KE-3", "NAMA AHLI KE-4"], kunciCSV: ["AHLI KUMPULAN", "AHLI"] },
+                { kunciMedan: ["E-MEL", "EMEL"], kunciCSV: ["EMAIL KETUA", "EMAIL", "EMEL"] },
+                { kunciMedan: ["NO. TELEFON", "TELEFON"], kunciCSV: ["NO HP KETUA", "NO HP", "TELEFON", "HP"] },
+                { kunciMedan: ["PELAJAR"], kunciCSV: ["PENGLIBATAN PELAJAR", "PELAJAR"] },
+                { kunciMedan: ["PENCAPAIAN"], kunciCSV: ["PINGAT", "PENCAPAIAN"] },
+                { kunciMedan: ["ANUGERAH KHAS"], kunciCSV: ["ANUGERAH KHAS"] }
+            ];
+
+            medanJPPKK.forEach(medan => {
+                const tajukUpper = medan.tajuk.toUpperCase();
+                let indeksTerpadan = -1;
+
+                // Tetapkan nilai tetap institusi secara automatik untuk Soalan 12
+                if (medan.entryId === "entry.181950467" || tajukUpper.includes("INSTITUSI PESERTA")) {
+                    pemetaanJPPKK[medan.entryId] = -2;
+                    return;
+                }
+
+                // Abaikan secara lalai medan muat naik fail (Soalan 16, 17, 18) supaya tidak menghantar URL teks ke medan fail
+                if (tajukUpper.includes("[FAIL]")) {
+                    pemetaanJPPKK[medan.entryId] = -1;
+                    return;
+                }
+
+                // 1. Semak padanan terus nama hampir sama
+                for (let c = 0; c < csvHeadersJPPKK.length; c++) {
+                    const hUpper = csvHeadersJPPKK[c].toUpperCase();
+                    if (tajukUpper.includes(hUpper) || hUpper.includes(tajukUpper)) {
+                        indeksTerpadan = c;
+                        break;
+                    }
+                }
+
+                // 2. Semak menggunakan kamus kata kunci
+                if (indeksTerpadan === -1) {
+                    for (const kumpulan of kataKunciPadanan) {
+                        const kenaMedan = kumpulan.kunciMedan.some(k => tajukUpper.includes(k));
+                        if (kenaMedan) {
+                            const jumpaC = csvHeadersJPPKK.findIndex(h =>
+                                kumpulan.kunciCSV.some(kc => h.toUpperCase().includes(kc))
+                            );
+                            if (jumpaC !== -1) {
+                                indeksTerpadan = jumpaC;
+                                break;
+                            }
+                        }
+                    }
+                }
+
+                pemetaanJPPKK[medan.entryId] = indeksTerpadan;
+            });
+
+            renderJadualPemetaanJPPKK();
+            renderPratontonDataJPPKK();
+        }
+
+        function renderJadualPemetaanJPPKK() {
+            const tbody = document.getElementById('jadualPemetaanJPPKK');
+            tbody.innerHTML = "";
+
+            const barisPertama = csvRowsJPPKK[0] || [];
+
+            medanJPPKK.forEach((medan, idx) => {
+                const pilihanSemasa = pemetaanJPPKK[medan.entryId] !== undefined ? pemetaanJPPKK[medan.entryId] : -1;
+                const teksPilihanBorang = (medan.pilihan && medan.pilihan.length > 0)
+                    ? `<p class="text-[11px] text-teal-700 mt-1">Pilihan Form: <span class="font-semibold">${medan.pilihan.slice(0, 4).join(', ')}${medan.pilihan.length > 4 ? '...' : ''}</span></p>`
+                    : '';
+
+                let optionsHTML = `<option value="-1">-- Abaikan / Tidak Dipadankan --</option>`;
+                if (medan.tajuk.toUpperCase().includes("POLITEKNIK") || medan.tajuk.toUpperCase().includes("INSTITUSI PESERTA")) {
+                    optionsHTML += `<option value="-2" ${pilihanSemasa === -2 ? 'selected' : ''}>[Tetap: POLITEKNIK UNGKU OMAR]</option>`;
+                }
+
+                csvHeadersJPPKK.forEach((h, cIdx) => {
+                    const selected = pilihanSemasa === cIdx ? 'selected' : '';
+                    optionsHTML += `<option value="${cIdx}" ${selected}>[Lajur ${cIdx + 1}] ${h}</option>`;
+                });
+
+                let nilaiSampel = "-";
+                if (pilihanSemasa === -2) {
+                    nilaiSampel = "POLITEKNIK UNGKU OMAR";
+                } else if (pilihanSemasa >= 0 && barisPertama[pilihanSemasa] !== undefined) {
+                    const nilaiDiselaras = selaraskanNilaiUntukJPPKK(medan.tajuk, barisPertama[pilihanSemasa], barisPertama);
+                    nilaiSampel = nilaiDiselaras || "(Kosong)";
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = pilihanSemasa !== -1 ? "bg-teal-50/30 hover:bg-teal-50/70" : "hover:bg-gray-50";
+                tr.innerHTML = `
+                    <td class="p-3 text-center font-bold text-gray-500">${idx + 1}</td>
+                    <td class="p-3 align-top">
+                        <div class="font-bold text-gray-800 text-xs sm:text-sm">
+                            ${medan.tajuk}
+                            ${medan.wajib ? '<span class="text-red-600 font-extrabold ml-1" title="Medan Wajib">*</span>' : ''}
+                        </div>
+                        <span class="text-[10px] font-mono text-gray-400">${medan.entryId}</span>
+                        ${teksPilihanBorang}
+                    </td>
+                    <td class="p-3 align-middle">
+                        <select onchange="ubahPemetaanJPPKK('${medan.entryId}', this.value)"
+                                class="w-full border ${pilihanSemasa !== -1 ? 'border-teal-500 bg-white text-teal-900' : 'border-gray-300 bg-gray-50 text-gray-600'} rounded-lg px-3 py-2 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-teal-500 cursor-pointer">
+                            ${optionsHTML}
+                        </select>
+                    </td>
+                    <td class="p-3 align-middle">
+                        <div id="sampel_${medan.entryId}" class="text-xs font-mono bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 text-slate-700 break-words max-w-xs">
+                            ${nilaiSampel}
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function ubahPemetaanJPPKK(entryId, nilaiBaru) {
+            pemetaanJPPKK[entryId] = parseInt(nilaiBaru, 10);
+            document.getElementById('kotakPengesahanAkhirJPPKK').classList.add('hidden');
+            renderJadualPemetaanJPPKK();
+            renderPratontonDataJPPKK();
+        }
+
+        function renderPratontonDataJPPKK() {
+            const thead = document.getElementById('theadPratontonJPPKK');
+            const tbody = document.getElementById('tbodyPratontonJPPKK');
+
+            const medanAktif = medanJPPKK.filter(m => pemetaanJPPKK[m.entryId] !== undefined && pemetaanJPPKK[m.entryId] !== -1);
+
+            if (medanAktif.length === 0) {
+                thead.innerHTML = "";
+                tbody.innerHTML = `<tr><td class="p-4 text-center text-gray-400 italic">Tiada lajur dipadankan lagi. Sila pilih sekurang-kurangnya satu lajur pada dropdown di atas.</td></tr>`;
+                return;
+            }
+
+            thead.innerHTML = `<tr>
+                <th class="p-2 border-b text-center w-10">#</th>
+                ${medanAktif.map(m => `<th class="p-2 border-b whitespace-nowrap">${m.tajuk}</th>`).join('')}
+            </tr>`;
+
+            const sampelRows = csvRowsJPPKK.slice(0, 5);
+            tbody.innerHTML = sampelRows.map((row, rIdx) => {
+                const selHTML = medanAktif.map(m => {
+                    const idxCSV = pemetaanJPPKK[m.entryId];
+                    const val = idxCSV === -2
+                        ? "POLITEKNIK UNGKU OMAR"
+                        : (selaraskanNilaiUntukJPPKK(m.tajuk, row[idxCSV] || "", row) || "-");
+                    return `<td class="p-2 border-b text-gray-700 max-w-[220px] truncate" title="${val}">${val}</td>`;
+                }).join('');
+                return `<tr class="hover:bg-slate-50"><td class="p-2 border-b text-center font-bold text-gray-500">${rIdx + 1}</td>${selHTML}</tr>`;
+            }).join('');
+        }
+
+        function paparPengesahanAkhirJPPKK() {
+            const medanAktif = medanJPPKK.filter(m => pemetaanJPPKK[m.entryId] !== undefined && pemetaanJPPKK[m.entryId] !== -1);
+            if (medanAktif.length === 0) {
+                alert("⚠️ Sila padankan sekurang-kurangnya satu lajur CSV dengan medan JPPKK sebelum meneruskan.");
+                return;
+            }
+
+            const barisPertama = csvRowsJPPKK[0] || [];
+            const ringkasanEl = document.getElementById('ringkasanSemakanJPPKK');
+
+            let senaraiHTML = `
+                <p class="font-bold text-slate-800 mb-2">
+                    Jumlah Rekod Bakal Dihantar: <span class="text-teal-700 underline">${csvRowsJPPKK.length} rekod</span> (${medanAktif.length} medan dipadankan)
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+            `;
+
+            medanAktif.forEach(m => {
+                const idxCSV = pemetaanJPPKK[m.entryId];
+                const namaLajurCSV = idxCSV === -2 ? "Nilai Tetap Sistem" : `[Lajur ${idxCSV + 1}] ${csvHeadersJPPKK[idxCSV]}`;
+                const contohNilai = idxCSV === -2
+                    ? "POLITEKNIK UNGKU OMAR"
+                    : (selaraskanNilaiUntukJPPKK(m.tajuk, barisPertama[idxCSV] || "", barisPertama) || "(Kosong)");
+
+                senaraiHTML += `
+                    <div class="bg-slate-50 border border-slate-200 rounded p-2">
+                        <div class="font-bold text-teal-800">${m.tajuk}</div>
+                        <div class="text-[11px] text-gray-600">⬅️ Sumber CSV: <span class="font-semibold text-gray-800">${namaLajurCSV}</span></div>
+                        <div class="text-[11px] text-blue-700 font-mono truncate">Contoh Nilai: "${contohNilai}"</div>
+                    </div>
+                `;
+            });
+
+            senaraiHTML += `</div>`;
+            ringkasanEl.innerHTML = senaraiHTML;
+
+            document.getElementById('chkSahkanSelariJPPKK').checked = false;
+            document.getElementById('btnMuktamadHantarJPPKK').disabled = true;
+
+            const kotak = document.getElementById('kotakPengesahanAkhirJPPKK');
+            kotak.classList.remove('hidden');
+            kotak.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function toggleButangSahkanHantarJPPKK() {
+            const disahkan = document.getElementById('chkSahkanSelariJPPKK').checked;
+            document.getElementById('btnMuktamadHantarJPPKK').disabled = !disahkan;
+        }
+
+        function batalPengesahanJPPKK() {
+            document.getElementById('kotakPengesahanAkhirJPPKK').classList.add('hidden');
+            document.getElementById('chkSahkanSelariJPPKK').checked = false;
+        }
+
+        async function laksanaHantarKeJPPKK() {
+            if (!adaAksesPengesahan) return;
+
+            const medanAktif = medanJPPKK.filter(m => pemetaanJPPKK[m.entryId] !== undefined && pemetaanJPPKK[m.entryId] !== -1);
+            if (medanAktif.length === 0 || csvRowsJPPKK.length === 0) return;
+
+            // Bina tatasusunan payload { "entry.xxxxxx": "Nilai", ... } bagi setiap baris CSV
+            const senaraiPayload = csvRowsJPPKK.map(row => {
+                const obj = {};
+                medanAktif.forEach(m => {
+                    const idxCSV = pemetaanJPPKK[m.entryId];
+                    const nilaiAsal = idxCSV === -2
+                        ? (m.lalaiTetap || "POLITEKNIK UNGKU OMAR")
+                        : (row[idxCSV] || "");
+
+                    obj[m.entryId] = idxCSV === -2
+                        ? nilaiAsal
+                        : selaraskanNilaiUntukJPPKK(m.tajuk, nilaiAsal, row);
+                });
+                return obj;
+            });
+
+            const btnHantar = document.getElementById('btnMuktamadHantarJPPKK');
+            const statusBox = document.getElementById('statusKeputusanHantarJPPKK');
+
+            btnHantar.disabled = true;
+            btnHantar.innerHTML = `⏳ Sedang Menghantar ${senaraiPayload.length} Rekod ke JPPKK...`;
+
+            statusBox.className = "rounded-xl p-4 border text-sm bg-blue-50 border-blue-200 text-blue-900 font-semibold";
+            statusBox.innerText = `⏳ Proses penghantaran pukal (${senaraiPayload.length} rekod) sedang berjalan. Sila jangan tutup tetingkap ini...`;
+            statusBox.classList.remove('hidden');
+
+            try {
+                const response = await fetch(scriptURL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: {
+                        'Content-Type': 'text/plain;charset=utf-8'
+                    },
+                    body: JSON.stringify({
+                        action: "hantarKeJPPKK",
+                        rekod: senaraiPayload,
+                        penghantar: {
+                            nama: userNama,
+                            peranan: userPeranan,
+                            jabatan: userJabatan
+                        }
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error("Pelayan Google Apps Script memulangkan status HTTP " + response.status);
+                }
+
+                const teksRespons = await response.text();
+                let result;
+                try {
+                    result = JSON.parse(teksRespons);
+                } catch (parseErr) {
+                    throw new Error("Respons pelayan bukan format JSON yang sah. Pastikan Deployment Web App ditetapkan kepada 'Anyone' dan menggunakan 'New version'.");
+                }
+
+                if (result.status === "BERJAYA") {
+                    statusBox.className = "rounded-xl p-4 border text-sm bg-emerald-50 border-emerald-300 text-emerald-900";
+                    let ralatHTML = "";
+                    if (Array.isArray(result.logRalat) && result.logRalat.length > 0) {
+                        ralatHTML = `<ul class="list-disc pl-5 mt-2 text-xs text-amber-800">${result.logRalat.map(r => `<li>${r}</li>`).join('')}</ul>`;
+                    }
+
+                    const butangSheetHTML = result.sheetUrl
+                        ? `<button type="button" onclick="window.open('${result.sheetUrl}', '_blank', 'noopener,noreferrer')"
+                                   class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold whitespace-nowrap shadow-sm transition cursor-pointer">
+                               📊 Lihat Rekod JPPKK (Baca Sahaja)
+                           </button>`
+                        : '';
+
+                    const butangDownloadHTML = `
+                        <button type="button" id="btnMuatTurunDataJPPKK" onclick="muatTurunDataDariJPPKK(this)"
+                                class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold whitespace-nowrap shadow-sm transition cursor-pointer">
+                            📥 Muat Turun Data (CSV)
+                        </button>`;
+
+                    statusBox.innerHTML = `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <p class="font-extrabold text-base">✅ ${result.mesej}</p>
+                                <p class="text-xs mt-1">Rekod telah disimpan terus ke dalam pangkalan Google Sheet JPPKK.</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                ${butangSheetHTML}
+                                ${butangDownloadHTML}
+                            </div>
+                        </div>
+                        ${ralatHTML}
+                    `;
+                    document.getElementById('kotakPengesahanAkhirJPPKK').classList.add('hidden');
+                } else if (result.status === "PERLU_PRA_ISI" && Array.isArray(result.pautanPraIsi)) {
+                    statusBox.className = "rounded-xl p-4 border text-sm bg-amber-50 border-amber-300 text-amber-950";
+                    const senaraiButangHTML = result.pautanPraIsi.map(item => `
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-white border border-amber-200 rounded-lg p-2.5">
+                            <div class="text-xs">
+                                <span class="font-bold text-slate-800">#${item.baris}. ${item.tajukProjek}</span>
+                                <span class="text-slate-500 block">Ketua: ${item.ketua}</span>
+                            </div>
+                            <a href="${item.url}" target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold whitespace-nowrap transition">
+                                🔗 Buka & Hantar di Borang JPPKK
+                            </a>
+                        </div>
+                    `).join('');
+
+                    statusBox.innerHTML = `
+                        <p class="font-extrabold text-base text-amber-900">🔐 Pengesahan Sesi Google & Muat Naik Fail Diperlukan (HTTP 401)</p>
+                        <p class="text-xs mt-1 text-amber-800">${result.mesej} Klik setiap pautan di bawah—semua medan teks telah diisi automatik menggunakan akaun Google pelayar anda; anda hanya perlu muat naik Gambar 1, Gambar 2 & Sijil lalu klik <b>Submit</b>.</p>
+                        <div class="mt-3 space-y-2 max-h-80 overflow-y-auto pr-1">
+                            ${senaraiButangHTML}
+                        </div>
+                    `;
+                } else {
+                    statusBox.className = "rounded-xl p-4 border text-sm bg-red-50 border-red-300 text-red-900";
+                    statusBox.innerHTML = `
+                        <p class="font-extrabold">❌ Penghantaran Gagal</p>
+                        <p class="text-xs mt-1">${result.mesej || "Sila pastikan Google Apps Script telah dikemas kini dengan fungsi hantarKeJPPKK."}</p>
+                    `;
+                }
+            } catch (error) {
+                console.error("Ralat penghantaran JPPKK:", error);
+                const mesejBantuan = error.message === "Failed to fetch"
+                    ? "Failed to fetch: Pelayar disekat daripada mencapai Web App Google Apps Script. Semak sama ada: (1) Deployment Apps Script telah dikemas kini menggunakan 'New version', (2) Tetapan 'Who has access' ialah 'Anyone', dan (3) Pemalar 'scriptURL' dalam fail HTML sepadan dengan URL Deployment terkini."
+                    : error.message;
+
+                statusBox.className = "rounded-xl p-4 border text-sm bg-red-50 border-red-300 text-red-900";
+                statusBox.innerHTML = `
+                    <p class="font-extrabold">⚠️ Ralat Rangkaian / Apps Script</p>
+                    <p class="text-xs mt-1">${mesejBantuan}</p>
+                `;
+            } finally {
+                btnHantar.disabled = false;
+                btnHantar.innerHTML = `🚀 Ya, Hantar Data Pukal ke JPPKK Sekarang`;
+            }
+        }
         // =========================================================================
         // SISTEM PREVIEW GAMBAR PRODUK (LAJUR O) & SIJIL PENCAPAIAN (LAJUR K)
         // =========================================================================
@@ -464,6 +1244,56 @@
             zoom: 1.0,
             rekodSasaran: null
         };
+		
+		async function muatTurunDataDariJPPKK(btn) {
+            const teksAsal = btn ? btn.innerHTML : "📥 Muat Turun Data (CSV)";
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = "⏳ Menjana Fail...";
+            }
+
+            try {
+                const response = await fetch(scriptURL, {
+                    method: 'POST',
+                    redirect: 'follow',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "muatTurunDataJPPKK" })
+                });
+
+                const result = await response.json();
+                if (result.status !== "BERJAYA" || !Array.isArray(result.dataBaris)) {
+                    throw new Error(result.mesej || "Gagal memuat turun data.");
+                }
+
+                // Tukar tatasusunan 2D kepada format CSV standard
+                const kandunganCSV = result.dataBaris.map(baris =>
+                    baris.map(sel => {
+                        const teks = String(sel ?? "");
+                        return /[",\n\r]/.test(teks)
+                            ? `"${teks.replace(/"/g, '""')}"`
+                            : teks;
+                    }).join(",")
+                ).join("\r\n");
+
+                // Tambah UTF-8 BOM (\uFEFF) supaya Excel membaca aksara khas & format dengan tepat
+                const blob = new Blob(["\uFEFF" + kandunganCSV], { type: "text/csv;charset=utf-8;" });
+                const urlBlob = URL.createObjectURL(blob);
+                const pautanMuatTurun = document.createElement("a");
+                pautanMuatTurun.href = urlBlob;
+                pautanMuatTurun.download = result.namaFail || "DATA_INOVASI_JPPKK.csv";
+                document.body.appendChild(pautanMuatTurun);
+                pautanMuatTurun.click();
+                document.body.removeChild(pautanMuatTurun);
+                URL.revokeObjectURL(urlBlob);
+            } catch (err) {
+                alert("Ralat muat turun data: " + err.message);
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = teksAsal;
+                }
+            }
+        }
 
         function pecahPautanUrl(teksUrl) {
             if (!teksUrl) return [];
@@ -684,11 +1514,12 @@
             `;
         }
 
-        // Sokongan kekunci Escape untuk tutup modal preview dengan pantas
+        // Sokongan kekunci Escape untuk tutup modal dengan pantas
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
                 tutupModalPreview();
                 tutupModalKP();
+                tutupModalJPPKK();
             }
         });
 
@@ -1375,7 +2206,6 @@
         const indeksLajurUtama = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
         function bukaModalLaporan() {
-            // Hanya peranan ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE), dan PENYELARAS PENYELIDIKAN (C-RIE) dibenarkan
             if (!adaAksesPengesahan) {
                 return;
             }
@@ -1955,6 +2785,11 @@
         }
 
         window.onload = ambilData;
+		
+		
+		
+		
+		
     </script>
 </body>
 </html>
