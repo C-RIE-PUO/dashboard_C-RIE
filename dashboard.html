@@ -9,6 +9,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
+	<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
     <script>
         // HALANG AKSES JIKA BELUM LOGIN
@@ -135,6 +137,11 @@
                     <button onclick="ambilData()" class="bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200 px-3.5 py-2 rounded-lg text-sm font-bold shadow-sm transition flex items-center gap-1 shrink-0">
                         🔄 Refresh
                     </button>
+					
+					<!-- BUTANG MUAT TURUN BUKTI SIJIL PENCAPAIAN (LAJUR K) -->
+					<button type="button" id="btnMuatTurunSijil" onclick="bukaModalMuatTurunSijil()" class="hidden bg-amber-500 hover:bg-amber-600 text-white px-3.5 py-2 rounded-lg text-sm font-bold shadow-sm transition items-center gap-1.5 shrink-0" title="Muat Turun Bukti Sijil Pencapaian (Individu atau Gabung 1 PDF)">
+						📥 Muat Turun Sijil
+					</button>
 
                     <!-- BUTANG GABUNGAN LAPORAN (CSV & PDF) - HANYA UNTUK ADMIN, KUPIK & PENYELARAS C-RIE -->
                     <button id="btnJanaLaporan" onclick="bukaModalLaporan()" class="hidden bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white px-4 py-2 rounded-lg text-sm font-bold shadow-md transition items-center gap-1.5 shrink-0" title="Muat Turun Laporan PDF atau CSV">
@@ -274,6 +281,115 @@
 
         </div>
     </div>
+	
+	<!-- ========================================================================= -->
+    <!-- MODAL MUAT TURUN BUKTI SIJIL PENCAPAIAN (INDIVIDU / GABUNG 1 FAIL PDF)    -->
+    <!-- ========================================================================= -->
+    <div id="modalMuatTurunSijil" class="hidden fixed inset-0 bg-slate-900/75 z-50 justify-center items-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl border border-amber-200 overflow-hidden flex flex-col max-h-[92vh]">
+            
+            <!-- Header Modal -->
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 px-5 py-4 flex justify-between items-center text-white shrink-0">
+                <div>
+                    <h3 class="font-bold text-lg flex items-center gap-2">🏅 Muat Turun Bukti Sijil Pencapaian</h3>
+                    <p class="text-xs text-amber-100 mt-0.5">Sumber: Pautan Sijil Pencapaian (Lajur K - Tab INOVASI)</p>
+                </div>
+                <button type="button" onclick="tutupModalMuatTurunSijil()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 flex items-center justify-center text-white font-bold transition">✕</button>
+            </div>
+
+            <!-- Badan Modal -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                
+                <!-- Ringkasan Rekod Ditapis -->
+                <div class="bg-amber-50 border border-amber-200 rounded-xl p-3.5 text-xs text-amber-950 flex flex-wrap justify-between items-center gap-2">
+                    <div>
+                        <p class="font-bold">Rekod Dalam Paparan Senarai Semasa: <span id="bilRekodSemasaSijil" class="text-amber-700 text-sm">0</span> rekod</p>
+                        <p class="text-amber-800 mt-0.5">Rekod mempunyai pautan sijil (Lajur K): <span id="bilRekodAdaSijil" class="font-extrabold text-emerald-700 text-sm">0</span> rekod (<span id="bilJumlahFailSijil" class="font-bold">0</span> fail sijil)</p>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-md bg-white border border-amber-300 font-semibold text-[11px] text-amber-900">
+                        Ikut tapisan Jabatan / Status / Tahun
+                    </span>
+                </div>
+
+                <!-- Pilihan Skop Rekod -->
+                <div>
+                    <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-2">1. Pilih Rekod Untuk Dimuat Turun</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-300 bg-white cursor-pointer hover:border-amber-500">
+                            <input type="radio" name="skopRekodSijil" value="SEMUA_TAPISAN" checked onchange="kemaskiniRingkasanSijil()" class="w-4 h-4 text-amber-600">
+                            <div>
+                                <span class="block text-xs font-bold text-gray-800">Semua Rekod Ditapis</span>
+                                <span class="block text-[11px] text-gray-500">Semua rekod dalam senarai semasa</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-3 rounded-xl border border-gray-300 bg-white cursor-pointer hover:border-amber-500">
+                            <input type="radio" name="skopRekodSijil" value="PILIH_REKOD" onchange="kemaskiniRingkasanSijil()" class="w-4 h-4 text-amber-600">
+                            <div>
+                                <span class="block text-xs font-bold text-gray-800">Pilih Rekod Tertentu</span>
+                                <span class="block text-[11px] text-gray-500">Tanda rekod spesifik sahaja</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Senarai Rekod Spesifik (Muncul jika 'Pilih Rekod Tertentu' dipilih) -->
+                <div id="bekasSenaraiPilihSijil" class="hidden border border-gray-200 rounded-xl bg-gray-50 p-3 space-y-2">
+                    <div class="flex justify-between items-center pb-1.5 border-b border-gray-200">
+                        <span class="text-xs font-bold text-gray-700">Senarai Rekod Mempunyai Sijil:</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="togglePilihSemuaSijil(true)" class="text-[11px] font-bold text-blue-600 hover:underline">Pilih Semua</button>
+                            <button type="button" onclick="togglePilihSemuaSijil(false)" class="text-[11px] font-bold text-gray-500 hover:underline">Kosongkan</button>
+                        </div>
+                    </div>
+                    <div id="senaraiCheckboxSijil" class="max-h-44 overflow-y-auto space-y-1.5 pr-1"></div>
+                </div>
+
+                <!-- Pilihan Mod Muat Turun -->
+                <div>
+                    <label class="block text-xs font-extrabold text-gray-700 uppercase tracking-wider mb-2">2. Pilih Kaedah Muat Turun Fail</label>
+                    <div class="space-y-2.5">
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50/50 cursor-pointer transition" id="kadModGabungPDF">
+                            <input type="radio" name="modMuatTurunSijil" value="GABUNG_PDF" checked onchange="tukarGayaKadModSijil()" class="mt-0.5 w-4 h-4 text-amber-600">
+                            <div>
+                                <span class="block text-sm font-bold text-gray-800">📑 Gabungkan Semua dalam 1 Fail PDF</span>
+                                <span class="block text-xs text-gray-600 mt-0.5">Semua bukti sijil (termasuk jika terdapat lebih daripada 1 pautan sijil pada Lajur K) akan dicantumkan secara berurutan ke dalam 1 dokumen PDF.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 cursor-pointer transition" id="kadModIndividu">
+                            <input type="radio" name="modMuatTurunSijil" value="INDIVIDU" onchange="tukarGayaKadModSijil()" class="mt-0.5 w-4 h-4 text-blue-600">
+                            <div>
+                                <span class="block text-sm font-bold text-gray-800">📄 Muat Turun Secara Individu (Fail Asal / PDF)</span>
+                                <span class="block text-xs text-gray-600 mt-0.5">Setiap sijil dimuat turun sebagai fail berasingan mengikut nama produk & nombor turutan sijil (jika > 1 sijil pada Lajur K).</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bar Kemajuan (Progress Bar) -->
+                <div id="bekasProgresSijil" class="hidden bg-slate-900 text-white p-4 rounded-xl space-y-2">
+                    <div class="flex justify-between text-xs font-bold">
+                        <span id="teksStatusProgresSijil">⏳ Menyediakan fail...</span>
+                        <span id="peratusProgresSijil" class="text-amber-300 font-mono">0%</span>
+                    </div>
+                    <div class="w-full bg-slate-700 rounded-full h-2.5 overflow-hidden">
+                        <div id="barProgresSijil" class="bg-amber-400 h-2.5 rounded-full transition-all duration-200" style="width: 0%"></div>
+                    </div>
+                    <p id="logRalatSijil" class="text-[11px] text-rose-300 hidden"></p>
+                </div>
+
+            </div>
+
+            <!-- Footer Modal -->
+            <div class="bg-gray-50 px-5 py-3.5 border-t border-gray-200 flex justify-end gap-2.5 shrink-0">
+                <button type="button" onclick="tutupModalMuatTurunSijil()" class="px-4 py-2 rounded-lg text-xs font-bold bg-gray-500 hover:bg-gray-600 text-white transition">Tutup</button>
+                <button type="button" id="btnMulaMuatTurunSijil" onclick="laksanaMuatTurunSijil()" class="px-5 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-md transition flex items-center gap-1.5">
+                    🚀 Mula Muat Turun
+                </button>
+            </div>
+
+        </div>
+    </div>
 
     <!-- MODAL GABUNGAN PILIHAN LAPORAN (PDF & CSV) -->
     <div id="modalLaporan" class="hidden fixed inset-0 bg-gray-900 bg-opacity-60 flex justify-center items-center z-50 backdrop-blur-sm p-4">
@@ -403,8 +519,8 @@
                         <h2 class="text-xl sm:text-2xl font-bold">Penghantaran Data Pukal ke JPPKK</h2>
                     </div>
                     <p class="text-xs text-teal-100 mt-1 flex flex-wrap items-center gap-2">
-                        <span>Muat naik fail CSV dan padankan lajur dengan medan rasmi pelaporan JPPKK.</span>
-                        <a href="https://docs.google.com/forms/d/e/1FAIpQLSc_j3UwN4ChlMVMlZhBOHC0xNWpHIdRZGGyJSQZkhAVVLrPMg/viewform" target="_blank" rel="noopener noreferrer" class="underline font-bold bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded text-white transition">
+                        <span>Muat naik fail CSV, tetapkan pautan Google Form JPPKK, dan padankan lajur pelaporan.</span>
+                        <a id="pautanRujukFormJPPKK" href="https://docs.google.com/forms/d/e/1FAIpQLSc_j3UwN4ChlMVMlZhBOHC0xNWpHIdRZGGyJSQZkhAVVLrPMg/viewform" target="_blank" rel="noopener noreferrer" class="underline font-bold bg-white/15 hover:bg-white/25 px-2 py-0.5 rounded text-white transition">
                             🔗 Rujuk Borang Google JPPKK ↗
                         </a>
                     </p>
@@ -417,21 +533,16 @@
             <!-- Badan Modal JPPKK (Scrollable) -->
             <div class="overflow-y-auto p-5 sm:p-6 space-y-6 flex-1 bg-slate-50/60">
                 
-                <!-- LANGKAH 1: MUAT NAIK FAIL CSV & SEGERAK MEDAN JPPKK -->
+                <!-- LANGKAH 1: MUAT NAIK FAIL CSV INPUT -->
                 <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
                     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
                         <div>
                             <span class="text-xs font-extrabold uppercase tracking-wider text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-md">Langkah 1</span>
                             <h3 class="text-base font-bold text-gray-800 mt-1.5">Muat Naik Fail CSV Input & Muat Struktur Medan JPPKK</h3>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span id="statusStrukturJPPKK" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
-                                ⏳ Menunggu penyegerakan medan JPPKK...
-                            </span>
-                            <button type="button" onclick="muatStrukturBorangJPPKK(true)" class="text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-3 py-1.5 rounded-lg transition">
-                                🔄 Segerak Medan Form
-                            </button>
-                        </div>
+                        <span id="statusStrukturJPPKK" class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200">
+                            ⏳ Menunggu penyegerakan medan JPPKK...
+                        </span>
                     </div>
 
                     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 items-center">
@@ -453,13 +564,57 @@
                     </div>
                 </div>
 
-                <!-- LANGKAH 2: PEMETAAN LAJUR CSV KEPADA MEDAN JPPKK (COMBO BOX DROPDOWN) -->
+                <!-- LANGKAH 2: MASUKKAN FULL PAUTAN GOOGLE FORM JPPKK ATAU BY DEFAULT SEDIA ADA -->
+                <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3.5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-md">Langkah 2</span>
+                            <h3 class="text-base font-bold text-gray-800 mt-1.5">Masukkan Full Pautan Google Form JPPKK atau By Default Sedia Ada</h3>
+                            <p class="text-xs text-gray-500">Pilih pautan lalai sedia ada atau masukkan pautan penuh Google Form terkini dari JPPKK untuk menjana kod <code>entry.*</code> dan medan baharu secara automatik.</p>
+                        </div>
+                    </div>
+
+                    <!-- Pilihan Mod Pautan Form -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label id="kadModFormDefault" class="flex items-center gap-3 p-3 rounded-xl border-2 border-teal-600 bg-teal-50/60 cursor-pointer transition">
+                            <input type="radio" name="modPautanFormJPPKK" value="DEFAULT" checked onchange="tukarModPautanFormJPPKK()" class="w-4 h-4 text-teal-600 focus:ring-teal-500">
+                            <div>
+                                <span class="block text-xs font-extrabold text-gray-800">🔒 Guna Pautan Lalai (By Default Sedia Ada)</span>
+                                <span class="block text-[11px] text-gray-500">Menggunakan pautan rasmi Google Form JPPKK yang didaftarkan dalam sistem.</span>
+                            </div>
+                        </label>
+                        <label id="kadModFormCustom" class="flex items-center gap-3 p-3 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 cursor-pointer transition">
+                            <input type="radio" name="modPautanFormJPPKK" value="CUSTOM" onchange="tukarModPautanFormJPPKK()" class="w-4 h-4 text-blue-600 focus:ring-blue-500">
+                            <div>
+                                <span class="block text-xs font-extrabold text-gray-800">✏️ Masukkan Pautan Google Form Baharu (Full Link)</span>
+                                <span class="block text-[11px] text-gray-500">Tampal pautan penuh borang jika JPPKK mengemas kini atau menambah medan soalan.</span>
+                            </div>
+                        </label>
+                    </div>
+
+                    <!-- Input Textbox Link Google Form + Butang Segerak -->
+                    <div class="flex flex-col md:flex-row gap-2.5 items-stretch md:items-center pt-1">
+                        <div class="flex-1">
+                            <label for="inputLinkGoogleFormJPPKK" class="sr-only">Pautan Penuh Google Form JPPKK</label>
+                            <input type="url" id="inputLinkGoogleFormJPPKK"
+                                   value="https://docs.google.com/forms/d/e/1FAIpQLSc_j3UwN4ChlMVMlZhBOHC0xNWpHIdRZGGyJSQZkhAVVLrPMg/viewform?usp=header"
+                                   readonly
+                                   placeholder="Contoh: https://docs.google.com/forms/d/e/1FAIpQLSc_.../viewform?usp=header"
+                                   class="w-full border border-slate-300 bg-slate-100 text-slate-600 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                        </div>
+                        <button type="button" onclick="muatStrukturBorangJPPKK(true)" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-sm transition shrink-0 flex items-center justify-center gap-1.5">
+                            🔄 Segerak Medan & Kod Entry
+                        </button>
+                    </div>
+                </div>
+
+                <!-- LANGKAH 3: PEMETAAN LAJUR CSV KEPADA MEDAN JPPKK (COMBO BOX DROPDOWN) -->
                 <div id="seksyenPemetaanJPPKK" class="hidden bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b pb-3">
                         <div>
-                            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md">Langkah 2</span>
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 bg-indigo-50 border border-indigo-200 px-2.5 py-1 rounded-md">Langkah 3</span>
                             <h3 class="text-base font-bold text-gray-800 mt-1.5">Padankan Lajur Input CSV Dengan Medan Borang JPPKK</h3>
-                            <p class="text-xs text-gray-500">Pilih lajur dari fail CSV anda melalui dropdown di sebelah kanan bagi setiap medan JPPKK.</p>
+                            <p class="text-xs text-gray-500">Pilih lajur dari fail CSV anda melalui dropdown di sebelah kanan bagi setiap medan JPPKK (kod <code>entry.*</code> dijana automatik daripada pautan Langkah 2).</p>
                         </div>
                         <button type="button" onclick="autoPadanLajurJPPKK()" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 px-3.5 py-2 rounded-lg text-xs font-bold transition shrink-0">
                             ✨ Auto-Padan Lajur Sepadan
@@ -496,7 +651,7 @@
                     </div>
                 </div>
 
-                <!-- LANGKAH 3: KOTAK PENGESAHAN AKHIR SEBELUM HANTAR -->
+                <!-- PENGESAHAN AKHIR SEBELUM HANTAR -->
                 <div id="kotakPengesahanAkhirJPPKK" class="hidden bg-amber-50 border-2 border-amber-400 rounded-xl p-5 space-y-4 shadow-sm">
                     <div class="flex items-start gap-3">
                         <span class="text-2xl shrink-0">⚠️</span>
@@ -600,6 +755,13 @@
             btnPengesahan.classList.remove('hidden');
             btnPengesahan.classList.add('flex');
 
+            // Papar butang muat turun sijil hanya untuk peranan dalam senaraiPerananDibenarkan
+            const btnMuatTurunSijil = document.getElementById('btnMuatTurunSijil');
+            if (btnMuatTurunSijil) {
+                btnMuatTurunSijil.classList.remove('hidden');
+                btnMuatTurunSijil.classList.add('flex');
+            }
+
             // Papar butang muat turun laporan (PDF & CSV) hanya untuk ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE) & PENYELARAS PENYELIDIKAN (C-RIE)
             const btnLaporan = document.getElementById('btnJanaLaporan');
             if (btnLaporan) {
@@ -655,10 +817,56 @@
             { entryId: "entry.2093045135", tajuk: "18. Sijil Yang Berkaitan [Fail]:", wajib: false, pilihan: [] }
         ];
 		
+		// Helper: Pecahkan pautan URL berganda kepada senarai URL bersih (tanpa koma/tanda petikan melekat)
+        function senaraiPautanKemas(nilaiMentah) {
+            const s = String(nilaiMentah || "").trim();
+            if (!s || s === "-" || s.toUpperCase() === "TIADA") return [];
+            return s
+                .replace(/\s+(?=https?:\/\/)/gi, "\n")
+                .split(/[\r\n,;]+/)
+                .map(u => u.trim().replace(/^["']+|["']+$/g, "").trim())
+                .filter(u => u !== "" && u !== "-");
+        }
+
+        // Helper: Pecahkan pautan URL berganda kepada baris baharu (\n)
+        function pecahPautanKeBarisBaharu(nilaiMentah) {
+            return senaraiPautanKemas(nilaiMentah).join("\n");
+        }
+
+        // Helper: Bina HTML pautan boleh diklik (1 atau lebih pautan pada baris berasingan)
+        function binaHtmlPautanBolehKlik(teksNilai, labelPaparPenuh = true) {
+            const senarai = senaraiPautanKemas(teksNilai);
+            if (senarai.length === 0) return "";
+            return senarai.map((url, idx) => {
+                const sahUrl = /^https?:\/\//i.test(url);
+                if (!sahUrl) return `<div>${url}</div>`;
+                const teksLink = labelPaparPenuh ? url : `🔗 Pautan ${idx + 1}`;
+                return `<div class="mb-1 last:mb-0">
+                    <a href="${url}" target="_blank" rel="noopener noreferrer"
+                       class="text-blue-700 hover:text-blue-900 underline font-medium break-all inline-flex items-start gap-1"
+                       title="Klik untuk buka pautan ${idx + 1}">
+                        <span>🔗</span><span>${teksLink}</span>
+                    </a>
+                </div>`;
+            }).join("");
+        }
 		// Penyeragaman nilai CSV supaya menepati pilihan eksak Google Form JPPKK
         function selaraskanNilaiUntukJPPKK(tajukMedan, nilaiMentah, barisCSV) {
             let val = String(nilaiMentah || "").trim();
             const t = tajukMedan.toUpperCase();
+
+            // 0. Gambar 1 (LINK GAMBAR AHLI), Gambar 2 (LINK GAMBAR PRODUK) & Sijil (SIJIL PENCAPAIAN)
+            // Jika ada lebih daripada 1 link, susun setiap link di baris baharu (\n) supaya semua link boleh diklik
+            if (
+                t.includes("GAMBAR 1") ||
+                t.includes("GAMBAR 2") ||
+                t.includes("SIJIL YANG BERKAITAN") ||
+                t.includes("LINK GAMBAR") ||
+                t.includes("SIJIL PENCAPAIAN") ||
+                t.includes("[FAIL]")
+            ) {
+                return pecahPautanKeBarisBaharu(val);
+            }
 
             // 1. No Telefon Ketua: buang simbol '-' atau jarak, kekalkan '0' di hadapan
             if (t.includes("TELEFON")) {
@@ -721,7 +929,6 @@
 
             return val;
         }
-
         function bukaModalJPPKK() {
             if (!adaAksesPengesahan) {
                 alert("Akses ditolak! Fungsi ini hanya untuk ADMIN, KUPIK dan Penyelaras C-RIE.");
@@ -747,15 +954,53 @@
             modal.classList.remove('flex');
         }
 
+        const URL_FORM_DEFAULT_JPPKK = "https://docs.google.com/forms/d/e/1FAIpQLSc_j3UwN4ChlMVMlZhBOHC0xNWpHIdRZGGyJSQZkhAVVLrPMg/viewform?usp=header";
+
+        function tukarModPautanFormJPPKK() {
+            const mod = document.querySelector('input[name="modPautanFormJPPKK"]:checked').value;
+            const inputUrl = document.getElementById('inputLinkGoogleFormJPPKK');
+            const kadDefault = document.getElementById('kadModFormDefault');
+            const kadCustom = document.getElementById('kadModFormCustom');
+
+            if (mod === "DEFAULT") {
+                inputUrl.value = URL_FORM_DEFAULT_JPPKK;
+                inputUrl.readOnly = true;
+                inputUrl.className = "w-full border border-slate-300 bg-slate-100 text-slate-600 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none transition";
+                kadDefault.className = "flex items-center gap-3 p-3 rounded-xl border-2 border-teal-600 bg-teal-50/60 cursor-pointer transition";
+                kadCustom.className = "flex items-center gap-3 p-3 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 cursor-pointer transition";
+                document.getElementById('pautanRujukFormJPPKK').href = URL_FORM_DEFAULT_JPPKK;
+                muatStrukturBorangJPPKK(true);
+            } else {
+                inputUrl.readOnly = false;
+                inputUrl.className = "w-full border-2 border-blue-500 bg-white text-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-blue-500 transition";
+                kadCustom.className = "flex items-center gap-3 p-3 rounded-xl border-2 border-blue-600 bg-blue-50/60 cursor-pointer transition";
+                kadDefault.className = "flex items-center gap-3 p-3 rounded-xl border-2 border-gray-200 bg-white hover:border-teal-400 cursor-pointer transition";
+                inputUrl.focus();
+                inputUrl.select();
+            }
+        }
+
         async function muatStrukturBorangJPPKK(paksaSegar) {
             const statusEl = document.getElementById('statusStrukturJPPKK');
+            const inputUrlEl = document.getElementById('inputLinkGoogleFormJPPKK');
+            const mod = document.querySelector('input[name="modPautanFormJPPKK"]:checked')?.value || "DEFAULT";
+            const pautanDipilih = (inputUrlEl && inputUrlEl.value.trim()) ? inputUrlEl.value.trim() : URL_FORM_DEFAULT_JPPKK;
+
+            if (mod === "CUSTOM" && !/^https:\/\/docs\.google\.com\/forms\/d\/e\/.+/i.test(pautanDipilih)) {
+                alert("⚠️ Sila masukkan pautan penuh Google Form yang sah (bermula dengan https://docs.google.com/forms/d/e/...).");
+                inputUrlEl.focus();
+                return;
+            }
+
+            document.getElementById('pautanRujukFormJPPKK').href = pautanDipilih;
             statusEl.className = "text-xs font-semibold px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200";
-            statusEl.innerText = "⏳ Menyegerak medan dari Google Form JPPKK...";
+            statusEl.innerText = "⏳ Menyegerak medan & kod entry dari Google Form JPPKK...";
 
             try {
+                const paramUrl = encodeURIComponent(pautanDipilih);
                 const url = scriptURL.includes('?')
-                    ? `${scriptURL}&action=getStrukturJPPKK`
-                    : `${scriptURL}?action=getStrukturJPPKK`;
+                    ? `${scriptURL}&action=getStrukturJPPKK&formUrl=${paramUrl}`
+                    : `${scriptURL}?action=getStrukturJPPKK&formUrl=${paramUrl}`;
 
                 const res = await fetch(url);
                 const data = await res.json();
@@ -763,7 +1008,7 @@
                 if (data.status === "BERJAYA" && Array.isArray(data.medan) && data.medan.length > 0) {
                     medanJPPKK = data.medan;
                     statusEl.className = "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200";
-                    statusEl.innerText = `✅ ${medanJPPKK.length} Medan JPPKK Disegerakkan`;
+                    statusEl.innerText = `✅ ${medanJPPKK.length} Medan & Kod Entry Disegerakkan`;
                 } else {
                     throw new Error(data.mesej || "Struktur medan kosong");
                 }
@@ -879,69 +1124,138 @@
         function autoPadanLajurJPPKK() {
             pemetaanJPPKK = {};
 
-            const kataKunciPadanan = [
-                { kunciMedan: ["NAMA PERTANDINGAN"], kunciCSV: ["PERTANDINGAN", "NAMA PERTANDINGAN"] },
-                { kunciMedan: ["PERINGKAT"], kunciCSV: ["PERINGKAT"] },
-                { kunciMedan: ["TARIKH"], kunciCSV: ["TARIKH"] },
-                { kunciMedan: ["PENGANJUR", "INSTITUSI PENGANJUR"], kunciCSV: ["PENGANJUR", "NAMA / INSTITUSI PENGANJUR"] },
-                { kunciMedan: ["TAJUK PROJEK", "PRODUK"], kunciCSV: ["PRODUK INOVASI", "PRODUK", "TAJUK"] },
-                { kunciMedan: ["PESERTA/KETUA", "KETUA KUMPULAN"], kunciCSV: ["INNOVATOR", "KETUA", "NAMA KETUA"] },
-                { kunciMedan: ["NAMA AHLI KE-2", "NAMA AHLI KE-3", "NAMA AHLI KE-4"], kunciCSV: ["AHLI KUMPULAN", "AHLI"] },
-                { kunciMedan: ["E-MEL", "EMEL"], kunciCSV: ["EMAIL KETUA", "EMAIL", "EMEL"] },
-                { kunciMedan: ["NO. TELEFON", "TELEFON"], kunciCSV: ["NO HP KETUA", "NO HP", "TELEFON", "HP"] },
-                { kunciMedan: ["PELAJAR"], kunciCSV: ["PENGLIBATAN PELAJAR", "PELAJAR"] },
-                { kunciMedan: ["PENCAPAIAN"], kunciCSV: ["PINGAT", "PENCAPAIAN"] },
-                { kunciMedan: ["ANUGERAH KHAS"], kunciCSV: ["ANUGERAH KHAS"] }
+            // Helper normalisasi tajuk (buang nombor soalan, simbol dan tanda baca)
+            const norm = (str) => String(str || "")
+                .toUpperCase()
+                .replace(/^\d+\.\s*/, "")
+                .replace(/\[FAIL\]/g, "")
+                .replace(/[^A-Z0-9\s]/g, " ")
+                .replace(/\s+/g, " ")
+                .trim();
+
+            // Peraturan padanan eksak & berkeutamaan
+            const peraturanPadanan = [
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1553103201" || t.includes("NAMA PERTANDINGAN"),
+                    ujiCSV: (h) => h === "PERTANDINGAN" || h === "NAMA PERTANDINGAN",
+                    ujiCSVSekunder: (h) => h.includes("PERTANDINGAN") && !h.includes("PERINGKAT") && !h.includes("TARIKH")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1160054946" || t.includes("PERINGKAT"),
+                    ujiCSV: (h) => h === "PERINGKAT PERTANDINGAN" || h === "PERINGKAT",
+                    ujiCSVSekunder: (h) => h.includes("PERINGKAT")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.237034140" || t.includes("TARIKH"),
+                    ujiCSV: (h) => h === "TARIKH & TEMPAT" || h === "TARIKH PERTANDINGAN" || h === "TARIKH",
+                    ujiCSVSekunder: (h) => h.includes("TARIKH")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1851435273" || t.includes("PENGANJUR"),
+                    ujiCSV: (h) => h === "NAMA / INSTITUSI PENGANJUR" || h === "NAMA PENGANJUR",
+                    ujiCSVSekunder: (h) => h.includes("PENGANJUR")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.846073643" || ((t.includes("TAJUK PROJEK") || t.includes("PRODUK INOVASI")) && !t.includes("GAMBAR")),
+                    ujiCSV: (h) => h === "PRODUK INOVASI" || h === "TAJUK PROJEK",
+                    ujiCSVSekunder: (h) => (h.includes("PRODUK") || h.includes("TAJUK")) && !h.includes("KATEGORI") && !h.includes("GAMBAR")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1588630023" || (t.includes("PESERTA") && t.includes("KETUA") && !t.includes("MEL") && !t.includes("TELEFON") && !t.includes("INSTITUSI")),
+                    ujiCSV: (h) => h === "INNOVATOR" || h === "NAMA KETUA" || h === "KETUA",
+                    ujiCSVSekunder: (h) => (h.includes("INNOVATOR") || h.includes("KETUA")) && !h.includes("NO") && !h.includes("EMAIL") && !h.includes("EMEL")
+                },
+                {
+                    ujiMedan: (t, eId) => ["entry.1304673784", "entry.677159827", "entry.94033455"].includes(eId) || t.includes("NAMA AHLI KE"),
+                    ujiCSV: (h) => h === "AHLI KUMPULAN" || h === "AHLI",
+                    ujiCSVSekunder: (h) => h.includes("AHLI") && !h.includes("GAMBAR") && !h.includes("PELAJAR")
+                },
+                {
+                    // 10. E-mel rasmi peserta/ketua kumpulan -> Lajur 18 EMAIL KETUA
+                    ujiMedan: (t, eId) => eId === "entry.2123060980" || t.includes("E MEL") || t.includes("EMEL") || t.includes("EMAIL"),
+                    ujiCSV: (h) => h === "EMAIL KETUA" || h === "EMEL KETUA",
+                    ujiCSVSekunder: (h) => h.includes("EMAIL") || h.includes("EMEL")
+                },
+                {
+                    // 11. No. Telefon peserta/ketua kumpulan -> Lajur 19 NO HP KETUA
+                    ujiMedan: (t, eId) => eId === "entry.1143396633" || t.includes("NO TELEFON") || t.includes("TELEFON"),
+                    ujiCSV: (h) => h === "NO HP KETUA" || h === "NO TELEFON" || h === "NO HP",
+                    ujiCSVSekunder: (h) => (h.includes("NO HP") || h.includes("TELEFON") || h.includes("HP")) && !h.includes("KP")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1932166662" || t.includes("PELAJAR"),
+                    ujiCSV: (h) => h === "PENGLIBATAN PELAJAR",
+                    ujiCSVSekunder: (h) => h.includes("PELAJAR")
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.528477314" || (t.includes("PENCAPAIAN") && !t.includes("SIJIL")),
+                    ujiCSV: (h) => h === "PINGAT" || h === "PENCAPAIAN",
+                    ujiCSVSekunder: (h) => h.includes("PINGAT") || (h.includes("PENCAPAIAN") && !h.includes("SIJIL"))
+                },
+                {
+                    ujiMedan: (t, eId) => eId === "entry.1211210367" || t.includes("ANUGERAH KHAS"),
+                    ujiCSV: (h) => h === "ANUGERAH KHAS",
+                    ujiCSVSekunder: (h) => h.includes("ANUGERAH")
+                },
+                {
+                    // 16. Gambar 1 (individu/berkumpulan) -> Lajur 22 LINK GAMBAR AHLI
+                    ujiMedan: (t, eId) => eId === "entry.2073168796" || t.includes("GAMBAR 1") || t.includes("INDIVIDU") || t.includes("BERKUMPULAN"),
+                    ujiCSV: (h) => h === "LINK GAMBAR AHLI" || h === "GAMBAR AHLI",
+                    ujiCSVSekunder: (h) => h.includes("GAMBAR") && (h.includes("AHLI") || h.includes("INDIVIDU") || h.includes("KUMPULAN"))
+                },
+                {
+                    // 17. Gambar 2 (Produk Inovasi) -> Lajur 23 LINK GAMBAR PRODUK
+                    ujiMedan: (t, eId) => eId === "entry.2038175197" || t.includes("GAMBAR 2") || (t.includes("GAMBAR") && t.includes("PRODUK")),
+                    ujiCSV: (h) => h === "LINK GAMBAR PRODUK" || h === "GAMBAR PRODUK",
+                    ujiCSVSekunder: (h) => h.includes("GAMBAR") && h.includes("PRODUK")
+                },
+                {
+                    // 18. Sijil Yang Berkaitan -> Lajur 20 SIJIL PENCAPAIAN
+                    ujiMedan: (t, eId) => eId === "entry.2093045135" || t.includes("SIJIL YANG BERKAITAN") || t.includes("SIJIL"),
+                    ujiCSV: (h) => h === "SIJIL PENCAPAIAN",
+                    ujiCSVSekunder: (h) => h.includes("SIJIL") && !h.includes("PENGHARGAAN")
+                }
             ];
 
             medanJPPKK.forEach(medan => {
-                const tajukUpper = medan.tajuk.toUpperCase();
+                const tajukNorm = norm(medan.tajuk);
+                const eId = String(medan.entryId || "").trim();
                 let indeksTerpadan = -1;
 
                 // Tetapkan nilai tetap institusi secara automatik untuk Soalan 12
-                if (medan.entryId === "entry.181950467" || tajukUpper.includes("INSTITUSI PESERTA")) {
-                    pemetaanJPPKK[medan.entryId] = -2;
+                if (eId === "entry.181950467" || tajukNorm.includes("INSTITUSI PESERTA")) {
+                    pemetaanJPPKK[eId] = -2;
                     return;
                 }
 
-                // Abaikan secara lalai medan muat naik fail (Soalan 16, 17, 18) supaya tidak menghantar URL teks ke medan fail
-                if (tajukUpper.includes("[FAIL]")) {
-                    pemetaanJPPKK[medan.entryId] = -1;
-                    return;
-                }
-
-                // 1. Semak padanan terus nama hampir sama
-                for (let c = 0; c < csvHeadersJPPKK.length; c++) {
-                    const hUpper = csvHeadersJPPKK[c].toUpperCase();
-                    if (tajukUpper.includes(hUpper) || hUpper.includes(tajukUpper)) {
-                        indeksTerpadan = c;
+                // 1. Semak menggunakan peraturan padanan keutamaan utama
+                for (const aturan of peraturanPadanan) {
+                    if (aturan.ujiMedan(tajukNorm, eId)) {
+                        indeksTerpadan = csvHeadersJPPKK.findIndex(h => aturan.ujiCSV(h.trim().toUpperCase()));
+                        if (indeksTerpadan === -1 && aturan.ujiCSVSekunder) {
+                            indeksTerpadan = csvHeadersJPPKK.findIndex(h => aturan.ujiCSVSekunder(h.trim().toUpperCase()));
+                        }
                         break;
                     }
                 }
 
-                // 2. Semak menggunakan kamus kata kunci
+                // 2. Sandaran untuk medan tambahan/baharu dari Google Form JPPKK dinamik
                 if (indeksTerpadan === -1) {
-                    for (const kumpulan of kataKunciPadanan) {
-                        const kenaMedan = kumpulan.kunciMedan.some(k => tajukUpper.includes(k));
-                        if (kenaMedan) {
-                            const jumpaC = csvHeadersJPPKK.findIndex(h =>
-                                kumpulan.kunciCSV.some(kc => h.toUpperCase().includes(kc))
-                            );
-                            if (jumpaC !== -1) {
-                                indeksTerpadan = jumpaC;
-                                break;
-                            }
+                    for (let c = 0; c < csvHeadersJPPKK.length; c++) {
+                        const hUpper = csvHeadersJPPKK[c].trim().toUpperCase();
+                        if (tajukNorm === hUpper || (hUpper.length >= 4 && tajukNorm.includes(hUpper))) {
+                            indeksTerpadan = c;
+                            break;
                         }
                     }
                 }
 
-                pemetaanJPPKK[medan.entryId] = indeksTerpadan;
+                pemetaanJPPKK[eId] = indeksTerpadan;
             });
 
             renderJadualPemetaanJPPKK();
             renderPratontonDataJPPKK();
         }
-
         function renderJadualPemetaanJPPKK() {
             const tbody = document.getElementById('jadualPemetaanJPPKK');
             tbody.innerHTML = "";
@@ -964,12 +1278,18 @@
                     optionsHTML += `<option value="${cIdx}" ${selected}>[Lajur ${cIdx + 1}] ${h}</option>`;
                 });
 
-                let nilaiSampel = "-";
+                let nilaiSampelHTML = "-";
                 if (pilihanSemasa === -2) {
-                    nilaiSampel = "POLITEKNIK UNGKU OMAR";
+                    nilaiSampelHTML = "POLITEKNIK UNGKU OMAR";
                 } else if (pilihanSemasa >= 0 && barisPertama[pilihanSemasa] !== undefined) {
                     const nilaiDiselaras = selaraskanNilaiUntukJPPKK(medan.tajuk, barisPertama[pilihanSemasa], barisPertama);
-                    nilaiSampel = nilaiDiselaras || "(Kosong)";
+                    if (!nilaiDiselaras) {
+                        nilaiSampelHTML = "(Kosong)";
+                    } else if (nilaiDiselaras.includes("http://") || nilaiDiselaras.includes("https://")) {
+                        nilaiSampelHTML = binaHtmlPautanBolehKlik(nilaiDiselaras, true);
+                    } else {
+                        nilaiSampelHTML = nilaiDiselaras;
+                    }
                 }
 
                 const tr = document.createElement('tr');
@@ -991,8 +1311,8 @@
                         </select>
                     </td>
                     <td class="p-3 align-middle">
-                        <div id="sampel_${medan.entryId}" class="text-xs font-mono bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 text-slate-700 break-words max-w-xs">
-                            ${nilaiSampel}
+                        <div id="sampel_${medan.entryId}" class="text-xs font-mono bg-slate-100 border border-slate-200 rounded px-2.5 py-1.5 text-slate-700 break-all whitespace-pre-line max-w-sm">
+                            ${nilaiSampelHTML}
                         </div>
                     </td>
                 `;
@@ -1020,8 +1340,8 @@
             }
 
             thead.innerHTML = `<tr>
-                <th class="p-2 border-b text-center w-10">#</th>
-                ${medanAktif.map(m => `<th class="p-2 border-b whitespace-nowrap">${m.tajuk}</th>`).join('')}
+                <th class="p-2.5 border-b text-center w-10">#</th>
+                ${medanAktif.map(m => `<th class="p-2.5 border-b whitespace-nowrap">${m.tajuk}</th>`).join('')}
             </tr>`;
 
             const sampelRows = csvRowsJPPKK.slice(0, 5);
@@ -1031,12 +1351,20 @@
                     const val = idxCSV === -2
                         ? "POLITEKNIK UNGKU OMAR"
                         : (selaraskanNilaiUntukJPPKK(m.tajuk, row[idxCSV] || "", row) || "-");
-                    return `<td class="p-2 border-b text-gray-700 max-w-[220px] truncate" title="${val}">${val}</td>`;
+
+                    if (val.includes("http://") || val.includes("https://")) {
+                        return `<td class="p-2.5 border-b text-gray-700 min-w-[260px] max-w-[340px] align-top">${binaHtmlPautanBolehKlik(val, true)}</td>`;
+                    }
+
+                    const panjangAtauMultiBaris = val.includes("\n") || val.length > 45;
+                    const kelasSel = panjangAtauMultiBaris
+                        ? "p-2.5 border-b text-gray-700 min-w-[220px] max-w-[320px] break-words whitespace-pre-line align-top leading-relaxed"
+                        : "p-2.5 border-b text-gray-700 whitespace-nowrap align-top";
+                    return `<td class="${kelasSel}" title="${val.replace(/"/g, '&quot;')}">${val}</td>`;
                 }).join('');
-                return `<tr class="hover:bg-slate-50"><td class="p-2 border-b text-center font-bold text-gray-500">${rIdx + 1}</td>${selHTML}</tr>`;
+                return `<tr class="hover:bg-slate-50"><td class="p-2.5 border-b text-center font-bold text-gray-500 align-top">${rIdx + 1}</td>${selHTML}</tr>`;
             }).join('');
         }
-
         function paparPengesahanAkhirJPPKK() {
             const medanAktif = medanJPPKK.filter(m => pemetaanJPPKK[m.entryId] !== undefined && pemetaanJPPKK[m.entryId] !== -1);
             if (medanAktif.length === 0) {
@@ -1133,6 +1461,7 @@
                     body: JSON.stringify({
                         action: "hantarKeJPPKK",
                         rekod: senaraiPayload,
+                        strukturMedan: medanJPPKK,
                         penghantar: {
                             nama: userNama,
                             peranan: userPeranan,
@@ -1249,7 +1578,7 @@
             const teksAsal = btn ? btn.innerHTML : "📥 Muat Turun Data (CSV)";
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = "⏳ Menjana Fail...";
+                btn.innerHTML = "⏳ Menjana Fail Kemas...";
             }
 
             try {
@@ -1265,17 +1594,157 @@
                     throw new Error(result.mesej || "Gagal memuat turun data.");
                 }
 
-                // Tukar tatasusunan 2D kepada format CSV standard
-                const kandunganCSV = result.dataBaris.map(baris =>
-                    baris.map(sel => {
-                        const teks = String(sel ?? "");
+                const headerBaris = result.dataBaris[0] || [];
+
+                // 1. Bersihkan dan seragamkan setiap sel data
+                const dataBersih = result.dataBaris.map((baris, rIdx) =>
+                    baris.map((sel, cIdx) => {
+                        let teks = String(sel ?? "");
+                        const tajukCol = String(headerBaris[cIdx] || "").toUpperCase();
+                        const ialahLajurLink = (cIdx >= 16 && cIdx <= 18) ||
+                                               tajukCol.includes("GAMBAR") ||
+                                               tajukCol.includes("SIJIL") ||
+                                               tajukCol.includes("LINK");
+
+                        if (rIdx > 0 && ialahLajurLink && teks.includes("http")) {
+                            teks = pecahPautanKeBarisBaharu(teks);
+                        }
+
+                        // Kekalkan sifar di hadapan bagi No Telefon (Lajur 12 / indeks 11)
+                        if (rIdx > 0 && cIdx === 11 && teks !== "") {
+                            const noBersih = teks.replace(/[^0-9+]/g, "");
+                            if (noBersih !== "") {
+                                teks = noBersih;
+                            }
+                        }
+
+                        return teks;
+                    })
+                );
+
+                // 2. Jana fail Excel (.xlsx) dengan susunan lajur kemas, saiz lajur automatik & Wrap Text
+                if (typeof XLSX !== "undefined") {
+                    const wb = XLSX.utils.book_new();
+                    const ws = XLSX.utils.aoa_to_sheet(dataBersih);
+
+                    const jumlahBaris = dataBersih.length;
+                    const jumlahLajur = headerBaris.length;
+
+                    // Kira lebar lajur optimum mengikut rekod terpanjang (had maksimum 65 aksara supaya dibalut kemas)
+                    const lebarLajurArr = [];
+                    for (let c = 0; c < jumlahLajur; c++) {
+                        let panjangMaks = String(headerBaris[c] || "").length;
+                        for (let r = 1; r < jumlahBaris; r++) {
+                            const nilaiSel = String((dataBersih[r] && dataBersih[r][c]) || "");
+                            // Pecah ikut baris baharu supaya URL panjang tidak membuatkan lajur terlalu melampau
+                            const barisTeks = nilaiSel.split("\n");
+                            barisTeks.forEach(b => {
+                                const len = Math.min(b.length, 62);
+                                if (len > panjangMaks) panjangMaks = len;
+                            });
+                        }
+                        lebarLajurArr.push({ wch: Math.max(16, Math.min(65, panjangMaks + 5)) });
+                    }
+                    ws["!cols"] = lebarLajurArr;
+
+                    // Kira ketinggian baris dinamik supaya teks berbalut (wrap text) & pautan berganda tidak terpotong
+                    const tinggiBarisArr = [{ hpt: 38 }]; // Tinggi baris tajuk (header)
+                    for (let r = 1; r < jumlahBaris; r++) {
+                        let anggaranBarisMaks = 1;
+                        for (let c = 0; c < jumlahLajur; c++) {
+                            const nilaiSel = String((dataBersih[r] && dataBersih[r][c]) || "");
+                            if (!nilaiSel) continue;
+                            const lebarCol = (lebarLajurArr[c] && lebarLajurArr[c].wch) || 25;
+                            const aksaraPerBaris = Math.max(12, lebarCol - 3);
+                            const pecahBaris = nilaiSel.split("\n");
+                            let jumlahBarisSel = 0;
+                            pecahBaris.forEach(segmen => {
+                                jumlahBarisSel += Math.max(1, Math.ceil(segmen.length / aksaraPerBaris));
+                            });
+                            if (jumlahBarisSel > anggaranBarisMaks) {
+                                anggaranBarisMaks = jumlahBarisSel;
+                            }
+                        }
+                        tinggiBarisArr.push({ hpt: Math.max(26, anggaranBarisMaks * 17 + 8) });
+                    }
+                    ws["!rows"] = tinggiBarisArr;
+
+                    // Gaya (Style) kemas: Wrap Text, sempadan sel, penjajaran & pautan boleh diklik
+                    const sempadanKemas = {
+                        top: { style: "thin", color: { rgb: "CBD5E1" } },
+                        bottom: { style: "thin", color: { rgb: "CBD5E1" } },
+                        left: { style: "thin", color: { rgb: "CBD5E1" } },
+                        right: { style: "thin", color: { rgb: "CBD5E1" } }
+                    };
+
+                    const lajurTengah = [0, 2, 3, 11, 13, 14];
+
+                    for (let r = 0; r < jumlahBaris; r++) {
+                        for (let c = 0; c < jumlahLajur; c++) {
+                            const alamatSel = XLSX.utils.encode_cell({ r, c });
+                            const selObj = ws[alamatSel];
+                            if (!selObj) continue;
+
+                            // Paksa jenis teks ('s') untuk No Telefon (c === 11) supaya angka '0' di hadapan tidak hilang
+                            if (r > 0 && c === 11 && selObj.v !== "") {
+                                selObj.t = "s";
+                            }
+
+                            const teksSel = String(selObj.v || "");
+                            const ialahPautan = r > 0 && (teksSel.startsWith("http://") || teksSel.startsWith("https://"));
+
+                            // Jika sel mengandungi pautan tunggal, jadikan pautan hiperteks aktif dalam Excel
+                            if (ialahPautan && !teksSel.includes("\n")) {
+                                selObj.l = { Target: teksSel, Tooltip: "Klik untuk buka pautan" };
+                            }
+
+                            if (r === 0) {
+                                selObj.s = {
+                                    font: { name: "Calibri", sz: 11, bold: true, color: { rgb: "0F172A" } },
+                                    fill: { fgColor: { rgb: "DBEAFE" } },
+                                    alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                                    border: sempadanKemas
+                                };
+                            } else {
+                                const hAlign = lajurTengah.includes(c) ? "center" : "left";
+                                const bgHex = (r % 2 === 0) ? "F8FAFC" : "FFFFFF";
+                                selObj.s = {
+                                    font: {
+                                        name: "Calibri",
+                                        sz: 10.5,
+                                        underline: ialahPautan,
+                                        color: { rgb: ialahPautan ? "1D4ED8" : "1E293B" }
+                                    },
+                                    fill: { fgColor: { rgb: bgHex } },
+                                    alignment: { horizontal: hAlign, vertical: "center", wrapText: true },
+                                    border: sempadanKemas
+                                };
+                            }
+                        }
+                    }
+
+                    // Bekukan baris tajuk (Freeze Top Row)
+                    ws["!freeze"] = { xSplit: 0, ySplit: 1 };
+
+                    XLSX.utils.book_append_sheet(wb, ws, "DATA INOVASI JPPKK");
+
+                    const namaFailXlsx = (result.namaFail || "DATA_INOVASI_JPPKK.csv").replace(/\.csv$/i, ".xlsx");
+                    XLSX.writeFile(wb, namaFailXlsx);
+                    return;
+                }
+
+                // 3. Sandaran (Fallback) ke CSV standard jika pustaka XLSX gagal dimuat
+                const kandunganCSV = dataBersih.map((baris, rIdx) =>
+                    baris.map((teks, cIdx) => {
+                        if (rIdx > 0 && cIdx === 11 && teks !== "") {
+                            return '"=""' + teks + '"""';
+                        }
                         return /[",\n\r]/.test(teks)
                             ? `"${teks.replace(/"/g, '""')}"`
                             : teks;
                     }).join(",")
                 ).join("\r\n");
 
-                // Tambah UTF-8 BOM (\uFEFF) supaya Excel membaca aksara khas & format dengan tepat
                 const blob = new Blob(["\uFEFF" + kandunganCSV], { type: "text/csv;charset=utf-8;" });
                 const urlBlob = URL.createObjectURL(blob);
                 const pautanMuatTurun = document.createElement("a");
@@ -1408,6 +1877,327 @@
             modal.classList.remove('flex');
             document.getElementById('pembungkusZoom').innerHTML = "";
         }
+		
+		// =========================================================================
+        // SISTEM MUAT TURUN BUKTI SIJIL PENCAPAIAN (LAJUR K: INDIVIDU / 1 PDF)
+        // =========================================================================
+        function bukaModalMuatTurunSijil() {
+		    if (!adaAksesPengesahan) {
+                alert("⛔ Akses ditolak! Fungsi muat turun sijil hanya dibenarkan untuk ADMIN, KUPIK dan Penyelaras Inovasi / Penyelidikan.");
+                return;
+            }
+            const sumberData = (dataSemasa && dataSemasa.length > 0) ? dataSemasa : semuaData;
+            if (!sumberData || sumberData.length === 0) {
+                alert("⚠️ Tiada rekod inovasi untuk dimuat turun sijilnya.");
+                return;
+            }
+
+            // Saring rekod yang mempunyai sekurang-kurangnya 1 pautan sijil di Lajur K (indeks 10)
+            const rekodAdaSijil = sumberData
+                .map((row, idx) => ({
+                    row,
+                    idx,
+                    urls: pecahPautanUrl(row[10]) // Lajur K
+                }))
+                .filter(item => item.urls.length > 0);
+
+            if (rekodAdaSijil.length === 0) {
+                alert("⚠️ Tiada pautan bukti sijil pencapaian (Lajur K) ditemui bagi senarai rekod semasa.");
+                return;
+            }
+
+            const jumlahFail = rekodAdaSijil.reduce((sum, item) => sum + item.urls.length, 0);
+            document.getElementById('bilRekodSemasaSijil').innerText = sumberData.length;
+            document.getElementById('bilRekodAdaSijil').innerText = rekodAdaSijil.length;
+            document.getElementById('bilJumlahFailSijil').innerText = jumlahFail;
+
+            // Bina senarai checkbox untuk pilihan rekod tertentu
+            const bekasSenarai = document.getElementById('senaraiCheckboxSijil');
+            bekasSenarai.innerHTML = rekodAdaSijil.map(item => {
+                const bil = item.idx + 1;
+                const produk = item.row[4] || 'Tanpa Nama Produk';
+                const ketua = item.row[1] || '-';
+                const jab = dapatkanSingkatanJabatan(item.row[3]);
+                const badgeBil = item.urls.length > 1
+                    ? `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-extrabold">${item.urls.length} Sijil</span>`
+                    : `<span class="ml-1.5 px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 text-[10px] font-bold">1 Sijil</span>`;
+
+                return `
+                    <label class="flex items-start gap-2 p-2 bg-white rounded-lg border border-gray-200 hover:border-amber-400 cursor-pointer text-xs">
+                        <input type="checkbox" class="chk-rekod-sijil mt-0.5 w-4 h-4 text-amber-600 rounded" value="${item.idx}" checked onchange="kemaskiniRingkasanSijil()">
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-gray-800 truncate">${bil}. ${produk} ${badgeBil}</p>
+                            <p class="text-[11px] text-gray-500 truncate">${ketua} (${jab}) • ${item.row[7] || '-'}</p>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            document.querySelector('input[name="skopRekodSijil"][value="SEMUA_TAPISAN"]').checked = true;
+            document.getElementById('bekasSenaraiPilihSijil').classList.add('hidden');
+            document.getElementById('bekasProgresSijil').classList.add('hidden');
+            document.getElementById('logRalatSijil').classList.add('hidden');
+            tukarGayaKadModSijil();
+
+            const modal = document.getElementById('modalMuatTurunSijil');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalMuatTurunSijil() {
+            const modal = document.getElementById('modalMuatTurunSijil');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function tukarGayaKadModSijil() {
+            const mod = document.querySelector('input[name="modMuatTurunSijil"]:checked').value;
+            const kadGabung = document.getElementById('kadModGabungPDF');
+            const kadIndividu = document.getElementById('kadModIndividu');
+
+            if (mod === "GABUNG_PDF") {
+                kadGabung.className = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-amber-500 bg-amber-50/50 cursor-pointer transition";
+                kadIndividu.className = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-gray-200 bg-white hover:border-blue-400 cursor-pointer transition";
+            } else {
+                kadIndividu.className = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-blue-500 bg-blue-50/50 cursor-pointer transition";
+                kadGabung.className = "flex items-start gap-3 p-3.5 rounded-xl border-2 border-gray-200 bg-white hover:border-amber-400 cursor-pointer transition";
+            }
+        }
+
+        function kemaskiniRingkasanSijil() {
+            const skop = document.querySelector('input[name="skopRekodSijil"]:checked').value;
+            const bekasSenarai = document.getElementById('bekasSenaraiPilihSijil');
+            const sumberData = (dataSemasa && dataSemasa.length > 0) ? dataSemasa : semuaData;
+
+            if (skop === "PILIH_REKOD") {
+                bekasSenarai.classList.remove('hidden');
+                const dipilih = Array.from(document.querySelectorAll('.chk-rekod-sijil:checked')).map(cb => parseInt(cb.value, 10));
+                const jumlahFail = dipilih.reduce((sum, idx) => sum + pecahPautanUrl(sumberData[idx][10]).length, 0);
+                document.getElementById('bilRekodAdaSijil').innerText = dipilih.length;
+                document.getElementById('bilJumlahFailSijil').innerText = jumlahFail;
+            } else {
+                bekasSenarai.classList.add('hidden');
+                const rekodAda = sumberData.filter(r => pecahPautanUrl(r[10]).length > 0);
+                const jumlahFail = rekodAda.reduce((sum, r) => sum + pecahPautanUrl(r[10]).length, 0);
+                document.getElementById('bilRekodAdaSijil').innerText = rekodAda.length;
+                document.getElementById('bilJumlahFailSijil').innerText = jumlahFail;
+            }
+        }
+
+        function togglePilihSemuaSijil(status) {
+            document.querySelectorAll('.chk-rekod-sijil').forEach(cb => cb.checked = status);
+            kemaskiniRingkasanSijil();
+        }
+
+        function base64KeUint8Array(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes;
+        }
+
+        async function ambilBlobDariAppsScript(urlPautan) {
+            const fileId = ekstrakIdDrive(urlPautan);
+            if (!fileId) {
+                throw new Error("ID Fail Google Drive tidak sah bagi pautan: " + urlPautan);
+            }
+
+            const apiUrl = scriptURL.includes('?')
+                ? `${scriptURL}&action=getFailBase64&fileId=${encodeURIComponent(fileId)}`
+                : `${scriptURL}?action=getFailBase64&fileId=${encodeURIComponent(fileId)}`;
+
+            const res = await fetch(apiUrl);
+            const json = await res.json();
+
+            if (json.status !== "BERJAYA" || !json.base64) {
+                throw new Error(json.mesej || "Gagal membaca fail daripada Google Drive.");
+            }
+
+            return {
+                bytes: base64KeUint8Array(json.base64),
+                mimeType: json.mimeType || "application/pdf",
+                namaFail: json.namaFail || `Sijil_${fileId}.pdf`
+            };
+        }
+
+        async function laksanaMuatTurunSijil() {
+		    if (!adaAksesPengesahan) {
+                alert("⛔ Akses ditolak! Anda tidak mempunyai kebenaran untuk memuat turun bukti sijil.");
+                return;
+            }
+            const sumberData = (dataSemasa && dataSemasa.length > 0) ? dataSemasa : semuaData;
+            const skop = document.querySelector('input[name="skopRekodSijil"]:checked').value;
+            const mod = document.querySelector('input[name="modMuatTurunSijil"]:checked').value;
+
+            let senaraiRekodSasaran = [];
+            if (skop === "PILIH_REKOD") {
+                const indeksDipilih = Array.from(document.querySelectorAll('.chk-rekod-sijil:checked')).map(cb => parseInt(cb.value, 10));
+                if (indeksDipilih.length === 0) {
+                    alert("⚠️ Sila tanda sekurang-kurangnya satu rekod inovasi.");
+                    return;
+                }
+                senaraiRekodSasaran = indeksDipilih.map(idx => ({ row: sumberData[idx], bil: idx + 1 }));
+            } else {
+                senaraiRekodSasaran = sumberData
+                    .map((row, idx) => ({ row, bil: idx + 1 }))
+                    .filter(item => pecahPautanUrl(item.row[10]).length > 0);
+            }
+
+            // Kembangkan setiap pautan pada Lajur K (termasuk jika > 1 sijil dalam satu sel)
+            const senaraiTugasFail = [];
+            senaraiRekodSasaran.forEach(item => {
+                const urlsLajurK = pecahPautanUrl(item.row[10]); // Lajur K
+                const namaProdukBersih = String(item.row[4] || `Rekod_${item.bil}`)
+                    .replace(/[^a-zA-Z0-9 _-]/g, "")
+                    .trim()
+                    .replace(/\s+/g, "_")
+                    .substring(0, 45);
+
+                urlsLajurK.forEach((url, uIdx) => {
+                    senaraiTugasFail.push({
+                        bil: item.bil,
+                        produk: item.row[4] || `Rekod ${item.bil}`,
+                        namaAsas: `${item.bil}_${namaProdukBersih}_Sijil_${uIdx + 1}`,
+                        url: url
+                    });
+                });
+            });
+
+            if (senaraiTugasFail.length === 0) {
+                alert("⚠️ Tiada pautan sijil ditemui.");
+                return;
+            }
+
+            if (mod === "GABUNG_PDF" && typeof PDFLib === "undefined") {
+                alert("⚠️ Pustaka penggabung PDF (pdf-lib) sedang dimuatkan. Sila cuba sebentar lagi.");
+                return;
+            }
+
+            const btnMula = document.getElementById('btnMulaMuatTurunSijil');
+            const bekasProgres = document.getElementById('bekasProgresSijil');
+            const teksProgres = document.getElementById('teksStatusProgresSijil');
+            const peratusProgres = document.getElementById('peratusProgresSijil');
+            const barProgres = document.getElementById('barProgresSijil');
+            const logRalat = document.getElementById('logRalatSijil');
+
+            btnMula.disabled = true;
+            btnMula.innerHTML = "⏳ Sedang Memproses...";
+            bekasProgres.classList.remove('hidden');
+            logRalat.classList.add('hidden');
+            logRalat.innerHTML = "";
+
+            const senaraiRalat = [];
+            const pdfGabungan = (mod === "GABUNG_PDF") ? await PDFLib.PDFDocument.create() : null;
+            let bilBerjaya = 0;
+
+            try {
+                for (let i = 0; i < senaraiTugasFail.length; i++) {
+                    const tugas = senaraiTugasFail[i];
+                    const peratus = Math.round(((i) / senaraiTugasFail.length) * 100);
+                    teksProgres.innerText = `⏳ Memuat turun (${i + 1}/${senaraiTugasFail.length}): ${tugas.produk}`;
+                    peratusProgres.innerText = `${peratus}%`;
+                    barProgres.style.width = `${peratus}%`;
+
+                    try {
+                        const failData = await ambilBlobDariAppsScript(tugas.url);
+                        const mime = failData.mimeType.toLowerCase();
+
+                        if (mod === "INDIVIDU") {
+                            // Muat turun fail satu persatu terus ke komputer pengguna
+                            let sambungan = ".pdf";
+                            if (mime.includes("png")) sambungan = ".png";
+                            else if (mime.includes("jpeg") || mime.includes("jpg")) sambungan = ".jpg";
+                            else if (failData.namaFail && failData.namaFail.includes(".")) {
+                                sambungan = "." + failData.namaFail.split(".").pop();
+                            }
+
+                            const blob = new Blob([failData.bytes], { type: failData.mimeType });
+                            const link = document.createElement("a");
+                            link.href = URL.createObjectURL(blob);
+                            link.download = `${tugas.namaAsas}${sambungan}`;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            setTimeout(() => URL.revokeObjectURL(link.href), 2000);
+                            bilBerjaya++;
+
+                            // Jeda ringkas supaya pelayar tidak menyekat muat turun berbilang fail
+                            await new Promise(r => setTimeout(r, 350));
+
+                        } else {
+                            // MOD GABUNG_PDF: Cantumkan PDF atau Imej (JPG/PNG) ke dalam 1 PDF
+                            if (mime.includes("pdf")) {
+                                const pdfSumber = await PDFLib.PDFDocument.load(failData.bytes, { ignoreEncryption: true });
+                                const halamanDisalin = await pdfGabungan.copyPages(pdfSumber, pdfSumber.getPageIndices());
+                                halamanDisalin.forEach(h => pdfGabungan.addPage(h));
+                                bilBerjaya++;
+                            } else if (mime.includes("png") || mime.includes("jpeg") || mime.includes("jpg")) {
+                                const imejEmbed = mime.includes("png")
+                                    ? await pdfGabungan.embedPng(failData.bytes)
+                                    : await pdfGabungan.embedJpg(failData.bytes);
+                                const page = pdfGabungan.addPage([imejEmbed.width, imejEmbed.height]);
+                                page.drawImage(imejEmbed, {
+                                    x: 0,
+                                    y: 0,
+                                    width: imejEmbed.width,
+                                    height: imejEmbed.height
+                                });
+                                bilBerjaya++;
+                            } else {
+                                senaraiRalat.push(`Rekod #${tugas.bil} (${tugas.produk}): Format '${failData.mimeType}' tidak disokong untuk gabung PDF.`);
+                            }
+                        }
+                    } catch (errFail) {
+                        senaraiRalat.push(`Rekod #${tugas.bil} (${tugas.produk}): ${errFail.message}`);
+                    }
+                }
+
+                barProgres.style.width = "100%";
+                peratusProgres.innerText = "100%";
+
+                if (mod === "GABUNG_PDF") {
+                    if (bilBerjaya === 0) {
+                        throw new Error("Tiada fail sijil berjaya digabungkan. Sila semak kebenaran capaian Google Drive.");
+                    }
+                    teksProgres.innerText = "📦 Menjana fail PDF gabungan akhir...";
+                    const pdfBytesAkhir = await pdfGabungan.save();
+                    const blobPdf = new Blob([pdfBytesAkhir], { type: "application/pdf" });
+
+                    const fTahun = document.getElementById('filterTahun').value.trim() || "SemuaTahun";
+                    const selJabatan = document.getElementById('filterJabatan');
+                    const fJabatan = (ialahPerananJabatan && userJabatan)
+                        ? dapatkanSingkatanJabatan(userJabatan)
+                        : (selJabatan && selJabatan.value !== "Semua" ? dapatkanSingkatanJabatan(selJabatan.value) : "SemuaJabatan");
+
+                    const namaFailPdfGabung = `Bukti_Sijil_Inovasi_${fJabatan}_${fTahun}.pdf`;
+                    const link = document.createElement("a");
+                    link.href = URL.createObjectURL(blobPdf);
+                    link.download = namaFailPdfGabung;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    setTimeout(() => URL.revokeObjectURL(link.href), 3000);
+                }
+
+                teksProgres.innerText = `✅ Selesai! ${bilBerjaya} daripada ${senaraiTugasFail.length} fail sijil berjaya diproses.`;
+
+                if (senaraiRalat.length > 0) {
+                    logRalat.classList.remove('hidden');
+                    logRalat.innerHTML = `⚠️ Nota (${senaraiRalat.length} fail tidak dapat diproses):<br>• ` + senaraiRalat.join("<br>• ");
+                }
+
+            } catch (err) {
+                teksProgres.innerText = "❌ Proses gagal.";
+                logRalat.classList.remove('hidden');
+                logRalat.innerText = err.message;
+            } finally {
+                btnMula.disabled = false;
+                btnMula.innerHTML = "🚀 Mula Muat Turun";
+            }
+        }
 
         function tukarItemPreview(arah) {
             const jumlah = statePreview.senaraiPautan.length;
@@ -1520,6 +2310,8 @@
                 tutupModalPreview();
                 tutupModalKP();
                 tutupModalJPPKK();
+                tutupModalMuatTurunSijil();
+                tutupModalLaporan();
             }
         });
 
