@@ -2331,42 +2331,470 @@ function semakKehadiranDokumenKPI(senarai) {
 }
 
 // =========================================================================
-// 📦 1. FUNGSI UTAMA: Mula & Semak Kebenaran (Entry Point)
+// 📦 1. FUNGSI UTAMA: Mula & Buka Modal Pilihan Format + Skop Rekod ZIP
 // =========================================================================
+let senaraiRekodBuktiModal = [];
+let batalkanProsesZip = false;
+
 function muatTurunZipKPI() {
-    // Semak jika rekod kosong
-    if (typeof rekodDitapis !== 'undefined' && (!rekodDitapis || rekodDitapis.length === 0)) {
-        alert("⚠️ Tiada data berstatus DISAHKAN untuk dimuat turun berdasarkan tapisan semasa.");
+    const dataAsas = (typeof rekodDitapis !== 'undefined' && rekodDitapis.length > 0) ? rekodDitapis : rekodPenuh;
+
+    if (!dataAsas || dataAsas.length === 0) {
+        alert("⚠️ Tiada rekod ditemui berdasarkan tapisan semasa.");
         return;
     }
 
-    // Ambil parameter dari dropdown filter semasa
+    // Tapis hanya rekod berstatus DISAHKAN dan mempunyai pautan dokumen bukti yang sah
+    const rekodLayakBukti = dataAsas.filter(row => {
+        const status = (row.statusPengesahan || row.STATUSPENGESAHAN || row.status || "").toString().trim().toUpperCase();
+        const doc = (row.urlBukti || row.urlDokumenBukti || row.url_dokumen_bukti || row.URL || row.finalUrlBukti || row["URL DOKUMEN BUKTI"] || row["Dokumen Bukti"] || row.urldokumenbukti || "").toString().trim();
+        const adaLink = doc.split(/\r?\n|\s+/).some(link => link.trim().startsWith("http"));
+        return status === "DISAHKAN" && adaLink;
+    });
+
+    if (rekodLayakBukti.length === 0) {
+        alert("⚠️ Tiada rekod berstatus DISAHKAN yang mempunyai fail bukti untuk dimuat turun berdasarkan tapisan semasa.");
+        return;
+    }
+
+    // Susun rekod mengikut Tahun & Bil terkini (selari dengan paparan jadual)
+    senaraiRekodBuktiModal = [...rekodLayakBukti].sort((a, b) => {
+        const tahunA = Number(a.tahun || a.TAHUN) || 0;
+        const tahunB = Number(b.tahun || b.TAHUN) || 0;
+        if (tahunB !== tahunA) return tahunB - tahunA;
+        const bilA = Number(a.bil || a.BIL || a.id) || 0;
+        const bilB = Number(b.bil || b.BIL || b.id) || 0;
+        return bilB - bilA;
+    });
+
     const getVal = (id) => document.getElementById(id) ? document.getElementById(id).value.trim() : "";
     const fTahun = getVal('filterTahun');
     const fSukuan = getVal('filterSukuan');
     const fJabatan = getVal('filterJabatan');
-    
-    // ID Folder Utama dari Google Drive
-    const folderIdAsal = "1qTPA56lrzo74AZqpNxyWMOQSWMHYGMQ-"; 
-    let pilihanGabung = "TANPA_MERGE"; 
+    const folderIdAsal = "1qTPA56lrzo74AZqpNxyWMOQSWMHYGMQ-";
 
-    // Paparkan Modal khas jika pengguna adalah admin/penyelaras
     if (typeof isAuthorized !== 'undefined' && isAuthorized) {
-        paparModalPilihan((pilihanDipilih) => {
-            jalankanURLMuatTurun(pilihanDipilih, fJabatan, fTahun, fSukuan, folderIdAsal);
+        paparModalPilihan((pilihanFormat, rekodDipilih) => {
+            jalankanURLMuatTurun(pilihanFormat, fJabatan, fTahun, fSukuan, folderIdAsal, rekodDipilih);
         });
     } else {
-        jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, folderIdAsal);
+        jalankanURLMuatTurun("TANPA_MERGE", fJabatan, fTahun, fSukuan, folderIdAsal, senaraiRekodBuktiModal);
     }
 }
 
+// =========================================================================
+// 🎨 2. FUNGSI UI: Modal Interaktif Pilihan Format, Rekod & Paparan Progress
+// =========================================================================
+function paparModalPilihan(callbackTeruskan) {
+    const sediaAda = document.getElementById("customDownloadModal");
+    if (sediaAda) sediaAda.remove();
+
+    const getTextDropdown = (id, defaultText) => {
+        const el = document.getElementById(id);
+        if (!el || el.value === "") return defaultText;
+        return el.options[el.selectedIndex].text.replace(/⏳ |🏢 |-- /g, '').replace(' --', '').trim();
+    };
+
+    const teksTahun = document.getElementById('filterTahun')?.value.trim() || "Semua Tahun";
+    const teksJabatan = getTextDropdown('filterJabatan', "Semua Jabatan");
+    const teksSukuan = getTextDropdown('filterSukuan', "Semua Sukuan");
+
+    const overlay = document.createElement("div");
+    overlay.id = "customDownloadModal";
+    overlay.className = "fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex justify-center items-center p-4 transition-opacity duration-200";
+
+    const senaraiItemHTML = senaraiRekodBuktiModal.map((row, idx) => {
+        const bilId = row.bil || row.BIL || row.id || (idx + 1);
+        const tajuk = String(row.tajuk || row.TAJUK || 'TIADA TAJUK').toUpperCase();
+        const penulis = String(row.penulis || row.PENULIS || '-').toUpperCase();
+        const jab = typeof formatSingkatanJabatan === 'function' ? formatSingkatanJabatan(row.jabatan || row.JABATAN || '-') : (row.jabatan || '-');
+        const tahun = row.tahun || row.TAHUN || '-';
+        const sukuan = row.laporanKpi || row.laporan_kpi || row.SUKUAN || '-';
+        const doc = (row.urlBukti || row.urlDokumenBukti || row.url_dokumen_bukti || row.URL || row.finalUrlBukti || row["URL DOKUMEN BUKTI"] || row["Dokumen Bukti"] || row.urldokumenbukti || "").toString();
+        const bilFail = doc.split(/\r?\n|\s+/).filter(l => l.trim().startsWith("http")).length;
+        const kataCarian = `${bilId} ${tajuk} ${penulis} ${jab} ${tahun} ${sukuan}`.toLowerCase().replace(/"/g, '&quot;');
+
+        return `
+            <label data-carian-zip="${kataCarian}" class="item-rekod-zip flex items-start gap-3 p-3 hover:bg-purple-50/70 cursor-pointer transition-colors text-xs">
+                <input type="checkbox" class="cb-rekod-zip mt-0.5 w-4 h-4 accent-purple-600 rounded cursor-pointer" value="${idx}" checked>
+                <div class="flex-1 min-w-0">
+                    <div class="font-bold text-slate-800 leading-snug line-clamp-2" title="${tajuk}">
+                        <span class="text-purple-700">#${bilId}</span> • ${tajuk}
+                    </div>
+                    <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                        <span class="truncate max-w-[230px]">👤 ${penulis}</span>
+                        <span>•</span>
+                        <span class="font-semibold text-slate-700">${jab} (${tahun} - ${sukuan})</span>
+                        <span>•</span>
+                        <span class="inline-flex items-center gap-1 bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold text-[10px]">
+                            📎 ${bilFail} Fail
+                        </span>
+                    </div>
+                </div>
+            </label>
+        `;
+    }).join('');
+
+    overlay.innerHTML = `
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl p-6 space-y-5 max-h-[92vh] overflow-y-auto border border-slate-200">
+            
+            <!-- Header Modal -->
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3.5">
+                <div class="flex items-center gap-3">
+                    <div id="ikonHeaderModalZip" class="w-10 h-10 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center text-xl shadow-2xs transition-all">📦</div>
+                    <div>
+                        <h3 id="tajukHeaderModalZip" class="text-lg font-extrabold text-slate-900">Pilihan Format & Rekod Fail Bukti</h3>
+                        <p id="subtajukHeaderModalZip" class="text-xs text-slate-500">Pilih format susunan fail dan rekod penerbitan disahkan untuk dimuat turun.</p>
+                    </div>
+                </div>
+                <button type="button" id="btnTutupXModalZip" class="text-slate-400 hover:text-rose-600 text-2xl font-bold leading-none cursor-pointer">&times;</button>
+            </div>
+
+            <!-- Kad Ringkasan Tapisan & Kaunter Dinamik -->
+            <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-purple-950 text-white p-3.5 rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs shadow-xs">
+                <div class="bg-white/10 px-3 py-2 rounded-lg">
+                    <span class="block text-[10px] text-slate-300 uppercase font-semibold">Rekod Dipilih</span>
+                    <span id="kaunterRekodZip" class="text-base font-extrabold text-amber-300">${senaraiRekodBuktiModal.length} / ${senaraiRekodBuktiModal.length}</span>
+                </div>
+                <div class="bg-white/10 px-3 py-2 rounded-lg">
+                    <span class="block text-[10px] text-slate-300 uppercase font-semibold">Tahun</span>
+                    <span class="font-bold truncate block mt-0.5">${teksTahun}</span>
+                </div>
+                <div class="bg-white/10 px-3 py-2 rounded-lg">
+                    <span class="block text-[10px] text-slate-300 uppercase font-semibold">Jabatan</span>
+                    <span class="font-bold truncate block mt-0.5">${teksJabatan}</span>
+                </div>
+                <div class="bg-white/10 px-3 py-2 rounded-lg">
+                    <span class="block text-[10px] text-slate-300 uppercase font-semibold">Sukuan</span>
+                    <span class="font-bold truncate block mt-0.5">${teksSukuan}</span>
+                </div>
+            </div>
+
+            <!-- BORANG PILIHAN (Disembunyikan semasa proses muat turun berjalan) -->
+            <div id="borangPilihanZip" class="space-y-5">
+                <!-- Seksyen 1: Pilihan Format Susunan ZIP -->
+                <div class="space-y-2.5">
+                    <span class="block text-xs font-bold text-slate-800 uppercase tracking-wide">1️⃣ Pilih Format Susunan Fail dalam ZIP</span>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 cursor-pointer transition-all hover:border-purple-300 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/70 has-[:checked]:shadow-xs">
+                            <input type="radio" name="pilihanGabungFail" value="TANPA_MERGE" checked class="mt-0.5 w-4 h-4 accent-purple-600">
+                            <div>
+                                <span class="block text-xs font-extrabold text-slate-900">Tanpa Gabung (Asal)</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">Fail bukti dimuat turun dalam keadaan asal berasingan mengikut folder jabatan.</span>
+                            </div>
+                        </label>
+
+                        <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 cursor-pointer transition-all hover:border-purple-300 has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50/70 has-[:checked]:shadow-xs">
+                            <input type="radio" name="pilihanGabungFail" value="MERGE_PDF" class="mt-0.5 w-4 h-4 accent-purple-600">
+                            <div>
+                                <span class="block text-xs font-extrabold text-slate-900">Merge PDF (Gabung)</span>
+                                <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">Semua fail bukti bagi setiap rekod dicantumkan menjadi satu (1) fail PDF tunggal.</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Seksyen 2: Pilihan Skop Rekod (Semua vs Sebahagian) -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">2️⃣ Pilih Skop Rekod Muat Turun</span>
+                        <div class="flex flex-wrap gap-2">
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-300 transition has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 has-[:checked]:text-purple-700">
+                                <input type="radio" name="skopRekodZip" value="semua" checked class="accent-purple-600">
+                                Semua Rekod (${senaraiRekodBuktiModal.length})
+                            </label>
+                            <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-300 transition has-[:checked]:border-purple-600 has-[:checked]:bg-purple-50 has-[:checked]:text-purple-700">
+                                <input type="radio" name="skopRekodZip" value="sebahagian" class="accent-purple-600">
+                                Pilih Sebahagian Rekod
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Panel Senarai Rekod (Dipaparkan apabila pilih 'Pilih Sebahagian Rekod') -->
+                    <div id="panelPilihRekodZip" class="hidden space-y-2.5 pt-2.5 border-t border-slate-200">
+                        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
+                            <input type="text" id="carianRekodZip" placeholder="🔍 Cari tajuk, penulis, ID atau jabatan..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500">
+                            <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                                <button type="button" id="btnTandaSemuaZip" class="text-purple-700 hover:underline cursor-pointer">Tanda Semua</button>
+                                <span class="text-slate-300">|</span>
+                                <button type="button" id="btnKosongSemuaZip" class="text-slate-500 hover:underline cursor-pointer">Kosongkan</button>
+                            </div>
+                        </div>
+
+                        <div id="senaraiItemRekodZip" class="max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 shadow-2xs">
+                            ${senaraiItemHTML}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PANEL PROGRESS INTERAKTIF (Dipaparkan apabila Muat Turun ZIP ditekan) -->
+            <div id="panelProgressZip" class="hidden space-y-4">
+                
+                <!-- 3 Langkah Visual (Stepper) -->
+                <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+                    <div id="stepZip1" class="p-2.5 rounded-xl border border-purple-200 bg-purple-50 text-purple-800 transition-all">
+                        <span class="block text-sm mb-0.5">1️⃣</span>
+                        Sedia Senarai
+                    </div>
+                    <div id="stepZip2" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all">
+                        <span class="block text-sm mb-0.5">2️⃣</span>
+                        Proses Fail Bukti
+                    </div>
+                    <div id="stepZip3" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all">
+                        <span class="block text-sm mb-0.5">3️⃣</span>
+                        Mampat Arkib ZIP
+                    </div>
+                </div>
+
+                <!-- Kad Bar Progress Utama -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 shadow-2xs">
+                    <div class="flex justify-between items-center gap-2">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span id="spinnerProgressZip" class="inline-block w-4 h-4 border-2 border-purple-600 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                            <span id="statusTeksUtamaZip" class="text-xs font-extrabold text-slate-800 truncate">Menghubungi pelayan pangkalan data...</span>
+                        </div>
+                        <span id="peratusProgressZip" class="text-sm font-black text-purple-700 bg-purple-100 px-2.5 py-0.5 rounded-lg shrink-0">0%</span>
+                    </div>
+
+                    <!-- Bar Progress Animasi -->
+                    <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                        <div id="barFillProgressZip" class="h-full bg-gradient-to-r from-purple-600 via-indigo-600 to-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 5%"></div>
+                    </div>
+
+                    <div class="flex justify-between items-center text-[11px] text-slate-500 font-semibold">
+                        <span id="statusSubTeksZip">Sila tunggu sebentar, jangan tutup pelayar anda...</span>
+                        <span id="kaunterItemProgressZip" class="font-bold text-slate-700">0 / 0</span>
+                    </div>
+                </div>
+
+                <!-- Log Aktiviti Masa Nyata (Boleh Buka/Tutup) -->
+                <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 text-slate-200">
+                    <button type="button" id="btnToggleLogZip" class="w-full flex justify-between items-center px-3.5 py-2 bg-slate-800 hover:bg-slate-750 text-[11px] font-bold text-slate-300 cursor-pointer">
+                        <span>🖥️ Log Aktiviti Pemprosesan Fail</span>
+                        <span id="ikonToggleLogZip">▼ Sembunyi</span>
+                    </button>
+                    <div id="logAktivitiZip" class="p-3 max-h-36 overflow-y-auto font-mono text-[11px] space-y-1 leading-relaxed">
+                        <div class="text-purple-300">⚡ Memulakan sesi penjanaan arkib ZIP...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer Butang Tindakan -->
+            <div class="flex justify-end items-center gap-2.5 border-t border-slate-200 pt-4">
+                <button type="button" id="btnBatalModalZip" class="bg-slate-200 hover:bg-slate-300 text-slate-800 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer">
+                    Batal
+                </button>
+                <button type="button" id="btnDownloadModalZip" class="bg-purple-600 hover:bg-purple-700 active:scale-95 text-white px-5 py-2.5 rounded-xl text-xs font-bold shadow-sm transition cursor-pointer flex items-center gap-1.5">
+                    ⬇️ Muat Turun ZIP (<span id="btnKaunterZip">${senaraiRekodBuktiModal.length}</span> Rekod)
+                </button>
+            </div>
+        </div>
+    `;
+
+    document.body.appendChild(overlay);
+
+    const dapatkanRekodTerpilih = () => {
+        const skop = overlay.querySelector('input[name="skopRekodZip"]:checked')?.value || 'semua';
+        if (skop === 'semua') return senaraiRekodBuktiModal;
+        const indeks = new Set(Array.from(overlay.querySelectorAll('.cb-rekod-zip:checked')).map(cb => Number(cb.value)));
+        return senaraiRekodBuktiModal.filter((_, idx) => indeks.has(idx));
+    };
+
+    const kemaskiniStatusPilihan = () => {
+        const bilDipilih = dapatkanRekodTerpilih().length;
+        const jumlah = senaraiRekodBuktiModal.length;
+        overlay.querySelector('#kaunterRekodZip').innerText = `${bilDipilih} / ${jumlah}`;
+        overlay.querySelector('#btnKaunterZip').innerText = bilDipilih;
+        const btnMuatTurun = overlay.querySelector('#btnDownloadModalZip');
+        btnMuatTurun.disabled = bilDipilih === 0;
+        btnMuatTurun.classList.toggle('opacity-50', bilDipilih === 0);
+        btnMuatTurun.classList.toggle('pointer-events-none', bilDipilih === 0);
+    };
+
+    // Tukar paparan panel pilihan rekod (Semua vs Sebahagian)
+    overlay.querySelectorAll('input[name="skopRekodZip"]').forEach(radio => {
+        radio.addEventListener('change', (e) => {
+            const panel = overlay.querySelector('#panelPilihRekodZip');
+            if (e.target.value === 'sebahagian') {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+            kemaskiniStatusPilihan();
+        });
+    });
+
+    // Carian masa nyata dalam senarai rekod modal
+    overlay.querySelector('#carianRekodZip').addEventListener('input', (e) => {
+        const kata = e.target.value.toLowerCase().trim();
+        overlay.querySelectorAll('.item-rekod-zip').forEach(item => {
+            const teks = item.getAttribute('data-carian-zip') || '';
+            item.classList.toggle('hidden', kata !== '' && !teks.includes(kata));
+        });
+    });
+
+    // Tanda Semua / Kosongkan
+    overlay.querySelector('#btnTandaSemuaZip').addEventListener('click', () => {
+        overlay.querySelectorAll('.item-rekod-zip:not(.hidden) .cb-rekod-zip').forEach(cb => cb.checked = true);
+        kemaskiniStatusPilihan();
+    });
+
+    overlay.querySelector('#btnKosongSemuaZip').addEventListener('click', () => {
+        overlay.querySelectorAll('.item-rekod-zip:not(.hidden) .cb-rekod-zip').forEach(cb => cb.checked = false);
+        kemaskiniStatusPilihan();
+    });
+
+    overlay.querySelectorAll('.cb-rekod-zip').forEach(cb => {
+        cb.addEventListener('change', kemaskiniStatusPilihan);
+    });
+
+    // Toggle Log Aktiviti
+    overlay.querySelector('#btnToggleLogZip').addEventListener('click', () => {
+        const bekasLog = overlay.querySelector('#logAktivitiZip');
+        const ikonLog = overlay.querySelector('#ikonToggleLogZip');
+        bekasLog.classList.toggle('hidden');
+        ikonLog.innerText = bekasLog.classList.contains('hidden') ? '▶ Papar' : '▼ Sembunyi';
+    });
+
+    let sedangMemproses = false;
+
+    const tutupAtauBatalModal = () => {
+        if (sedangMemproses) {
+            if (confirm("⚠️ Proses penyediaan fail ZIP sedang berjalan. Adakah anda pasti mahu membatalkannya?")) {
+                batalkanProsesZip = true;
+                overlay.remove();
+            }
+        } else {
+            overlay.remove();
+        }
+    };
+
+    overlay.querySelector('#btnTutupXModalZip').onclick = tutupAtauBatalModal;
+    overlay.querySelector('#btnBatalModalZip').onclick = tutupAtauBatalModal;
+
+    overlay.querySelector('#btnDownloadModalZip').onclick = () => {
+        const pilihanFormat = overlay.querySelector('input[name="pilihanGabungFail"]:checked').value;
+        const rekodDipilih = dapatkanRekodTerpilih();
+        if (rekodDipilih.length === 0) {
+            alert("⚠️ Sila pilih sekurang-kurangnya satu rekod untuk dimuat turun.");
+            return;
+        }
+
+        // Tukar UI Modal kepada Mod Progress Dinamik (tidak menutup modal)
+        sedangMemproses = true;
+        batalkanProsesZip = false;
+
+        overlay.querySelector('#borangPilihanZip').classList.add('hidden');
+        overlay.querySelector('#panelProgressZip').classList.remove('hidden');
+        overlay.querySelector('#tajukHeaderModalZip').innerText = "Sedang Menyediakan Arkib ZIP...";
+        overlay.querySelector('#subtajukHeaderModalZip').innerText = pilihanFormat === "MERGE_PDF"
+            ? "Mod: Gabung PDF (Merge) setiap rekod menjadi satu dokumen tunggal."
+            : "Mod: Fail asal berasingan mengikut susunan folder jabatan.";
+        overlay.querySelector('#ikonHeaderModalZip').innerHTML = "⚙️";
+        overlay.querySelector('#ikonHeaderModalZip').classList.add("animate-spin");
+
+        const btnDownload = overlay.querySelector('#btnDownloadModalZip');
+        btnDownload.disabled = true;
+        btnDownload.classList.add('opacity-50', 'pointer-events-none');
+        btnDownload.innerHTML = `⏳ Memproses...`;
+
+        const btnBatal = overlay.querySelector('#btnBatalModalZip');
+        btnBatal.innerText = "🛑 Hentikan Proses";
+        btnBatal.className = "bg-rose-100 hover:bg-rose-200 text-rose-700 px-4 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer";
+
+        callbackTeruskan(pilihanFormat, rekodDipilih);
+    };
+}
+
+// Fungsi pembantu untuk mengemaskini UI Progress dalam Modal secara masa nyata
+function kemaskiniUIProgressZip({ langkah = 1, peratus = 0, tajuk = "", subtajuk = "", kaunter = "", logTeks = "", jenisLog = "info", selesai = false, ralat = false }) {
+    const overlay = document.getElementById("customDownloadModal");
+    if (!overlay) return;
+
+    const setStepStyle = (el, status) => {
+        if (!el) return;
+        if (status === "aktif") {
+            el.className = "p-2.5 rounded-xl border-2 border-purple-600 bg-purple-50 text-purple-900 shadow-2xs transition-all scale-[1.02]";
+        } else if (status === "siap") {
+            el.className = "p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 transition-all";
+        } else {
+            el.className = "p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all";
+        }
+    };
+
+    setStepStyle(overlay.querySelector('#stepZip1'), langkah > 1 ? "siap" : "aktif");
+    setStepStyle(overlay.querySelector('#stepZip2'), langkah > 2 ? "siap" : (langkah === 2 ? "aktif" : "tunggu"));
+    setStepStyle(overlay.querySelector('#stepZip3'), selesai ? "siap" : (langkah === 3 ? "aktif" : "tunggu"));
+
+    const peratusBulat = Math.min(100, Math.max(0, Math.round(peratus)));
+    const elPeratus = overlay.querySelector('#peratusProgressZip');
+    const elBar = overlay.querySelector('#barFillProgressZip');
+    if (elPeratus) elPeratus.innerText = `${peratusBulat}%`;
+    if (elBar) elBar.style.width = `${peratusBulat}%`;
+
+    if (tajuk && overlay.querySelector('#statusTeksUtamaZip')) {
+        overlay.querySelector('#statusTeksUtamaZip').innerText = tajuk;
+    }
+    if (subtajuk && overlay.querySelector('#statusSubTeksZip')) {
+        overlay.querySelector('#statusSubTeksZip').innerText = subtajuk;
+    }
+    if (kaunter !== "" && overlay.querySelector('#kaunterItemProgressZip')) {
+        overlay.querySelector('#kaunterItemProgressZip').innerText = kaunter;
+    }
+
+    if (logTeks) {
+        const bekasLog = overlay.querySelector('#logAktivitiZip');
+        if (bekasLog) {
+            const warna = jenisLog === "berjaya" ? "text-emerald-400" : jenisLog === "ralat" ? "text-rose-400" : jenisLog === "amaran" ? "text-amber-300" : "text-slate-300";
+            const masa = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const baris = document.createElement("div");
+            baris.className = warna;
+            baris.innerText = `[${masa}] ${logTeks}`;
+            bekasLog.appendChild(baris);
+            bekasLog.scrollTop = bekasLog.scrollHeight;
+        }
+    }
+
+    if (selesai || ralat) {
+        const ikonHeader = overlay.querySelector('#ikonHeaderModalZip');
+        const spinner = overlay.querySelector('#spinnerProgressZip');
+        const btnDownload = overlay.querySelector('#btnDownloadModalZip');
+        const btnBatal = overlay.querySelector('#btnBatalModalZip');
+
+        if (ikonHeader) {
+            ikonHeader.classList.remove("animate-spin");
+            ikonHeader.innerHTML = selesai ? "✅" : "❌";
+            ikonHeader.className = `w-10 h-10 rounded-xl ${selesai ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'} flex items-center justify-center text-xl shadow-2xs`;
+        }
+        if (spinner) spinner.classList.add("hidden");
+
+        if (overlay.querySelector('#tajukHeaderModalZip')) {
+            overlay.querySelector('#tajukHeaderModalZip').innerText = selesai ? "Muat Turun ZIP Selesai!" : "Proses Muat Turun Terhenti";
+        }
+        if (elBar && selesai) {
+            elBar.className = "h-full bg-emerald-500 rounded-full transition-all duration-300";
+        }
+        if (elPeratus && selesai) {
+            elPeratus.className = "text-sm font-black text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg shrink-0";
+        }
+
+        if (btnDownload) btnDownload.classList.add("hidden");
+        if (btnBatal) {
+            btnBatal.innerText = "✔️ Tutup Paparan";
+            btnBatal.className = "bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition cursor-pointer";
+            btnBatal.onclick = () => overlay.remove();
+        }
+        overlay.querySelector('#btnTutupXModalZip').onclick = () => overlay.remove();
+    }
+}
 
 // =========================================================================
-// ⚡ 2. FUNGSI PROSES MUAT TURUN & PENJANAAN ZIP (Async Process)
+// ⚡ 3. FUNGSI PROSES MUAT TURUN & PENJANAAN ZIP (Async Process)
 // =========================================================================
-async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, folderIdAsal) {
+async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, folderIdAsal, rekodSasaran = null) {
     const btnZip = document.getElementById('btnDownloadZIP');
-    const teksAsal = btnZip ? btnZip.innerHTML : "📦 Muat Turun ZIP";
+    const teksAsal = btnZip ? btnZip.innerHTML : "📦 MUAT TURUN FAIL BUKTI";
 
     try {
         if (btnZip) {
@@ -2374,14 +2802,53 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
             btnZip.innerHTML = `⏳ Sedang Menyiapkan Fail ZIP...`;
         }
 
-        // Ambil data metadata fail dari backend (termasuk parameter pilihan gabung & folderId)
+        kemaskiniUIProgressZip({
+            langkah: 1,
+            peratus: 8,
+            tajuk: "Menyemak & mendapatkan senarai ID fail dari Google Drive...",
+            subtajuk: "Langkah 1 daripada 3: Pengesahan pautan dokumen bukti",
+            kaunter: "Menyemak...",
+            logTeks: "Menghantar permintaan senarai fail bukti ke pelayan..."
+        });
+
         let urlFetch = `${SCRIPT_URL}?action=muatTurunFailBukti&jabatan=${encodeURIComponent(fJabatan)}&tahun=${encodeURIComponent(fTahun)}&sukuan=${encodeURIComponent(fSukuan)}&gabung=${encodeURIComponent(pilihanGabung)}&folderId=${encodeURIComponent(folderIdAsal)}`;
         
         let response = await fetch(urlFetch);
         let result = await response.json();
 
+        if (batalkanProsesZip) return;
+
         if (result.status !== "BERJAYA" || !result.data || result.data.length === 0) {
-            alert("⚠️ Tiada dokumen bukti ditemui bagi rekod yang berstatus DISAHKAN.");
+            kemaskiniUIProgressZip({
+                ralat: true,
+                tajuk: "Tiada dokumen bukti ditemui",
+                subtajuk: "Tiada rekod berstatus DISAHKAN ditemui di pelayan.",
+                logTeks: "Tiada fail bukti ditemui bagi tapisan semasa.",
+                jenisLog: "ralat"
+            });
+            if (!document.getElementById("customDownloadModal")) {
+                alert("⚠️ Tiada dokumen bukti ditemui bagi rekod yang berstatus DISAHKAN.");
+            }
+            return;
+        }
+
+        // Tapis data daripada backend supaya hanya memproses rekod yang dipilih pengguna
+        let senaraiDataDiproses = result.data;
+        if (Array.isArray(rekodSasaran) && rekodSasaran.length > 0) {
+            const setIdDipilih = new Set(
+                rekodSasaran.map(r => String(r.bil || r.BIL || r.id || "").trim()).filter(id => id !== "")
+            );
+            senaraiDataDiproses = result.data.filter(item => setIdDipilih.has(String(item.rowID || "").trim()));
+        }
+
+        if (senaraiDataDiproses.length === 0) {
+            kemaskiniUIProgressZip({
+                ralat: true,
+                tajuk: "Tiada padanan fail ditemui",
+                subtajuk: "Rekod pilihan tidak mempunyai fail bukti aktif di Google Drive.",
+                logTeks: "Tiada fail bukti sepadan ditemui bagi rekod dipilih.",
+                jenisLog: "ralat"
+            });
             return;
         }
 
@@ -2393,45 +2860,73 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
         // ==========================================
         if (pilihanGabung === "MERGE_PDF") {
             if (typeof PDFLib === 'undefined') {
-                alert("⚠️ Ralat: Pustaka PDF-Lib tidak dijumpai. Sila muat semula halaman.");
+                kemaskiniUIProgressZip({
+                    ralat: true,
+                    tajuk: "Ralat Pustaka PDF-Lib",
+                    subtajuk: "Sila muat semula halaman pelayar anda.",
+                    logTeks: "Pustaka PDFLib tidak dijumpai.",
+                    jenisLog: "ralat"
+                });
                 return;
             }
             const { PDFDocument } = PDFLib;
+            const jumlahRekod = senaraiDataDiproses.length;
 
-            for (let i = 0; i < result.data.length; i++) {
-                let item = result.data[i];
+            kemaskiniUIProgressZip({
+                langkah: 2,
+                peratus: 15,
+                tajuk: `Memulakan penggabungan PDF untuk ${jumlahRekod} rekod...`,
+                subtajuk: "Langkah 2 daripada 3: Mencantumkan dokumen bukti setiap rekod",
+                kaunter: `0 / ${jumlahRekod} Rekod`,
+                logTeks: `Ditemui ${jumlahRekod} rekod untuk digabungkan ke format PDF tunggal.`,
+                jenisLog: "berjaya"
+            });
+
+            for (let i = 0; i < jumlahRekod; i++) {
+                if (batalkanProsesZip) return;
+
+                let item = senaraiDataDiproses[i];
                 let senaraiId = item.senaraiIdFile || [];
-                
                 if (senaraiId.length === 0) continue;
-
-                if (btnZip) btnZip.innerHTML = `⏳ Menggabungkan PDF (${i + 1}/${result.data.length})...`;
 
                 let bilRow = item.rowID || "BIL"; 
                 let penulisAsal = item.penulis || "PENULIS_TIDAK_DIKETAHUI";
-                
-                // Buang aksara khas pada nama penulis untuk penamaan fail yang selamat
                 let penulisBersih = penulisAsal.replace(/[^a-zA-Z0-9_\-\s]/g, "").trim().replace(/\s+/g, "_");
-                
-                // Format penamaan fail: BIL_PENULIS_GABUNG.pdf
                 let namaFailMerge = `${bilRow}_${penulisBersih}_GABUNG.pdf`;
+
+                const peratusSemasa = 15 + ((i / jumlahRekod) * 70);
+                if (btnZip) btnZip.innerHTML = `⏳ Menggabungkan PDF (${i + 1}/${jumlahRekod})...`;
+
+                kemaskiniUIProgressZip({
+                    langkah: 2,
+                    peratus: peratusSemasa,
+                    tajuk: `Menggabungkan rekod #${bilRow} (${penulisAsal.substring(0, 28)}...)`,
+                    subtajuk: `Mencantumkan ${senaraiId.length} fail bukti bagi rekod ${i + 1} daripada ${jumlahRekod}`,
+                    kaunter: `${i + 1} / ${jumlahRekod} Rekod`,
+                    logTeks: `Memproses #${bilRow} (${senaraiId.length} fail) -> ${namaFailMerge}`
+                });
 
                 try {
                     const mergedPdf = await PDFDocument.create();
                     let adaPDFSah = false;
 
                     for (let j = 0; j < senaraiId.length; j++) {
+                        if (batalkanProsesZip) return;
                         let resBase64 = await fetch(`${SCRIPT_URL}?action=dapatkanBase64&fileId=${senaraiId[j]}`).then(r => r.json());
                         
                         if (resBase64.status === "BERJAYA" && resBase64.base64) {
                             try {
                                 const pdfBytes = Uint8Array.from(atob(resBase64.base64), c => c.charCodeAt(0));
                                 const pdfMuatTurun = await PDFDocument.load(pdfBytes);
-                                
                                 const copiedPages = await mergedPdf.copyPages(pdfMuatTurun, pdfMuatTurun.getPageIndices());
                                 copiedPages.forEach((page) => mergedPdf.addPage(page));
                                 adaPDFSah = true;
                             } catch (errPdf) {
                                 console.error(`Gagal membaca/gabung fail ID ${senaraiId[j]}:`, errPdf);
+                                kemaskiniUIProgressZip({
+                                    logTeks: `⚠️ Amaran: Fail ke-${j + 1} bagi #${bilRow} bukan PDF sah / dilindungi kata laluan.`,
+                                    jenisLog: "amaran"
+                                });
                             }
                         }
                     }
@@ -2440,9 +2935,17 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
                         const mergedPdfBytes = await mergedPdf.save();
                         zip.file(`${item.pathFolder}${namaFailMerge}`, mergedPdfBytes);
                         jumlahFailDitambah++;
+                        kemaskiniUIProgressZip({
+                            logTeks: `✅ Selesai cantum: ${namaFailMerge}`,
+                            jenisLog: "berjaya"
+                        });
                     }
                 } catch (errGabung) {
                     console.error(`Gagal menggabung dokumen untuk BIL ${bilRow}:`, errGabung);
+                    kemaskiniUIProgressZip({
+                        logTeks: `❌ Ralat cantum rekod #${bilRow}: ${errGabung.message}`,
+                        jenisLog: "ralat"
+                    });
                 }
             }
         } 
@@ -2451,11 +2954,9 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
         // ==========================================
         else {
             let senaraiTugasan = [];
-            for (let i = 0; i < result.data.length; i++) {
-                let item = result.data[i];
+            for (let i = 0; i < senaraiDataDiproses.length; i++) {
+                let item = senaraiDataDiproses[i];
                 let senaraiId = item.senaraiIdFile || [];
-                
-                // Dapatkan ID dan Nama Penulis
                 let bilRow = item.rowID || "BIL"; 
                 let penulisAsal = item.penulis || "PENULIS_TIDAK_DIKETAHUI";
                 let penulisBersih = penulisAsal.replace(/[^a-zA-Z0-9_\-\s]/g, "").trim().replace(/\s+/g, "_");
@@ -2473,14 +2974,37 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
             }
 
             const totalFail = senaraiTugasan.length;
-            const BATCH_SIZE = 5; // Parallel download batch size
+            const BATCH_SIZE = 5;
+
+            kemaskiniUIProgressZip({
+                langkah: 2,
+                peratus: 15,
+                tajuk: `Memuat turun ${totalFail} fail bukti secara berkelompok...`,
+                subtajuk: "Langkah 2 daripada 3: Mengambil fail asal dari Google Drive",
+                kaunter: `0 / ${totalFail} Fail`,
+                logTeks: `Sebanyak ${totalFail} fail daripada ${senaraiDataDiproses.length} rekod sedia dimuat turun.`,
+                jenisLog: "berjaya"
+            });
             
             for (let i = 0; i < totalFail; i += BATCH_SIZE) {
+                if (batalkanProsesZip) return;
+
                 const batch = senaraiTugasan.slice(i, i + BATCH_SIZE);
+                const siapSetakatIni = Math.min(i + batch.length, totalFail);
+                const peratusSemasa = 15 + ((i / totalFail) * 70);
 
                 if (btnZip) {
-                    btnZip.innerHTML = `⏳ Memuat turun (${Math.min(i + batch.length, totalFail)} / ${totalFail})...`;
+                    btnZip.innerHTML = `⏳ Memuat turun (${siapSetakatIni} / ${totalFail})...`;
                 }
+
+                kemaskiniUIProgressZip({
+                    langkah: 2,
+                    peratus: peratusSemasa,
+                    tajuk: `Memuat turun kelompok fail (${i + 1} - ${siapSetakatIni} daripada ${totalFail})...`,
+                    subtajuk: "Langkah 2 daripada 3: Menyusun fail mengikut folder jabatan",
+                    kaunter: `${siapSetakatIni} / ${totalFail} Fail`,
+                    logTeks: `Memuat turun fail ${i + 1} hingga ${siapSetakatIni}...`
+                });
 
                 await Promise.all(batch.map(async (task) => {
                     try {
@@ -2488,49 +3012,89 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
 
                         if (resBase64.status === "BERJAYA" && resBase64.base64) {
                             let namaAsal = resBase64.namaFail;
-                            
-                            // Elakkan duplikasi rowID. Cth: buang "477_" dari "477_1_Muka_Depan.pdf"
                             let regexPrefix = new RegExp(`^${task.rowID}_`);
                             if (regexPrefix.test(namaAsal)) {
                                 namaAsal = namaAsal.replace(regexPrefix, "");
                             }
 
-                            // ✅ KEMAS KINI DI SINI: Bina format fail -> 477_PENULIS_1_Muka_Depan_Jurnal.pdf
                             let namaFailMasukZip = `${task.pathFolder}${task.rowID}_${task.penulis}_${namaAsal}`;
-
                             zip.file(namaFailMasukZip, resBase64.base64, { base64: true });
                             jumlahFailDitambah++;
+                            kemaskiniUIProgressZip({
+                                logTeks: `✅ Dimuat turun: ${task.rowID}_${task.penulis}_${namaAsal}`,
+                                jenisLog: "berjaya"
+                            });
                         }
                     } catch (errTask) {
                         console.error(`Gagal memuat turun fail ID: ${task.fileId}`, errTask);
+                        kemaskiniUIProgressZip({
+                            logTeks: `❌ Gagal muat turun fail bagi rekod #${task.rowID}`,
+                            jenisLog: "ralat"
+                        });
                     }
                 }));
             }
         }
 
-        // ==========================================
-        // TINDAKAN TERAKHIR: MUAT TURUN FAIL ZIP
-        // ==========================================
+        if (batalkanProsesZip) return;
+
         if (jumlahFailDitambah === 0) {
-            alert("⚠️ Fail bukti tidak dapat dimuat turun dari Google Drive.");
+            kemaskiniUIProgressZip({
+                ralat: true,
+                tajuk: "Tiada fail berjaya diproses",
+                subtajuk: "Fail bukti tidak dapat dimuat turun dari Google Drive.",
+                logTeks: "Proses tamat tanpa sebarang fail sah dimasukkan ke ZIP.",
+                jenisLog: "ralat"
+            });
             return;
         }
 
         if (btnZip) btnZip.innerHTML = `📦 Menjana Fail ZIP...`;
+
+        kemaskiniUIProgressZip({
+            langkah: 3,
+            peratus: 88,
+            tajuk: "Memampatkan fail ke dalam arkib ZIP...",
+            subtajuk: "Langkah 3 daripada 3: Hampir siap!",
+            kaunter: `${jumlahFailDitambah} Fail Sedia`,
+            logTeks: `Memampatkan ${jumlahFailDitambah} fail ke dalam fail arkib ZIP...`
+        });
         
-        let blobZip = await zip.generateAsync({ type: "blob" });
-        
+        let blobZip = await zip.generateAsync({ type: "blob" }, (metadata) => {
+            const peratusMampat = 88 + (metadata.percent * 0.11);
+            kemaskiniUIProgressZip({
+                langkah: 3,
+                peratus: peratusMampat,
+                tajuk: `Memampatkan arkib ZIP (${Math.round(metadata.percent)}%)...`
+            });
+        });
+
         let prefixNamaZip = pilihanGabung === "MERGE_PDF" ? "Dokumen_Bukti_KPI_GABUNG" : "Dokumen_Bukti_KPI_Disahkan";
         let namaFailZipPenuh = `${prefixNamaZip}_${fJabatan || 'Semua'}_${fTahun || 'Semua'}.zip`;
         
         saveAs(blobZip, namaFailZipPenuh);
 
         let teksStatus = pilihanGabung === "MERGE_PDF" ? "dokumen gabungan PDF" : "fail bukti berasingan";
-        alert(`✅ Berjaya memuat turun ${jumlahFailDitambah} ${teksStatus} ke dalam arkib ZIP.`);
+        kemaskiniUIProgressZip({
+            langkah: 3,
+            peratus: 100,
+            selesai: true,
+            tajuk: `Berjaya memuat turun ${namaFailZipPenuh}`,
+            subtajuk: `${jumlahFailDitambah} ${teksStatus} daripada ${senaraiDataDiproses.length} rekod telah dimuat turun.`,
+            kaunter: `${jumlahFailDitambah} Fail Selesai`,
+            logTeks: `🎉 SELESAI! Fail "${namaFailZipPenuh}" berjaya dijana dan dimuat turun.`,
+            jenisLog: "berjaya"
+        });
 
     } catch (err) {
         console.error("Ralat ZIP:", err);
-        alert("❌ Ralat semasa memuat turun fail bukti: " + err.message);
+        kemaskiniUIProgressZip({
+            ralat: true,
+            tajuk: "Ralat semasa menjana fail ZIP",
+            subtajuk: err.message,
+            logTeks: `❌ Ralat sistem: ${err.message}`,
+            jenisLog: "ralat"
+        });
     } finally {
         if (btnZip) {
             btnZip.disabled = false;
@@ -2539,59 +3103,6 @@ async function jalankanURLMuatTurun(pilihanGabung, fJabatan, fTahun, fSukuan, fo
     }
 }
 
-// =========================================================================
-// 🎨 2. FUNGSI UI: Papar Modal Pilihan Muat Turun (Dikekalkan)
-// =========================================================================
-function paparModalPilihan(callbackTeruskan) {
-    if (document.getElementById("customDownloadModal")) return;
-
-    const overlay = document.createElement("div");
-    overlay.id = "customDownloadModal";
-    overlay.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); display:flex; justify-content:center; align-items:center; z-index:9999; font-family:'Segoe UI', sans-serif;";
-
-    const modalBox = document.createElement("div");
-    modalBox.style.cssText = "background:#fff; padding:30px; border-radius:12px; box-shadow:0 20px 25px -5px rgba(0,0,0,0.1); width:450px; max-width:90%;";
-    
-    modalBox.innerHTML = `
-        <div style="display:flex; align-items:center; margin-bottom:15px; border-bottom:2px solid #f1f5f9; padding-bottom:15px;">
-            <div style="font-size:24px; margin-right:15px;">📥</div>
-            <h3 style="margin:0; color:#0f172a; font-size:18px;">Pilihan Format Muat Turun</h3>
-        </div>
-        <p style="color:#475569; font-size:14px; margin-bottom:20px;">Sila pilih format susunan fail di dalam fail ZIP:</p>
-        
-        <label style="display:flex; align-items:flex-start; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:15px; background:#f8fafc;">
-            <input type="radio" name="pilihanGabungFail" value="TANPA_MERGE" checked style="margin-top:3px; margin-right:12px; transform:scale(1.2);">
-            <div>
-                <strong style="display:block; color:#1e293b; font-size:14px; margin-bottom:4px;">1. Tanpa Gabung (Asal)</strong>
-                <span style="font-size:12px; color:#64748b;">Fail bukti akan dimuat turun dalam keadaan asal berasingan tanpa dicantumkan.</span>
-            </div>
-        </label>
-        
-        <label style="display:flex; align-items:flex-start; cursor:pointer; padding:12px; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:25px; background:#f8fafc;">
-            <input type="radio" name="pilihanGabungFail" value="MERGE_PDF" style="margin-top:3px; margin-right:12px; transform:scale(1.2);">
-            <div>
-                <strong style="display:block; color:#1e293b; font-size:14px; margin-bottom:4px;">2. Merge PDF (Gabung)</strong>
-                <span style="font-size:12px; color:#64748b;">Kesemua fail bukti bagi setiap ID akan dicantumkan menjadi satu (1) fail PDF tunggal.</span>
-            </div>
-        </label>
-        
-        <div style="display:flex; justify-content:flex-end; gap:12px;">
-            <button id="btnBatalModal" style="padding:10px 18px; background:#f1f5f9; color:#475569; border:none; border-radius:6px; cursor:pointer; font-weight:bold;">Batal</button>
-            <button id="btnDownloadModal" style="padding:10px 18px; background:#3b82f6; color:#fff; border:none; border-radius:6px; cursor:pointer; font-weight:bold; box-shadow:0 4px 6px -1px rgba(59,130,246,0.4);">Muat Turun ⬇️</button>
-        </div>
-    `;
-
-    overlay.appendChild(modalBox);
-    document.body.appendChild(overlay);
-
-    document.getElementById("btnBatalModal").onclick = () => document.body.removeChild(overlay);
-    
-    document.getElementById("btnDownloadModal").onclick = () => {
-        const pilihanDipilih = document.querySelector('input[name="pilihanGabungFail"]:checked').value;
-        document.body.removeChild(overlay);
-        callbackTeruskan(pilihanDipilih);
-    };
-}
 const KONFIG_LAJUR_PDF = [
     { id: 'maklumat', label: 'Maklumat Penerbitan', wajib: true, defaultChecked: true, weight: 34, align: 'left' },
     { id: 'penulis', label: 'Penulis', colClass: 'col-penulis', defaultChecked: true, weight: 18, align: 'left' },

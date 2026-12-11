@@ -15,6 +15,10 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 
+    <!-- PUSTAKA CARTA BAR INTERAKTIF (CHART.JS + DATALABELS) -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+
     <script>
         if (sessionStorage.getItem("userLulus") !== "YA") {
             alert("Sila log masuk terlebih dahulu.");
@@ -321,6 +325,97 @@
                     </h2>
                     <p class="text-gray-400 text-xs mt-1">Paparan 10 rekod terkini mengikut tab. Status pengesahan dan tindakan hanya bagi peranan dibenarkan.</p>
                 </div>
+                <!-- BUTANG ON/OFF PAPARAN STATISTIK & CARTA BAR INTERAKTIF -->
+                <div class="flex items-center gap-2">
+                    <button type="button" id="btnToggleStatistik" onclick="togolPaparanStatistik()" class="bg-sky-600 hover:bg-sky-500 text-white px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition shadow-md flex items-center gap-2 border border-sky-400/40">
+                        <span>📊</span>
+                        <span id="teksBtnStatistik">Papar Carta & Statistik (ON)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- ================= PANEL STATISTIK & CARTA BAR INTERAKTIF (BOLEH ON / OFF) ================= -->
+            <div id="panelStatistikCarta" class="hidden bg-gradient-to-br from-slate-50 via-blue-50/40 to-indigo-50/40 border-b border-gray-200 p-5 md:p-6 space-y-5 fade-in">
+                <!-- Baris Atas: Tajuk & Penukar Dimensi Carta -->
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+                    <div>
+                        <h3 class="text-base md:text-lg font-bold text-gray-800 flex items-center gap-2">
+                            <span>📈</span> Analisis Statistik & Carta Bar Interaktif
+                        </h3>
+                        <p class="text-xs text-gray-500">Data dikemaskini secara langsung berdasarkan kategori dan saringan penapis semasa.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <label for="pilihDimensiCarta" class="text-xs font-bold text-gray-700">Pecahan Carta Bar:</label>
+                        <select id="pilihDimensiCarta" onchange="kemaskiniStatistikDanCarta()" class="px-3 py-1.5 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="jabatan">🏢 Mengikut Jabatan</option>
+                            <option value="tahun">📅 Mengikut Tahun</option>
+                            <option value="status">✅ Mengikut Status Pengesahan</option>
+                            <option value="bahasa">🌐 Mengikut Bahasa</option>
+                        </select>
+                        <button type="button" onclick="togolPaparanStatistik(false)" class="px-3 py-1.5 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-lg text-xs font-bold transition">
+                            ✖ Tutup
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Kad Ringkasan Statistik (KPI Cards) -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div class="bg-white p-4 rounded-xl border border-blue-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Jumlah Rekod</p>
+                            <p id="statJumlahRekod" class="text-2xl font-extrabold text-blue-700 mt-0.5">0</p>
+                            <p class="text-[11px] text-gray-400 mt-0.5">Rekod ditapis</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-blue-100 text-blue-700 flex items-center justify-center text-xl">📚</div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-emerald-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Disahkan</p>
+                            <p id="statDisahkan" class="text-2xl font-extrabold text-emerald-600 mt-0.5">0</p>
+                            <p id="statPeratusDisahkan" class="text-[11px] font-semibold text-emerald-600 mt-0.5">0%</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">✅</div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-amber-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Menunggu Sah</p>
+                            <p id="statMenunggu" class="text-2xl font-extrabold text-amber-600 mt-0.5">0</p>
+                            <p id="statPeratusMenunggu" class="text-[11px] font-semibold text-amber-600 mt-0.5">0%</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl">⏳</div>
+                    </div>
+
+                    <div class="bg-white p-4 rounded-xl border border-rose-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider">Baiki Semula</p>
+                            <p id="statBaiki" class="text-2xl font-extrabold text-rose-600 mt-0.5">0</p>
+                            <p id="statPeratusBaiki" class="text-[11px] font-semibold text-rose-600 mt-0.5">0%</p>
+                        </div>
+                        <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl">🛠️</div>
+                    </div>
+                </div>
+
+                <!-- Bekas Carta Bar & Pecahan Ringkas -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+                    <div class="lg:col-span-2 bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 id="tajukCartaInteraktif" class="text-xs md:text-sm font-bold text-gray-800 uppercase">Taburan Rekod Penerbitan Mengikut Jabatan</h4>
+                            <span class="text-[11px] text-gray-400">Klik/hover bar untuk perincian</span>
+                        </div>
+                        <div class="relative h-64 md:h-72 w-full">
+                            <canvas id="kanvasCartaInteraktif"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm flex flex-col">
+                        <h4 class="text-xs md:text-sm font-bold text-gray-800 uppercase mb-3">📋 Ringkasan Pecahan Data</h4>
+                        <div id="senaraiRingkasanStatistik" class="space-y-2 overflow-y-auto max-h-64 md:max-h-72 pr-1 text-xs">
+                            <!-- Dijana secara dinamik -->
+                        </div>
+                    </div>
+                </div>
             </div>
             
             <!-- 🌟 KAWASAN PENAPIS (FILTERS) -->
@@ -394,120 +489,259 @@
         </div>
     </div>
 
-    <!-- ================= 🌟 MODAL LAPORAN INTERAKTIF (PDF & CSV) ================= -->
+    <!-- ================= 🌟 MODAL LAPORAN INTERAKTIF (PDF & CSV DINAMIK) ================= -->
     <div id="modalLaporan" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 fade-in">
-        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 space-y-5 max-h-[90vh] overflow-y-auto">
+        <div class="bg-white rounded-2xl max-w-4xl w-full p-6 shadow-2xl border border-gray-100 space-y-5 max-h-[92vh] flex flex-col">
             <!-- Header Modal -->
-            <div class="flex items-center justify-between border-b pb-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="text-2xl">📑</span>
+            <div class="flex items-center justify-between border-b pb-3.5 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shadow-sm">
+                        📑
+                    </div>
                     <div>
                         <h3 class="text-lg font-bold text-gray-800">Penjana Laporan Rekod Penerbitan</h3>
-                        <p class="text-xs text-gray-500">Kategori: <b id="laporanKategoriLabel" class="text-indigo-700 uppercase">PENERBITAN-BUKU</b> | Jumlah Rekod Tapisan: <b id="laporanJumlahRekod" class="text-indigo-700">0</b></p>
+                        <p class="text-xs text-gray-500">Kategori: <b id="laporanKategoriLabel" class="text-indigo-700 uppercase">PENERBITAN-BUKU</b> • Rekod Dipilih: <b id="laporanJumlahRekod" class="text-indigo-700">0 / 0</b></p>
                     </div>
                 </div>
-                <button type="button" onclick="tutupModalLaporan()" class="text-gray-400 hover:text-gray-600 font-bold text-lg">✖</button>
+                <button type="button" onclick="tutupModalLaporan()" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 font-bold text-base transition flex items-center justify-center">✖</button>
             </div>
 
-            <!-- Pilihan Orientasi Muka Surat PDF -->
-            <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-2">
-                <label class="block text-xs font-bold text-indigo-900 uppercase">1. Pilihan Orientasi Paparan PDF</label>
-                <div class="grid grid-cols-2 gap-3">
-                    <label class="flex items-center gap-2.5 p-3 bg-white border-2 rounded-lg cursor-pointer transition hover:border-indigo-400 border-gray-200 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
-                        <input type="radio" name="orientasiPdf" value="landscape" checked class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
-                        <div>
-                            <span class="block text-xs font-bold text-gray-800">🖼️ LANDSCAPE (Melintang)</span>
-                            <span class="block text-[11px] text-gray-500">Disyorkan untuk paparan banyak lajur</span>
+            <!-- Kandungan Boleh Skrol -->
+            <div class="overflow-y-auto pr-1 space-y-5 flex-1">
+                
+                <!-- Bahagian 1 & 2: Orientasi PDF & Elemen Statistik/Carta -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <!-- Pilihan Orientasi Muka Surat PDF -->
+                    <div class="bg-indigo-50/60 p-4 rounded-xl border border-indigo-100 space-y-2.5">
+                        <label class="block text-xs font-bold text-indigo-900 uppercase">1. Orientasi Paparan PDF</label>
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <label class="flex items-center gap-2 p-2.5 bg-white border-2 rounded-lg cursor-pointer transition hover:border-indigo-400 border-gray-200 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
+                                <input type="radio" name="orientasiPdf" value="landscape" checked class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                <div>
+                                    <span class="block text-xs font-bold text-gray-800">🖼️ LANDSCAPE</span>
+                                    <span class="block text-[10px] text-gray-500">Banyak lajur (Disyorkan)</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 bg-white border-2 rounded-lg cursor-pointer transition hover:border-indigo-400 border-gray-200 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
+                                <input type="radio" name="orientasiPdf" value="portrait" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
+                                <div>
+                                    <span class="block text-xs font-bold text-gray-800">📄 PORTRAIT</span>
+                                    <span class="block text-[10px] text-gray-500">4 - 6 lajur ringkas</span>
+                                </div>
+                            </label>
                         </div>
-                    </label>
-                    <label class="flex items-center gap-2.5 p-3 bg-white border-2 rounded-lg cursor-pointer transition hover:border-indigo-400 border-gray-200 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/40">
-                        <input type="radio" name="orientasiPdf" value="portrait" class="w-4 h-4 text-indigo-600 focus:ring-indigo-500">
-                        <div>
-                            <span class="block text-xs font-bold text-gray-800">📄 PORTRAIT (Menegak)</span>
-                            <span class="block text-[11px] text-gray-500">Sesuai untuk 4 - 6 lajur ringkas</span>
-                        </div>
-                    </label>
-                </div>
-            </div>
+                    </div>
 
-            <!-- Pilihan Lajur-Lajur Laporan -->
-            <div class="space-y-2">
-                <div class="flex items-center justify-between">
-                    <label class="block text-xs font-bold text-gray-700 uppercase">2. Pilih Lajur Untuk Dipaparkan Dalam Laporan (PDF & CSV)</label>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="pilihSemuaLajurLaporan(true)" class="text-[11px] font-bold text-indigo-600 hover:underline">Pilih Semua</button>
-                        <span class="text-gray-300">|</span>
-                        <button type="button" onclick="pilihSemuaLajurLaporan(false)" class="text-[11px] font-bold text-gray-500 hover:underline">Nyahpilih Semua</button>
+                    <!-- Pilihan Sertakan Statistik & Carta Bar -->
+                    <div class="bg-sky-50/70 p-4 rounded-xl border border-sky-200 space-y-2.5">
+                        <label class="block text-xs font-bold text-sky-900 uppercase">2. Komponen Tambahan Dalam Laporan PDF</label>
+                        <div class="space-y-2">
+                            <label class="flex items-center justify-between p-2.5 bg-white border border-sky-200 rounded-lg cursor-pointer hover:bg-sky-50/50 transition">
+                                <div class="flex items-center gap-2">
+                                    <input type="checkbox" id="chkSertakanStatistik" checked class="w-4 h-4 text-sky-600 rounded border-gray-300 focus:ring-sky-500">
+                                    <span class="text-xs font-bold text-gray-800">📈 Sertakan Ringkasan Statistik</span>
+                                </div>
+                                <span class="text-[10px] bg-sky-100 text-sky-800 px-2 py-0.5 rounded font-semibold">KPI & Pecahan</span>
+                            </label>
+
+                            <div class="p-2.5 bg-white border border-sky-200 rounded-lg space-y-2">
+                                <label class="flex items-center justify-between cursor-pointer">
+                                    <div class="flex items-center gap-2">
+                                        <input type="checkbox" id="chkSertakanCarta" checked onchange="togolPilihanDimensiLaporan()" class="w-4 h-4 text-sky-600 rounded border-gray-300 focus:ring-sky-500">
+                                        <span class="text-xs font-bold text-gray-800">📊 Sertakan Carta Bar</span>
+                                    </div>
+                                    <span class="text-[10px] bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded font-semibold">Grafik Visual</span>
+                                </label>
+                                <div id="bekasDimensiCartaLaporan" class="pl-6 pt-1">
+                                    <select id="dimensiCartaLaporan" class="w-full px-2.5 py-1.5 text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
+                                        <option value="jabatan">Pecahan: Mengikut Jabatan</option>
+                                        <option value="tahun">Pecahan: Mengikut Tahun</option>
+                                        <option value="status">Pecahan: Mengikut Status Pengesahan</option>
+                                        <option value="bahasa">Pecahan: Mengikut Bahasa</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div id="senaraiPilihanLajur" class="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3.5 bg-gray-50 border border-gray-200 rounded-xl max-h-60 overflow-y-auto">
-                    <!-- Dijana secara dinamik mengikut tab kategori semasa -->
+
+                <!-- Bahagian 3: Pilihan Lajur-Lajur Laporan -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="block text-xs font-bold text-gray-700 uppercase">3. Pilih Lajur Untuk Dipaparkan Dalam Laporan (PDF & CSV)</label>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="pilihSemuaLajurLaporan(true)" class="text-[11px] font-bold text-indigo-600 hover:underline">Pilih Semua</button>
+                            <span class="text-gray-300">|</span>
+                            <button type="button" onclick="pilihSemuaLajurLaporan(false)" class="text-[11px] font-bold text-gray-500 hover:underline">Nyahpilih Semua</button>
+                        </div>
+                    </div>
+                    <div id="senaraiPilihanLajur" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 p-3.5 bg-gray-50 border border-gray-200 rounded-xl max-h-44 overflow-y-auto">
+                        <!-- Dijana secara dinamik mengikut tab kategori semasa -->
+                    </div>
                 </div>
-                <p class="text-[11px] text-gray-500">* Semua data rekod dalam PDF dan CSV akan dijana dalam <b>HURUF BESAR</b> secara automatik. Setiap halaman baharu PDF akan menyertakan pengepala nama lajur tanpa memotong baris rekod.</p>
+
+                <!-- Bahagian 4: Pilihan Rekod-Rekod (Semua atau Sebahagian) -->
+                <div class="space-y-2.5 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-800 uppercase tracking-wide">4. Pilih Rekod Untuk Dimasukkan Dalam Laporan (Semua / Sebahagian)</label>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Rekod dipilih akan dijana dalam laporan PDF (termasuk kiraan statistik & carta) serta CSV.</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="pilihSemuaRekodLaporan(true)" class="px-2.5 py-1 bg-indigo-100 hover:bg-indigo-200 text-indigo-800 rounded-md text-[11px] font-bold transition">
+                                ☑ Pilih Semua
+                            </button>
+                            <button type="button" onclick="pilihSemuaRekodLaporan(false)" class="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md text-[11px] font-bold transition">
+                                ☐ Nyahpilih Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Gantikan Bahagian Carian Pantas & Penapis Status Dalam Senarai Rekod Laporan -->
+					<div class="flex flex-col sm:flex-row gap-2">
+						<input type="text" id="carianRekodLaporan" onkeyup="tapisSenaraiRekodLaporan()" placeholder="🔍 Cari Kod ID, Tajuk Penerbitan, Ketua atau Jabatan..." class="flex-1 px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-400">
+						<select id="tapisStatusRekodLaporan" onchange="tapisSenaraiRekodLaporan(true)" class="px-3 py-2 text-xs font-bold bg-indigo-50 text-indigo-900 border border-indigo-300 rounded-lg outline-none focus:ring-2 focus:ring-indigo-500">
+							<option value="">📋 Semua Status Pengesahan</option>
+							<option value="DISAHKAN">✅ DISAHKAN SAHAJA</option>
+							<option value="MENUNGGU PENGESAHAN">⏳ MENUNGGU PENGESAHAN SAHAJA</option>
+							<option value="BAIKI SEMULA">🛠️ BAIKI SEMULA SAHAJA</option>
+						</select>
+					</div>
+
+                    <!-- Senarai Rekod Interaktif -->
+                    <div id="senaraiRekodLaporan" class="space-y-2 max-h-56 overflow-y-auto pr-1">
+                        <!-- Dijana secara dinamik oleh bukaModalLaporan() -->
+                    </div>
+                </div>
+
+                <p class="text-[11px] text-gray-500">* Semua data rekod dalam PDF dan CSV dijana dalam <b>HURUF BESAR</b>. Jika statistik/carta disertakan, ringkasan visual disusun kemas pada bahagian atas sebelum jadual senarai rekod bermula.</p>
             </div>
 
             <!-- Butang Tindakan Muat Turun PDF & CSV -->
-            <div class="flex flex-col sm:flex-row justify-end gap-2.5 pt-3 border-t">
-                <button type="button" onclick="tutupModalLaporan()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
-                    Batal
-                </button>
-                <button type="button" onclick="janaLaporanCSV()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
-                    📊 Muat Turun CSV
-                </button>
-                <button type="button" onclick="janaLaporanPDF()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
-                    📄 Muat Turun PDF
-                </button>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t shrink-0">
+                <span id="statusPilihanRekodLaporan" class="text-xs font-bold text-indigo-700">0 rekod dipilih</span>
+                <div class="flex flex-wrap items-center justify-end gap-2.5 w-full sm:w-auto">
+                    <button type="button" onclick="tutupModalLaporan()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
+                        Batal
+                    </button>
+                    <button type="button" id="btnJanaCSV" onclick="janaLaporanCSV()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                        📊 Muat Turun CSV
+                    </button>
+                    <button type="button" id="btnJanaPDF" onclick="janaLaporanPDF()" class="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                        📄 Muat Turun PDF
+                    </button>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- ================= 🌟 MODAL PILIHAN MUAT TURUN DOKUMEN ================= -->
+    <!-- Kanvas Tersembunyi Untuk Render Carta Resolusi Tinggi Bagi Laporan PDF -->
+    <div class="fixed -left-[9999px] top-0 pointer-events-none" aria-hidden="true">
+        <canvas id="kanvasCartaLaporanPDF" width="1100" height="440"></canvas>
+    </div>
+
+    <!-- ================= 🌟 MODAL PILIHAN MUAT TURUN DOKUMEN (INTERAKTIF & DINAMIK) ================= -->
     <div id="modalMuatTurun" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4 fade-in">
-        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-gray-100 space-y-5">
-            <!-- Tajuk Header -->
-            <div class="flex items-center gap-3 border-b pb-3">
-                <span class="text-2xl">📥</span>
-                <h3 class="text-lg font-bold text-gray-800">Pilihan Format Muat Turun</h3>
-            </div>
+        <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-gray-100 space-y-5 max-h-[92vh] flex flex-col">
             
-            <p class="text-xs text-gray-500 font-medium">Sila pilih format susunan fail di dalam fail ZIP / PDF:</p>
-            
-            <!-- Pilihan 1 & 2 -->
-            <div class="space-y-3">
-                <!-- Option 1: Tanpa Gabung (Asal) -->
-                <label class="block p-4 border-2 rounded-xl cursor-pointer transition hover:border-blue-500 border-gray-200 bg-gray-50/50 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/30">
-                    <div class="flex items-start gap-3">
-                        <input type="radio" name="formatMuatTurun" value="1" checked class="mt-1 w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
-                        <div>
-                            <h4 class="font-bold text-gray-900 text-sm">1. Tanpa Gabung (Asal)</h4>
-                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Fail bukti akan dimuat turun dalam keadaan asal berasingan tanpa dicantumkan ke dalam ZIP.</p>
-                        </div>
+            <!-- Header Modal -->
+            <div class="flex items-center justify-between border-b pb-3.5 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-sm">
+                        📥
                     </div>
-                </label>
-
-                <!-- Option 2: Merge PDF (Gabung) dalam ZIP -->
-                <label class="block p-4 border-2 rounded-xl cursor-pointer transition hover:border-blue-500 border-gray-200 bg-gray-50/50 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/30">
-                    <div class="flex items-start gap-3">
-                        <input type="radio" name="formatMuatTurun" value="2" class="mt-1 w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500">
-                        <div>
-                            <h4 class="font-bold text-gray-900 text-sm">2. Merge PDF (Gabung) dalam ZIP</h4>
-                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Kesemua fail bukti bagi setiap ID akan dicantumkan menjadi satu (1) fail PDF tunggal dan dibungkus ke dalam ZIP.</p>
-                        </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-gray-800">Pilihan Format Muat Turun Dokumen</h3>
+                        <p class="text-xs text-gray-500">Kategori: <b id="muatTurunKategoriLabel" class="text-emerald-700 uppercase">PENERBITAN-BUKU</b> • Rekod Disahkan Sahaja</p>
                     </div>
-                </label>
+                </div>
+                <button type="button" onclick="tutupModalMuatTurun()" class="w-8 h-8 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-gray-100 font-bold text-base transition flex items-center justify-center">✖</button>
             </div>
 
-            <!-- Status Proses (Loading) -->
-            <div id="statusProsesMuatTurun" class="hidden text-xs text-center font-semibold p-2.5 rounded-lg bg-blue-100 text-blue-800 border border-blue-200"></div>
+            <!-- Kandungan Boleh Skrol -->
+            <div class="overflow-y-auto pr-1 space-y-5 flex-1">
+                
+                <!-- Bahagian 1: Pilihan Format Susunan Fail -->
+                <div class="space-y-2.5">
+                    <label class="block text-xs font-bold text-gray-700 uppercase tracking-wide">1. Pilih Format Susunan Fail dalam ZIP</label>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <!-- Option 1: Tanpa Gabung (Asal) -->
+                        <label class="block p-3.5 border-2 rounded-xl cursor-pointer transition hover:border-emerald-500 border-gray-200 bg-gray-50/50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 has-[:checked]:shadow-sm">
+                            <div class="flex items-start gap-2.5">
+                                <input type="radio" name="formatMuatTurun" value="1" checked class="mt-0.5 w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500">
+                                <div>
+                                    <h4 class="font-bold text-gray-900 text-xs sm:text-sm">1. Tanpa Gabung (Asal)</h4>
+                                    <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Fail bukti dimuat turun dalam keadaan asal berasingan mengikut folder tahun & jabatan.</p>
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Option 2: Merge PDF (Gabung) dalam ZIP -->
+                        <label class="block p-3.5 border-2 rounded-xl cursor-pointer transition hover:border-emerald-500 border-gray-200 bg-gray-50/50 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/40 has-[:checked]:shadow-sm">
+                            <div class="flex items-start gap-2.5">
+                                <input type="radio" name="formatMuatTurun" value="2" class="mt-0.5 w-4 h-4 text-emerald-600 border-gray-300 focus:ring-emerald-500">
+                                <div>
+                                    <h4 class="font-bold text-gray-900 text-xs sm:text-sm">2. Merge PDF (Gabung) dalam ZIP</h4>
+                                    <p class="text-[11px] text-gray-500 mt-1 leading-relaxed">Semua fail bukti bagi setiap ID dicantumkan menjadi satu (1) PDF tunggal dalam ZIP.</p>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Bahagian 2: Pilihan Rekod-Rekod (Semua atau Sebahagian) -->
+                <div class="space-y-2.5 bg-gray-50 p-4 rounded-xl border border-gray-200">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-800 uppercase tracking-wide">2. Pilih Rekod Untuk Dimuat Turun (Semua / Sebahagian)</label>
+                            <p class="text-[11px] text-gray-500 mt-0.5">Dipilih: <span id="kaunterRekodMuatTurun" class="font-bold text-emerald-700">0 / 0 rekod (0 fail)</span></p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="pilihSemuaRekodMuatTurun(true)" class="px-2.5 py-1 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 rounded-md text-[11px] font-bold transition">
+                                ☑ Pilih Semua
+                            </button>
+                            <button type="button" onclick="pilihSemuaRekodMuatTurun(false)" class="px-2.5 py-1 bg-gray-200 hover:bg-gray-300 text-gray-700 rounded-md text-[11px] font-bold transition">
+                                ☐ Nyahpilih Semua
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Carian Pantas Dalam Senarai Rekod -->
+                    <div class="relative">
+                        <input type="text" id="carianRekodMuatTurun" onkeyup="tapisSenaraiRekodMuatTurun()" placeholder="🔍 Cari Kod ID, Tajuk Penerbitan, Ketua atau Jabatan..." class="w-full px-3 py-2 text-xs bg-white border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-emerald-400">
+                    </div>
+
+                    <!-- Senarai Rekod Interaktif -->
+                    <div id="senaraiRekodMuatTurun" class="space-y-2 max-h-60 overflow-y-auto pr-1">
+                        <!-- Dijana secara dinamik oleh bukaModalMuatTurun() -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Status Proses & Bar Kemajuan (Loading) -->
+            <div id="bekasStatusMuatTurun" class="hidden space-y-1.5 p-3 rounded-xl bg-blue-50 border border-blue-200 shrink-0">
+                <div class="flex items-center justify-between text-xs font-semibold text-blue-800">
+                    <span id="statusProsesMuatTurun">Memulakan proses muat turun... ⏳</span>
+                    <span id="peratusProsesMuatTurun">0%</span>
+                </div>
+                <div class="w-full bg-blue-200 rounded-full h-2 overflow-hidden">
+                    <div id="barKemajuanMuatTurun" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
 
             <!-- Butang Batal & Muat Turun -->
-            <div class="flex justify-end gap-3 pt-2">
-                <button type="button" onclick="tutupModalMuatTurun()" class="px-5 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
-                    Batal
-                </button>
-                <button type="button" id="btnProsesDownload" onclick="kendalikanProsesMuatTurun()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1">
-                    Muat Turun ⬇
-                </button>
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t shrink-0">
+                <span class="text-[11px] text-gray-500">* Hanya rekod berstatus <b>DISAHKAN</b> dengan fail PDF dipaparkan.</span>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+                    <button type="button" onclick="tutupModalMuatTurun()" class="px-4 py-2.5 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl text-xs transition">
+                        Batal
+                    </button>
+                    <button type="button" id="btnProsesDownload" onclick="kendalikanProsesMuatTurun()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-gray-300 disabled:cursor-not-allowed text-white font-bold rounded-xl text-xs shadow-md transition flex items-center gap-1.5">
+                        <span>Muat Turun</span>
+                        <span id="badgeJumlahMuatTurun" class="bg-white/20 px-1.5 py-0.5 rounded text-[11px]">0</span>
+                        <span>⬇</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -567,6 +801,11 @@
         let semuaData = []; 
         let dataBercetak = [];
         let senaraiJabatan = [];
+        let senaraiRekodLayakMuatTurun = [];
+
+        // PEMBOLEHUBAH CARTA INTERAKTIF & LAPORAN
+        let cartaInteraktifObj = null;
+        let paparanStatistikAktif = false;
 
         // PEMBOLEHUBAH PAGINASI
         let halamanSemasa = 1;
@@ -618,6 +857,10 @@
         }
 
         document.addEventListener("DOMContentLoaded", async function() {
+            if (window.Chart && window.ChartDataLabels) {
+                Chart.register(ChartDataLabels);
+            }
+
             const sudahLogin = sessionStorage.getItem("userLulus") === "YA";
             const perananPengguna = (sessionStorage.getItem("peranan") || "PENGGUNA BIASA").trim().toUpperCase();
             const jabatanPengguna = (sessionStorage.getItem("jabatan") || "SEMUA JABATAN").trim().toUpperCase();
@@ -694,6 +937,219 @@
                 } else {
                     btn.classList.add('hidden');
                     btn.classList.remove('flex');
+                }
+            });
+        }
+
+        // ==============================================================================
+        // 🌟 KAWALAN PAPARAN STATISTIK & CARTA BAR INTERAKTIF (ON / OFF)
+        // ==============================================================================
+        function togolPaparanStatistik(paksaKeadaan) {
+            const panel = document.getElementById('panelStatistikCarta');
+            const btn = document.getElementById('btnToggleStatistik');
+            const teksBtn = document.getElementById('teksBtnStatistik');
+            if (!panel || !btn) return;
+
+            paparanStatistikAktif = (typeof paksaKeadaan === 'boolean')
+                ? paksaKeadaan
+                : panel.classList.contains('hidden');
+
+            if (paparanStatistikAktif) {
+                panel.classList.remove('hidden');
+                teksBtn.innerText = 'Sembunyi Carta & Statistik (OFF)';
+                btn.classList.replace('bg-sky-600', 'bg-amber-600');
+                btn.classList.replace('hover:bg-sky-500', 'hover:bg-amber-500');
+                kemaskiniStatistikDanCarta();
+            } else {
+                panel.classList.add('hidden');
+                teksBtn.innerText = 'Papar Carta & Statistik (ON)';
+                btn.classList.replace('bg-amber-600', 'bg-sky-600');
+                btn.classList.replace('hover:bg-amber-500', 'hover:bg-sky-500');
+            }
+        }
+
+        function kiraRingkasanStatistik(senaraiRekod) {
+            const jumlah = senaraiRekod.length;
+            let disahkan = 0;
+            let menunggu = 0;
+            let baiki = 0;
+
+            senaraiRekod.forEach(r => {
+                const st = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+                if (st === 'DISAHKAN') disahkan++;
+                else if (st === 'BAIKI SEMULA') baiki++;
+                else menunggu++;
+            });
+
+            const pct = (n) => jumlah > 0 ? ((n / jumlah) * 100).toFixed(1) + '%' : '0%';
+            return {
+                jumlah,
+                disahkan,
+                menunggu,
+                baiki,
+                pctDisahkan: pct(disahkan),
+                pctMenunggu: pct(menunggu),
+                pctBaiki: pct(baiki)
+            };
+        }
+
+        function kiraTaburanDimensi(senaraiRekod, dimensi) {
+            const petaKiraan = {};
+            senaraiRekod.forEach(r => {
+                let kunci = 'TIADA MAKLUMAT';
+                if (dimensi === 'jabatan') {
+                    kunci = keHurufBesar(r.Jabatan || 'TIADA JABATAN');
+                } else if (dimensi === 'tahun') {
+                    kunci = keHurufBesar(r.Tahun || 'TIADA TAHUN');
+                } else if (dimensi === 'status') {
+                    kunci = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+                } else if (dimensi === 'bahasa') {
+                    kunci = keHurufBesar(r.Bahasa || 'TIADA BAHASA');
+                }
+                petaKiraan[kunci] = (petaKiraan[kunci] || 0) + 1;
+            });
+
+            let entri = Object.entries(petaKiraan);
+            if (dimensi === 'tahun') {
+                entri.sort((a, b) => a[0].localeCompare(b[0]));
+            } else {
+                entri.sort((a, b) => b[1] - a[1]);
+            }
+
+            const tajukPeta = {
+                'jabatan': 'TABURAN REKOD PENERBITAN MENGIKUT JABATAN',
+                'tahun': 'TABURAN REKOD PENERBITAN MENGIKUT TAHUN',
+                'status': 'TABURAN REKOD PENERBITAN MENGIKUT STATUS PENGESAHAN',
+                'bahasa': 'TABURAN REKOD PENERBITAN MENGIKUT BAHASA'
+            };
+
+            return {
+                tajuk: tajukPeta[dimensi] || 'TABURAN REKOD PENERBITAN',
+                labels: entri.map(e => e[0]),
+                values: entri.map(e => e[1])
+            };
+        }
+
+        function janaPaletWarnaCarta(labels, dimensi) {
+            if (dimensi === 'status') {
+                return labels.map(lbl => {
+                    if (lbl === 'DISAHKAN') return '#10b981';
+                    if (lbl === 'BAIKI SEMULA') return '#f43f5e';
+                    return '#f59e0b';
+                });
+            }
+            const palet = [
+                '#2563eb', '#4f46e5', '#0891b2', '#059669', '#d97706',
+                '#7c3aed', '#db2777', '#0284c7', '#65a30d', '#ea580c'
+            ];
+            return labels.map((_, idx) => palet[idx % palet.length]);
+        }
+
+        function kemaskiniStatistikDanCarta() {
+            const rekodSemasa = dataBercetak || [];
+            const ringkasan = kiraRingkasanStatistik(rekodSemasa);
+
+            // Kemaskini Kad KPI
+            document.getElementById('statJumlahRekod').innerText = ringkasan.jumlah;
+            document.getElementById('statDisahkan').innerText = ringkasan.disahkan;
+            document.getElementById('statPeratusDisahkan').innerText = ringkasan.pctDisahkan;
+            document.getElementById('statMenunggu').innerText = ringkasan.menunggu;
+            document.getElementById('statPeratusMenunggu').innerText = ringkasan.pctMenunggu;
+            document.getElementById('statBaiki').innerText = ringkasan.baiki;
+            document.getElementById('statPeratusBaiki').innerText = ringkasan.pctBaiki;
+
+            if (!paparanStatistikAktif) return;
+
+            const dimensi = document.getElementById('pilihDimensiCarta').value;
+            const taburan = kiraTaburanDimensi(rekodSemasa, dimensi);
+            const warnaBar = janaPaletWarnaCarta(taburan.labels, dimensi);
+
+            document.getElementById('tajukCartaInteraktif').innerText = taburan.tajuk;
+
+            // Kemaskini Senarai Ringkasan Pecahan Data di Sebelah Kanan
+            const bekasSenarai = document.getElementById('senaraiRingkasanStatistik');
+            bekasSenarai.innerHTML = '';
+            if (taburan.labels.length === 0) {
+                bekasSenarai.innerHTML = '<p class="text-gray-400 italic text-center py-8">Tiada data untuk dipaparkan.</p>';
+            } else {
+                taburan.labels.forEach((lbl, idx) => {
+                    const bil = taburan.values[idx];
+                    const peratus = ringkasan.jumlah > 0 ? ((bil / ringkasan.jumlah) * 100).toFixed(1) : 0;
+                    const warna = warnaBar[idx];
+                    bekasSenarai.insertAdjacentHTML('beforeend', `
+                        <div class="p-2.5 rounded-lg bg-gray-50 border border-gray-200 space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="font-bold text-gray-800 truncate" title="${lbl}">${lbl}</span>
+                                <span class="font-extrabold text-gray-900 shrink-0">${bil} <span class="text-[10px] font-semibold text-gray-500">(${peratus}%)</span></span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-1.5 overflow-hidden">
+                                <div class="h-1.5 rounded-full transition-all duration-300" style="width: ${peratus}%; background-color: ${warna};"></div>
+                            </div>
+                        </div>
+                    `);
+                });
+            }
+
+            // Render Carta Bar Interaktif
+            const ctx = document.getElementById('kanvasCartaInteraktif').getContext('2d');
+            if (cartaInteraktifObj) {
+                cartaInteraktifObj.destroy();
+            }
+
+            const nilaiMaks = taburan.values.length > 0 ? Math.max(...taburan.values) : 5;
+            cartaInteraktifObj = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: taburan.labels,
+                    datasets: [{
+                        label: 'Bilangan Rekod',
+                        data: taburan.values,
+                        backgroundColor: warnaBar,
+                        borderRadius: 6,
+                        maxBarThickness: 48
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#1e293b',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: function(context) {
+                                    const val = context.parsed.y || 0;
+                                    const pct = ringkasan.jumlah > 0 ? ((val / ringkasan.jumlah) * 100).toFixed(1) : 0;
+                                    return ` Bilangan: ${val} rekod (${pct}%)`;
+                                }
+                            }
+                        },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            color: '#1e293b',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (val) => val > 0 ? val : ''
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: Math.ceil(nilaiMaks * 1.18),
+                            ticks: { precision: 0, font: { size: 11 } },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 10, weight: 'bold' },
+                                maxRotation: 25,
+                                minRotation: 0
+                            },
+                            grid: { display: false }
+                        }
+                    }
                 }
             });
         }
@@ -1064,7 +1520,7 @@
         }
 
         // ==============================================================================
-        // FUNGSI KAWALAN MODAL LAPORAN INTERAKTIF (PDF & CSV)
+        // 🌟 FUNGSI KAWALAN MODAL PENJANA LAPORAN INTERAKTIF (PDF & CSV DINAMIK)
         // ==============================================================================
         function dapatkanDefinisiLajurLaporan() {
             const katSemasa = document.getElementById('kategoriPenerbitan').value;
@@ -1110,6 +1566,17 @@
             return [...lajurAsas, ...lajurKategori, ...lajurAkhir];
         }
 
+        function togolPilihanDimensiLaporan() {
+            const chk = document.getElementById('chkSertakanCarta');
+            const bekas = document.getElementById('bekasDimensiCartaLaporan');
+            if (!chk || !bekas) return;
+            if (chk.checked) {
+                bekas.classList.remove('hidden');
+            } else {
+                bekas.classList.add('hidden');
+            }
+        }
+
         function bukaModalLaporan() {
             const perananSemasa = (document.getElementById('perananPengguna').value || '').trim().toUpperCase();
             const perananSah = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)"];
@@ -1124,8 +1591,17 @@
             }
 
             document.getElementById('laporanKategoriLabel').innerText = document.getElementById('labelJadualKategori').innerText;
-            document.getElementById('laporanJumlahRekod').innerText = dataBercetak.length;
+            document.getElementById('carianRekodLaporan').value = '';
+            document.getElementById('tapisStatusRekodLaporan').value = '';
 
+            // Selaraskan dimensi carta laporan dengan pilihan carta semasa di dashboard
+            const dimSemasa = document.getElementById('pilihDimensiCarta');
+            if (dimSemasa) {
+                document.getElementById('dimensiCartaLaporan').value = dimSemasa.value;
+            }
+            togolPilihanDimensiLaporan();
+
+            // Jana pilihan lajur
             const bekasLajur = document.getElementById('senaraiPilihanLajur');
             const senaraiLajur = dapatkanDefinisiLajurLaporan();
             bekasLajur.innerHTML = '';
@@ -1139,6 +1615,45 @@
                 `);
             });
 
+            // Jana senarai rekod interaktif (Semua atau Sebahagian)
+            const bekasRekod = document.getElementById('senaraiRekodLaporan');
+            bekasRekod.innerHTML = '';
+
+            dataBercetak.forEach((row, idx) => {
+                const kodId = keHurufBesar(cariKunci(row, 'KOD_ID', 'Kod_ID', 'KOD ID'));
+                const tajuk = keHurufBesar(row.Tajuk);
+                const ketua = keHurufBesar(row.Ketua);
+                const jabatan = keHurufBesar(row.Jabatan);
+                const tahun = keHurufBesar(row.Tahun);
+                const status = keHurufBesar(row.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+
+                let badgeWarna = 'bg-amber-100 text-amber-800';
+                if (status === 'DISAHKAN') badgeWarna = 'bg-emerald-100 text-emerald-800';
+                else if (status === 'BAIKI SEMULA') badgeWarna = 'bg-rose-100 text-rose-800';
+
+                const teksCarian = `${kodId} ${tajuk} ${ketua} ${jabatan} ${tahun} ${status}`.toLowerCase();
+
+                bekasRekod.insertAdjacentHTML('beforeend', `
+                    <label data-carian="${teksCarian.replace(/"/g, '&quot;')}" data-status="${status}" class="item-rekod-laporan flex items-start gap-3 p-3 bg-white border border-gray-200 rounded-xl cursor-pointer transition hover:border-indigo-400 has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50/30">
+                        <input type="checkbox" name="rekodLaporan" value="${idx}" checked onchange="kemaskiniKaunterRekodLaporan()" class="mt-0.5 w-4 h-4 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] px-2 py-0.5 rounded font-mono font-bold uppercase">${kodId}</span>
+                                    <span class="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold uppercase">${jabatan} (${tahun})</span>
+                                </div>
+                                <span class="${badgeWarna} text-[10px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0">
+                                    ${status}
+                                </span>
+                            </div>
+                            <p class="text-xs font-bold text-gray-800 uppercase line-clamp-2 leading-snug">${idx + 1}. ${tajuk}</p>
+                            <p class="text-[11px] text-gray-500 uppercase mt-0.5 truncate">KETUA: ${ketua}</p>
+                        </div>
+                    </label>
+                `);
+            });
+
+            kemaskiniKaunterRekodLaporan();
             document.getElementById('modalLaporan').classList.remove('hidden');
         }
 
@@ -1152,10 +1667,134 @@
             });
         }
 
+        function tapisSenaraiRekodLaporan(selaraskanPilihan = false) {
+    const kata = (document.getElementById('carianRekodLaporan').value || '').trim().toLowerCase();
+    const statusTapis = (document.getElementById('tapisStatusRekodLaporan').value || '').trim().toUpperCase();
+
+    document.querySelectorAll('.item-rekod-laporan').forEach(el => {
+        const teks = el.getAttribute('data-carian') || '';
+        const st = el.getAttribute('data-status') || '';
+        const cb = el.querySelector('input[name="rekodLaporan"]');
+
+        const padanTeks = (kata === '' || teks.includes(kata));
+        const padanStatus = (statusTapis === '' || st === statusTapis);
+
+        if (padanTeks && padanStatus) {
+            el.classList.remove('hidden');
+            // Jika pengguna menukar dropdown status, tandakan rekod yang sepadan secara automatik
+            if (selaraskanPilihan && cb) cb.checked = true;
+        } else {
+            el.classList.add('hidden');
+            // Pastikan rekod di luar pilihan status/carian tidak dimasukkan dalam laporan
+            if (cb) cb.checked = false;
+        }
+    });
+
+    kemaskiniKaunterRekodLaporan();
+}
+
+        function pilihSemuaRekodLaporan(status) {
+            document.querySelectorAll('.item-rekod-laporan').forEach(el => {
+                if (!el.classList.contains('hidden')) {
+                    const cb = el.querySelector('input[name="rekodLaporan"]');
+                    if (cb) cb.checked = status;
+                }
+            });
+            kemaskiniKaunterRekodLaporan();
+        }
+
+        // 1. Kemaskini dalam kemaskiniKaunterRekodLaporan()
+function kemaskiniKaunterRekodLaporan() {
+    const jumlahSemua = dataBercetak.length;
+    const jumlahDipilih = document.querySelectorAll('input[name="rekodLaporan"]:checked').length;
+    const statusTapis = (document.getElementById('tapisStatusRekodLaporan').value || '').trim().toUpperCase();
+    const labelStatus = statusTapis ? ` (${statusTapis})` : ' (SEMUA STATUS)';
+
+    document.getElementById('laporanJumlahRekod').innerText = `${jumlahDipilih} / ${jumlahSemua}`;
+    document.getElementById('statusPilihanRekodLaporan').innerText = `${jumlahDipilih} daripada ${jumlahSemua} rekod dipilih${labelStatus}`;
+
+    const tiadaPilihan = (jumlahDipilih === 0);
+    document.getElementById('btnJanaCSV').disabled = tiadaPilihan;
+    document.getElementById('btnJanaPDF').disabled = tiadaPilihan;
+}
+
+// 2. Kemaskini baris teks pengepala PDF di dalam janaLaporanPDF()
+const statusDipilihTeks = (document.getElementById('tapisStatusRekodLaporan').value || 'SEMUA STATUS').toUpperCase();
+doc.text(
+    `DIJANA OLEH: ${perananSemasa}  |  STATUS: ${statusDipilihTeks}  |  TARIKH: ${tarikhJana}  |  REKOD: ${rekodLaporan.length}`,
+    marginKiriKanan + 4,
+    21.5
+);
+
+        function dapatkanRekodLaporanDipilih() {
+            const indeksDipilih = Array.from(document.querySelectorAll('input[name="rekodLaporan"]:checked'))
+                .map(cb => parseInt(cb.value, 10))
+                .filter(idx => !isNaN(idx) && dataBercetak[idx]);
+            return indeksDipilih.map(idx => dataBercetak[idx]);
+        }
+
         function dapatkanLajurDipilih() {
             const idsDipilih = Array.from(document.querySelectorAll('input[name="lajurLaporan"]:checked')).map(cb => cb.value);
             const semuaLajur = dapatkanDefinisiLajurLaporan();
             return semuaLajur.filter(l => idsDipilih.includes(l.id));
+        }
+
+        function janaImejCartaUntukPDF(senaraiRekod, dimensi) {
+            const kanvas = document.getElementById('kanvasCartaLaporanPDF');
+            const ctx = kanvas.getContext('2d');
+            const taburan = kiraTaburanDimensi(senaraiRekod, dimensi);
+            const warnaBar = janaPaletWarnaCarta(taburan.labels, dimensi);
+            const nilaiMaks = taburan.values.length > 0 ? Math.max(...taburan.values) : 5;
+
+            const cartaSementara = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: taburan.labels,
+                    datasets: [{
+                        label: 'Bilangan Rekod',
+                        data: taburan.values,
+                        backgroundColor: warnaBar,
+                        borderRadius: 6,
+                        maxBarThickness: 56
+                    }]
+                },
+                options: {
+                    responsive: false,
+                    animation: false,
+                    plugins: {
+                        legend: { display: false },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'end',
+                            color: '#0f172a',
+                            font: { weight: 'bold', size: 15 },
+                            formatter: (val) => val > 0 ? val : ''
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            suggestedMax: Math.ceil(nilaiMaks * 1.2),
+                            ticks: { precision: 0, font: { size: 13, weight: 'bold' }, color: '#334155' },
+                            grid: { color: '#e2e8f0' }
+                        },
+                        x: {
+                            ticks: {
+                                font: { size: 12, weight: 'bold' },
+                                color: '#1e293b',
+                                maxRotation: 20,
+                                minRotation: 0
+                            },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            cartaSementara.update('none');
+            const dataUrl = kanvas.toDataURL('image/png', 1.0);
+            cartaSementara.destroy();
+            return { dataUrl, tajuk: taburan.tajuk };
         }
 
         function janaLaporanPDF() {
@@ -1165,7 +1804,17 @@
                 return;
             }
 
+            const rekodLaporan = dapatkanRekodLaporanDipilih();
+            if (rekodLaporan.length === 0) {
+                alert("Sila pilih sekurang-kurangnya satu (1) rekod untuk dijana ke format PDF.");
+                return;
+            }
+
             const orientasi = document.querySelector('input[name="orientasiPdf"]:checked').value; // 'landscape' atau 'portrait'
+            const sertakanStatistik = document.getElementById('chkSertakanStatistik').checked;
+            const sertakanCarta = document.getElementById('chkSertakanCarta').checked;
+            const dimensiCarta = document.getElementById('dimensiCartaLaporan').value;
+
             const namaKategori = document.getElementById('labelJadualKategori').innerText.toUpperCase();
             const katSemasa = document.getElementById('kategoriPenerbitan').value.toUpperCase();
             const perananSemasa = document.getElementById('perananPengguna').value.toUpperCase();
@@ -1181,30 +1830,117 @@
             const pageWidth = doc.internal.pageSize.getWidth();
             const pageHeight = doc.internal.pageSize.getHeight();
             const marginKiriKanan = 10;
+            const lebarKandungan = pageWidth - (marginKiriKanan * 2);
 
-            // Pengepala Tajuk Laporan pada Halaman Pertama
+            // Jalur Pengepala Rasmi Halaman Pertama
+            doc.setFillColor(30, 58, 138);
+            doc.rect(marginKiriKanan, 10, lebarKandungan, 14, 'F');
+
             doc.setFont("helvetica", "bold");
-            doc.setFontSize(12);
-            doc.setTextColor(30, 58, 138);
-            doc.text(`LAPORAN REKOD PENERBITAN - ${namaKategori}`, marginKiriKanan, 14);
+            doc.setFontSize(11.5);
+            doc.setTextColor(255, 255, 255);
+            doc.text(`LAPORAN REKOD PENERBITAN - ${namaKategori}`, marginKiriKanan + 4, 16.5);
 
             doc.setFont("helvetica", "normal");
-            doc.setFontSize(8);
-            doc.setTextColor(80, 80, 80);
-            doc.text(`DIJANA OLEH: ${perananSemasa}  |  TARIKH JANAAN: ${tarikhJana}  |  JUMLAH REKOD: ${dataBercetak.length}`, marginKiriKanan, 19);
+            doc.setFontSize(7.5);
+            doc.setTextColor(219, 234, 254);
+            doc.text(`DIJANA OLEH: ${perananSemasa}  |  TARIKH JANAAN: ${tarikhJana}  |  REKOD DIPILIH: ${rekodLaporan.length}`, marginKiriKanan + 4, 21.5);
 
-            // Sediakan Header & Baris Data dalam HURUF BESAR
+            let posisiY = 28;
+
+            // 1. SUSUNAN RINGKASAN STATISTIK (JIKA DIPILIH)
+            if (sertakanStatistik) {
+                const stat = kiraRingkasanStatistik(rekodLaporan);
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                doc.setTextColor(30, 58, 138);
+                doc.text("RINGKASAN STATISTIK REKOD PENERBITAN", marginKiriKanan, posisiY);
+                posisiY += 2.5;
+
+                const kadStat = [
+                    { tajuk: "JUMLAH REKOD", nilai: `${stat.jumlah}`, sub: "REKOD DIPILIH", bg: [239, 246, 255], border: [191, 219, 254], teks: [29, 78, 216] },
+                    { tajuk: "DISAHKAN", nilai: `${stat.disahkan}`, sub: `${stat.pctDisahkan}`, bg: [236, 253, 245], border: [167, 243, 208], teks: [4, 120, 87] },
+                    { tajuk: "MENUNGGU SAH", nilai: `${stat.menunggu}`, sub: `${stat.pctMenunggu}`, bg: [255, 251, 235], border: [253, 230, 138], teks: [180, 83, 9] },
+                    { tajuk: "BAIKI SEMULA", nilai: `${stat.baiki}`, sub: `${stat.pctBaiki}`, bg: [255, 241, 242], border: [254, 205, 211], teks: [190, 18, 60] }
+                ];
+
+                const jarakKad = 3;
+                const lebarKad = (lebarKandungan - (jarakKad * 3)) / 4;
+                const tinggiKad = 16;
+
+                kadStat.forEach((k, i) => {
+                    const xKad = marginKiriKanan + (i * (lebarKad + jarakKad));
+                    doc.setFillColor(...k.bg);
+                    doc.setDrawColor(...k.border);
+                    doc.setLineWidth(0.3);
+                    doc.roundedRect(xKad, posisiY, lebarKad, tinggiKad, 1.5, 1.5, 'FD');
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(6.8);
+                    doc.setTextColor(100, 116, 139);
+                    doc.text(k.tajuk, xKad + 3, posisiY + 4.5);
+
+                    doc.setFontSize(12);
+                    doc.setTextColor(...k.teks);
+                    doc.text(k.nilai, xKad + 3, posisiY + 10.5);
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(6.8);
+                    doc.text(k.sub, xKad + 3, posisiY + 14.3);
+                });
+
+                posisiY += tinggiKad + 5;
+            }
+
+            // 2. SUSUNAN CARTA BAR VISUAL (JIKA DIPILIH)
+            if (sertakanCarta) {
+                const hasilCarta = janaImejCartaUntukPDF(rekodLaporan, dimensiCarta);
+                const tinggiKotakCarta = orientasi === 'landscape' ? 66 : 62;
+
+                // Semak jika ruang baki tidak mencukupi
+                if (posisiY + tinggiKotakCarta > pageHeight - 25) {
+                    doc.addPage();
+                    posisiY = 14;
+                }
+
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.3);
+                doc.roundedRect(marginKiriKanan, posisiY, lebarKandungan, tinggiKotakCarta, 1.5, 1.5, 'FD');
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(8.5);
+                doc.setTextColor(30, 58, 138);
+                doc.text(hasilCarta.tajuk, marginKiriKanan + 3, posisiY + 5.5);
+
+                const lebarImej = lebarKandungan - 6;
+                const tinggiImej = tinggiKotakCarta - 9;
+                doc.addImage(hasilCarta.dataUrl, 'PNG', marginKiriKanan + 3, posisiY + 7.5, lebarImej, tinggiImej);
+
+                posisiY += tinggiKotakCarta + 5;
+            }
+
+            // 3. SUSUNAN JADUAL SENARAI REKOD TERPERINCI
+            if (posisiY > pageHeight - 38) {
+                doc.addPage();
+                posisiY = 14;
+            }
+
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(9);
+            doc.setTextColor(30, 58, 138);
+            doc.text("SENARAI TERPERINCI REKOD PENERBITAN", marginKiriKanan, posisiY);
+            posisiY += 2.5;
+
             const head = [lajurDipilih.map(l => l.label.toUpperCase())];
-            const body = dataBercetak.map((row, idx) => {
+            const body = rekodLaporan.map((row, idx) => {
                 return lajurDipilih.map(l => keHurufBesar(l.getVal(row, idx)));
             });
 
-            // Laraskan saiz fon secara pintar mengikut orientasi & bilangan lajur supaya kemas
             let fontSizeJadual = orientasi === 'landscape' ? 7.5 : 7;
             if (lajurDipilih.length >= 10) fontSizeJadual = 6.2;
             else if (lajurDipilih.length >= 8 && orientasi === 'portrait') fontSizeJadual = 6;
 
-            // Konfigurasi Lebar Khusus untuk lajur tertentu agar susunan seimbang
             let columnStyles = {};
             lajurDipilih.forEach((l, idx) => {
                 if (l.id === 'bil') columnStyles[idx] = { cellWidth: 10, halign: 'center' };
@@ -1215,7 +1951,7 @@
             doc.autoTable({
                 head: head,
                 body: body,
-                startY: 23,
+                startY: posisiY,
                 margin: { top: 14, right: marginKiriKanan, bottom: 14, left: marginKiriKanan },
                 theme: 'grid',
                 showHead: 'everyPage',      // Pastikan nama lajur dipaparkan pada setiap muka surat baharu
@@ -1243,7 +1979,6 @@
                 },
                 columnStyles: columnStyles,
                 didDrawPage: function (data) {
-                    // Footer nombor halaman pada setiap muka surat
                     const pageCount = doc.internal.getNumberOfPages();
                     doc.setFont("helvetica", "normal");
                     doc.setFontSize(7.5);
@@ -1273,6 +2008,12 @@
                 return;
             }
 
+            const rekodLaporan = dapatkanRekodLaporanDipilih();
+            if (rekodLaporan.length === 0) {
+                alert("Sila pilih sekurang-kurangnya satu (1) rekod untuk dijana ke format CSV.");
+                return;
+            }
+
             const katSemasa = document.getElementById('kategoriPenerbitan').value.toUpperCase();
             const escapeCSV = (teks) => {
                 const str = keHurufBesar(teks).replace(/\r?\n/g, ' ; ');
@@ -1280,7 +2021,7 @@
             };
 
             const barisHeader = lajurDipilih.map(l => escapeCSV(l.label)).join(',');
-            const barisData = dataBercetak.map((row, idx) => {
+            const barisData = rekodLaporan.map((row, idx) => {
                 return lajurDipilih.map(l => escapeCSV(l.getVal(row, idx))).join(',');
             });
 
@@ -1633,7 +2374,7 @@
             togolPaparanBorang(bukaBorang);
         }
 
-        // 🌟 KEMAS KINI LOGIK TAPIS JADUAL & SUSUNAN STATUS
+        // 🌟 KEMAS KINI LOGIK TAPIS JADUAL, SUSUNAN STATUS & STATISTIK/CARTA
         function tapisJadual() {
             halamanSemasa = 1; 
             const kataKunci = document.getElementById('inputCarian').value.toLowerCase();
@@ -1664,6 +2405,7 @@
             dataBercetak = susunIkutKeutamaanStatus(hasilTapisan);
 
             paparJadual(dataBercetak);
+            kemaskiniStatistikDanCarta();
         }
 
         function tukarFailKeBase64(file) {
@@ -1676,15 +2418,127 @@
         }
 
         // ==============================================================================
-        // 🌟 FUNGSI-FUNGSI PENGENDALIAN MODAL & PROSES GABUNG PDF / ZIP DOKUMEN
+        // 🌟 FUNGSI-FUNGSI PENGENDALIAN MODAL INTERAKTIF & PROSES GABUNG PDF / ZIP DOKUMEN
         // ==============================================================================
+        function kumpulRekodLayakMuatTurun() {
+            const hasil = [];
+            (dataBercetak || []).forEach(row => {
+                if ((row.Status_Pengesahan || '').toString().trim().toUpperCase() === 'DISAHKAN') {
+                    const u1 = cariKunci(row, 'Url_Fail1', 'URL_Fail1', 'Fail_1');
+                    const u2 = cariKunci(row, 'Url_Fail2', 'URL_Fail2', 'Fail_2');
+                    const kodIdSebenar = cariKunci(row, 'KOD_ID', 'Kod_ID', 'KOD ID') || 'TIADA_ID';
+                    const tahunSemasa = row.Tahun || 'Tiada_Tahun';
+                    const jabatanSemasa = row.Jabatan || 'Tiada_Jabatan';
+
+                    if (u1 || u2) {
+                        const icBersih = (row.IC_Ketua || 'TIADA_IC').toString().replace(/[^0-9]/g, '');
+                        hasil.push({
+                            id: String(row.Row_Index),
+                            kodId: String(kodIdSebenar),
+                            icKetua: icBersih,
+                            tajuk: row.Tajuk || 'Dokumen',
+                            ketua: row.Ketua || '-',
+                            tahun: String(tahunSemasa),
+                            jabatan: String(jabatanSemasa),
+                            fail1: u1,
+                            fail2: u2,
+                            bilFail: (u1 ? 1 : 0) + (u2 ? 1 : 0)
+                        });
+                    }
+                }
+            });
+            return hasil;
+        }
+
         function bukaModalMuatTurun() {
+            senaraiRekodLayakMuatTurun = kumpulRekodLayakMuatTurun();
+
+            if (senaraiRekodLayakMuatTurun.length === 0) {
+                alert("Tiada fail dokumen PDF berstatus 'DISAHKAN' ditemui untuk dimuat turun dalam saringan paparan ini.");
+                return;
+            }
+
+            document.getElementById('muatTurunKategoriLabel').innerText = document.getElementById('labelJadualKategori').innerText;
+            document.getElementById('carianRekodMuatTurun').value = '';
+            document.getElementById('bekasStatusMuatTurun').classList.add('hidden');
+            document.getElementById('barKemajuanMuatTurun').style.width = '0%';
+            document.getElementById('peratusProsesMuatTurun').innerText = '0%';
+
+            const bekasSenarai = document.getElementById('senaraiRekodMuatTurun');
+            bekasSenarai.innerHTML = '';
+
+            senaraiRekodLayakMuatTurun.forEach((rekod, idx) => {
+                const teksCarian = `${rekod.kodId} ${rekod.tajuk} ${rekod.ketua} ${rekod.jabatan} ${rekod.tahun}`.toLowerCase();
+                bekasSenarai.insertAdjacentHTML('beforeend', `
+                    <label data-carian="${teksCarian.replace(/"/g, '&quot;')}" class="item-rekod-muat-turun flex items-start gap-3 p-3 bg-white border border-gray-200 rounded-xl cursor-pointer transition hover:border-emerald-400 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-50/30">
+                        <input type="checkbox" name="rekodMuatTurun" value="${rekod.id}" checked onchange="kemaskiniKaunterMuatTurun()" class="mt-0.5 w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500 shrink-0">
+                        <div class="flex-1 min-w-0">
+                            <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="bg-purple-100 text-purple-800 text-[10px] px-2 py-0.5 rounded font-mono font-bold uppercase">${keHurufBesar(rekod.kodId)}</span>
+                                    <span class="bg-gray-100 text-gray-700 text-[10px] px-2 py-0.5 rounded font-semibold uppercase">${keHurufBesar(rekod.jabatan)} (${keHurufBesar(rekod.tahun)})</span>
+                                </div>
+                                <span class="bg-emerald-100 text-emerald-800 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase shrink-0">
+                                    📄 ${rekod.bilFail} FAIL PDF
+                                </span>
+                            </div>
+                            <p class="text-xs font-bold text-gray-800 uppercase line-clamp-2 leading-snug">${idx + 1}. ${keHurufBesar(rekod.tajuk)}</p>
+                            <p class="text-[11px] text-gray-500 uppercase mt-0.5 truncate">KETUA: ${keHurufBesar(rekod.ketua)}</p>
+                        </div>
+                    </label>
+                `);
+            });
+
+            kemaskiniKaunterMuatTurun();
             document.getElementById('modalMuatTurun').classList.remove('hidden');
-            document.getElementById('statusProsesMuatTurun').classList.add('hidden');
         }
 
         function tutupModalMuatTurun() {
             document.getElementById('modalMuatTurun').classList.add('hidden');
+        }
+
+        function tapisSenaraiRekodMuatTurun() {
+            const kata = (document.getElementById('carianRekodMuatTurun').value || '').trim().toLowerCase();
+            document.querySelectorAll('.item-rekod-muat-turun').forEach(el => {
+                const teks = el.getAttribute('data-carian') || '';
+                if (kata === '' || teks.includes(kata)) {
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
+            });
+        }
+
+        function pilihSemuaRekodMuatTurun(status) {
+            document.querySelectorAll('.item-rekod-muat-turun').forEach(el => {
+                if (!el.classList.contains('hidden')) {
+                    const cb = el.querySelector('input[name="rekodMuatTurun"]');
+                    if (cb) cb.checked = status;
+                }
+            });
+            kemaskiniKaunterMuatTurun();
+        }
+
+        function kemaskiniKaunterMuatTurun() {
+            const jumlahSemua = senaraiRekodLayakMuatTurun.length;
+            const idsDipilih = new Set(
+                Array.from(document.querySelectorAll('input[name="rekodMuatTurun"]:checked')).map(cb => cb.value)
+            );
+            const rekodDipilih = senaraiRekodLayakMuatTurun.filter(r => idsDipilih.has(r.id));
+            const jumlahFail = rekodDipilih.reduce((sum, r) => sum + r.bilFail, 0);
+
+            document.getElementById('kaunterRekodMuatTurun').innerText = `${rekodDipilih.length} / ${jumlahSemua} rekod (${jumlahFail} fail)`;
+            document.getElementById('badgeJumlahMuatTurun').innerText = rekodDipilih.length;
+            document.getElementById('btnProsesDownload').disabled = (rekodDipilih.length === 0);
+        }
+
+        function kemaskiniBarKemajuanMuatTurun(peratus, teksStatus) {
+            const bekas = document.getElementById('bekasStatusMuatTurun');
+            bekas.classList.remove('hidden');
+            document.getElementById('statusProsesMuatTurun').innerText = teksStatus;
+            const p = Math.min(100, Math.max(0, Math.round(peratus)));
+            document.getElementById('peratusProsesMuatTurun').innerText = `${p}%`;
+            document.getElementById('barKemajuanMuatTurun').style.width = `${p}%`;
         }
 
         async function fetchDenganProxy(url) {
@@ -1724,7 +2578,6 @@
         async function kendalikanProsesMuatTurun() {
             const katSemasa = document.getElementById('kategoriPenerbitan').value;
             const pilihanFormat = document.querySelector('input[name="formatMuatTurun"]:checked').value;
-            const statusElem = document.getElementById('statusProsesMuatTurun');
             const btnProses = document.getElementById('btnProsesDownload');
 
             let namaFolderTab = "Penerbitan_Lain";
@@ -1732,59 +2585,29 @@
             else if (katSemasa === 'prosiding') namaFolderTab = "Artikel_dan_Prosiding";
             else if (katSemasa === 'umum') namaFolderTab = "Penerbitan_Umum";
 
-            let senaraiRekod = [];
-            dataBercetak.forEach(row => {
-                if ((row.Status_Pengesahan || '').toString().trim().toUpperCase() === 'DISAHKAN') {
-                    const cariKunciLajur = (obj, ...kunci) => {
-                        for (let k of kunci) {
-                            if (obj[k]) return obj[k];
-                            const lowK = k.toLowerCase();
-                            const foundKey = Object.keys(obj).find(key => key.toLowerCase() === lowK);
-                            if (foundKey && obj[foundKey]) return obj[foundKey];
-                        }
-                        return null;
-                    };
-
-                    const u1 = cariKunciLajur(row, 'Url_Fail1', 'URL_Fail1', 'Fail_1');
-                    const u2 = cariKunciLajur(row, 'Url_Fail2', 'URL_Fail2', 'Fail_2');
-                    const kodIdSebenar = cariKunciLajur(row, 'KOD_ID', 'Kod_ID', 'KOD ID') || 'TIADA_ID';
-                    const tahunSemasa = row.Tahun || 'Tiada_Tahun';
-                    const jabatanSemasa = row.Jabatan || 'Tiada_Jabatan';
-
-                    if (u1 || u2) {
-                        const icBersih = (row.IC_Ketua || 'TIADA_IC').toString().replace(/[^0-9]/g, '');
-                        senaraiRekod.push({
-                            id: row.Row_Index,
-                            kodId: kodIdSebenar,
-                            icKetua: icBersih,
-                            tajuk: row.Tajuk || 'Dokumen',
-                            tahun: tahunSemasa,
-                            jabatan: jabatanSemasa,
-                            fail1: u1,
-                            fail2: u2
-                        });
-                    }
-                }
-            });
+            const idsDipilih = new Set(
+                Array.from(document.querySelectorAll('input[name="rekodMuatTurun"]:checked')).map(cb => cb.value)
+            );
+            const senaraiRekod = senaraiRekodLayakMuatTurun.filter(r => idsDipilih.has(r.id));
 
             if (senaraiRekod.length === 0) {
-                alert("Tiada fail dokumen PDF berstatus 'DISAHKAN' ditemui untuk dimuat turun dalam saringan paparan ini.");
+                alert("Sila pilih sekurang-kurangnya satu (1) rekod untuk dimuat turun.");
                 return;
             }
 
-            statusElem.classList.remove('hidden');
-            statusElem.innerText = "Memulakan proses muat turun... ⏳";
+            kemaskiniBarKemajuanMuatTurun(5, "Memulakan proses muat turun... ⏳");
             btnProses.disabled = true;
 
             try {
                 if (pilihanFormat === "2") {
-                    statusElem.innerText = "Menyediakan pembungkusan ZIP untuk PDF gabungan... ⏳";
+                    kemaskiniBarKemajuanMuatTurun(10, "Menyediakan pembungkusan ZIP untuk PDF gabungan... ⏳");
                     const zip = new JSZip();
                     let failDimuat = 0;
 
                     for (let i = 0; i < senaraiRekod.length; i++) {
                         const rekod = senaraiRekod[i];
-                        statusElem.innerText = `Memproses gabungan untuk rekod (${i + 1}/${senaraiRekod.length})... ⏳`;
+                        const peratusSemasa = 10 + ((i / senaraiRekod.length) * 80);
+                        kemaskiniBarKemajuanMuatTurun(peratusSemasa, `Menggabung PDF rekod (${i + 1}/${senaraiRekod.length})... ⏳`);
                         
                         try {
                             const mergedPdf = await PDFLib.PDFDocument.create();
@@ -1822,19 +2645,20 @@
                         return;
                     }
 
-                    statusElem.innerText = "Menjana fail ZIP... ⏳";
+                    kemaskiniBarKemajuanMuatTurun(95, "Menjana fail ZIP... ⏳");
                     const zipContent = await zip.generateAsync({ type: "blob" });
                     saveAs(zipContent, `Dokumen_Penerbitan_${katSemasa.toUpperCase()}_Gabungan.zip`);
-                    statusElem.innerText = "✅ Muat turun ZIP selesai!";
+                    kemaskiniBarKemajuanMuatTurun(100, `✅ Muat turun ZIP selesai (${failDimuat} rekod)!`);
 
                 } else {
-                    statusElem.innerText = "Menyediakan pembungkusan ZIP... ⏳";
+                    kemaskiniBarKemajuanMuatTurun(10, "Menyediakan pembungkusan ZIP fail asal... ⏳");
                     const zip = new JSZip();
                     let failDimuat = 0;
 
                     for (let i = 0; i < senaraiRekod.length; i++) {
                         const rekod = senaraiRekod[i];
-                        statusElem.innerText = `Memuat turun fail rekod (${i + 1}/${senaraiRekod.length})... ⏳`;
+                        const peratusSemasa = 10 + ((i / senaraiRekod.length) * 80);
+                        kemaskiniBarKemajuanMuatTurun(peratusSemasa, `Memuat turun fail rekod (${i + 1}/${senaraiRekod.length})... ⏳`);
                         
                         const prosesFailAsal = async (urlFail, nomborFail) => {
                             if (!urlFail) return;
@@ -1862,10 +2686,10 @@
                         return;
                     }
 
-                    statusElem.innerText = "Menjana fail ZIP... ⏳";
+                    kemaskiniBarKemajuanMuatTurun(95, "Menjana fail ZIP... ⏳");
                     const zipContent = await zip.generateAsync({ type: "blob" });
                     saveAs(zipContent, `Dokumen_Penerbitan_${katSemasa.toUpperCase()}_Asal.zip`);
-                    statusElem.innerText = "✅ Muat turun ZIP selesai!";
+                    kemaskiniBarKemajuanMuatTurun(100, `✅ Muat turun ZIP selesai (${failDimuat} fail)!`);
                 }
 
                 setTimeout(() => {
@@ -1876,7 +2700,7 @@
                 console.error("Ralat muat turun:", errGlobal);
                 alert("Berlaku ralat semasa memproses fail muat turun.");
             } finally {
-                btnProses.disabled = false;
+                kemaskiniKaunterMuatTurun();
             }
         }
 
