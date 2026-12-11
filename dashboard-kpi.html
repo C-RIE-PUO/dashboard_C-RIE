@@ -16,25 +16,27 @@
     <!-- Pustaka untuk mencetuskan arahan Muat Turun -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
     <script>
-        // Pulihkan sesi dari localStorage jika tab baharu dibuka
-    if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
-        sessionStorage.setItem("userLulus", localStorage.getItem("userLulus"));
-        sessionStorage.setItem("namaPengguna", localStorage.getItem("namaPengguna") || "Pengguna");
-        sessionStorage.setItem("peranan", localStorage.getItem("peranan") || "STAF");
-        sessionStorage.setItem("jabatan", localStorage.getItem("jabatan") || "");
-    }
+        const KUNCI_SESI = ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"];
 
-    // Semakan sesi log masuk
-    if (sessionStorage.getItem("userLulus") !== "YA") {
-        alert("Akses ditolak! Sila log masuk terlebih dahulu.");
-        window.location.href = "login.html"; 
-    } else {
-        // Pastikan localStorage sentiasa selari dengan sesi aktif semasa
-        localStorage.setItem("userLulus", "YA");
-        localStorage.setItem("namaPengguna", sessionStorage.getItem("namaPengguna") || "Pengguna");
-        localStorage.setItem("peranan", sessionStorage.getItem("peranan") || "STAF");
-        localStorage.setItem("jabatan", sessionStorage.getItem("jabatan") || "");
-    }
+        // Pulihkan sesi dari localStorage jika tab baharu dibuka
+        if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
+            KUNCI_SESI.forEach(kunci => {
+                const nilai = localStorage.getItem(kunci);
+                if (nilai !== null) sessionStorage.setItem(kunci, nilai);
+            });
+        }
+
+        // Semakan sesi log masuk
+        if (sessionStorage.getItem("userLulus") !== "YA") {
+            alert("Akses ditolak! Sila log masuk terlebih dahulu.");
+            window.location.href = "login.html"; 
+        } else {
+            // Pastikan localStorage sentiasa selari dengan sesi aktif semasa
+            KUNCI_SESI.forEach(kunci => {
+                const nilai = sessionStorage.getItem(kunci);
+                if (nilai !== null) localStorage.setItem(kunci, nilai);
+            });
+        }
     </script>
 </head>
 <body class="bg-gray-100 p-4 md:p-6 font-sans text-gray-800 relative">
@@ -3108,15 +3110,14 @@
         }
 
         function logKeluar() { 
-    if(confirm("Adakah anda pasti mahu log keluar?")) {
-        sessionStorage.clear();
-        localStorage.removeItem("userLulus");
-        localStorage.removeItem("namaPengguna");
-        localStorage.removeItem("peranan");
-        localStorage.removeItem("jabatan");
-        window.location.href = "login.html"; 
-    }
-}
+            if(confirm("Adakah anda pasti mahu log keluar?")) {
+                sessionStorage.clear();
+                ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"].forEach(kunci => {
+                    localStorage.removeItem(kunci);
+                });
+                window.location.href = "login.html"; 
+            }
+        }
 
         window.onload = async function() {
             await Promise.all([muatSenaraiSistem(), muatSasaranJabatanInovasi()]);

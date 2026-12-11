@@ -8,18 +8,18 @@
 	
 	<script src="https://cdn.tailwindcss.com"></script>
     <script>
-       // Pulihkan sesi dari localStorage jika sessionStorage kosong (contoh: buka di tab baharu)
-    if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
-        sessionStorage.setItem("userLulus", localStorage.getItem("userLulus"));
-        sessionStorage.setItem("namaPengguna", localStorage.getItem("namaPengguna") || "Pengguna");
-        sessionStorage.setItem("peranan", localStorage.getItem("peranan") || "STAF");
-        sessionStorage.setItem("jabatan", localStorage.getItem("jabatan") || "");
-    }
+        // Pulihkan sesi dari localStorage jika sessionStorage kosong (contoh: buka di tab baharu)
+        if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
+            ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"].forEach(kunci => {
+                const nilai = localStorage.getItem(kunci);
+                if (nilai !== null) sessionStorage.setItem(kunci, nilai);
+            });
+        }
 
-    if (sessionStorage.getItem("userLulus") !== "YA") {
-        alert("Akses ditolak! Sila log masuk terlebih dahulu.");
-        window.location.href = "login.html"; 
-    }
+        if (sessionStorage.getItem("userLulus") !== "YA") {
+            alert("Akses ditolak! Sila log masuk terlebih dahulu.");
+            window.location.href = "login.html";
+        }
     </script>
     <style>
         /* Custom print styling supaya nampak kemas jika di-print */
@@ -35,7 +35,7 @@
 <div class="max-w-5xl w-full bg-white rounded-xl shadow-xl overflow-hidden border border-gray-200 print-border relative">
 
 <div class="bg-gray-50 px-6 py-4 border-b border-gray-200 no-print flex flex-col md:flex-row justify-between items-center gap-4">
-    <a href="dashboard-kpi.html" target="_parent" class="inline-flex items-center gap-2 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-bold transition shadow-sm text-sm">
+    <a href="dashboard-kpi.html" onclick="kembaliKeDashboard(event)" class="inline-flex items-center gap-2 bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded-lg font-bold transition shadow-sm text-sm">
         &larr; Kembali ke Dashboard KPI
     </a>
 
@@ -401,6 +401,21 @@
             sessionStorage.setItem("bukaModPukal", "YA");
             window.location.href = "tambah-kpi.html";
         }
+		
+		function kembaliKeDashboard(e) {
+            if (sessionStorage.getItem("userLulus") === "YA") {
+                ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"].forEach(kunci => {
+                    const nilai = sessionStorage.getItem(kunci);
+                    if (nilai !== null) localStorage.setItem(kunci, nilai);
+                });
+            }
+
+            // Jika halaman sebelum ini adalah dashboard-kpi.html, guna history.back() untuk kekalkan state asal
+            if (document.referrer && document.referrer.includes("dashboard-kpi")) {
+                e.preventDefault();
+                window.history.back();
+            }
+        }	
 
         function hantarBorang(e) {
             e.preventDefault(); 
@@ -667,7 +682,7 @@ function tetapkanTahunDanSukuan() {
         });
 }
 
-		
+	 
 		
 		
     </script>
