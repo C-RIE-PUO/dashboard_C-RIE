@@ -264,6 +264,13 @@
         // -------------------------------------------------------------
         // FUNGSI 1: LOG MASUK
         // -------------------------------------------------------------
+        function simpanSesiPengguna(dataSesi) {
+            Object.keys(dataSesi).forEach(kunci => {
+                sessionStorage.setItem(kunci, dataSesi[kunci]);
+                localStorage.setItem(kunci, dataSesi[kunci]);
+            });
+        }
+
         document.getElementById('borangLogin').addEventListener('submit', function(e) {
             e.preventDefault();
             const btn = document.getElementById('btnSubmit');
@@ -281,12 +288,16 @@
                 mesej.innerText = 'Log Masuk Akses Umum Berjaya! Mengalih hala...';
                 mesej.classList.remove('hidden');
                 
-                sessionStorage.setItem("userLulus", "YA");
-                sessionStorage.setItem("namaPengguna", "STAF " + jabatanDipilih);
-                sessionStorage.setItem("peranan", "STAF");
-                sessionStorage.setItem("jabatan", jabatanDipilih);
-                sessionStorage.setItem("bahagian", "");
-                sessionStorage.setItem("no_ic", "");
+                simpanSesiPengguna({
+                    userLulus: "YA",
+                    namaPengguna: "STAF " + jabatanDipilih,
+                    peranan: "STAF",
+                    jabatan: jabatanDipilih,
+                    bahagian: "",
+                    no_ic: "",
+                    sesi_semasa: "",
+                    tahun_semasa: ""
+                });
 
                 setTimeout(() => { window.location.href = "paparan.html"; }, 1000);
                 return;
@@ -312,14 +323,16 @@
                     mesej.innerText = 'Log Masuk Berjaya! Sesi: ' + (data.sesi || '-') + ' (' + (data.tahun || '-') + ')';
                     mesej.classList.remove('hidden');
                     
-                    sessionStorage.setItem("userLulus", "YA");
-                    sessionStorage.setItem("namaPengguna", data.nama);
-                    sessionStorage.setItem("peranan", data.peranan);
-                    sessionStorage.setItem("jabatan", data.jabatan); // Akan terus simpan nama penuh JABATAN KEJURUTERAAN AWAM (JKA)
-                    sessionStorage.setItem("bahagian", data.bahagian || "");
-                    sessionStorage.setItem("no_ic", document.getElementById('no_ic').value);
-                    sessionStorage.setItem("sesi_semasa", data.sesi || "");
-                    sessionStorage.setItem("tahun_semasa", data.tahun || "");
+                    simpanSesiPengguna({
+                        userLulus: "YA",
+                        namaPengguna: data.nama,
+                        peranan: data.peranan,
+                        jabatan: data.jabatan, // Akan terus simpan nama penuh JABATAN KEJURUTERAAN AWAM (JKA)
+                        bahagian: data.bahagian || "",
+                        no_ic: document.getElementById('no_ic').value,
+                        sesi_semasa: data.sesi || "",
+                        tahun_semasa: data.tahun || ""
+                    });
 
                     setTimeout(() => { window.location.href = "paparan.html"; }, 1000);
                 } 
@@ -357,9 +370,8 @@
                             // Sembunyikan mesej ralat
                             mesej.classList.add('hidden');
                             mesej.innerText = '';
-                        }, 5000); // 5000 milisaat = 5 saat (Boleh tukar ke 3000 jika nak 3 saat)
+                        }, 5000);
                     }
-                    // ---------------------------------------------------------------------------------------
                 }
             })
             .catch(error => {

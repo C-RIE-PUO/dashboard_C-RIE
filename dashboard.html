@@ -13,11 +13,25 @@
 	<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
 
     <script>
-        // HALANG AKSES JIKA BELUM LOGIN
-        if (sessionStorage.getItem("userLulus") !== "YA") {
-            alert("Akses ditolak! Sila log masuk terlebih dahulu.");
-            window.location.href = "login.html"; 
-        }
+        // Pulihkan sesi dari localStorage jika tab baharu dibuka
+    if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
+        sessionStorage.setItem("userLulus", localStorage.getItem("userLulus"));
+        sessionStorage.setItem("namaPengguna", localStorage.getItem("namaPengguna") || "Pengguna");
+        sessionStorage.setItem("peranan", localStorage.getItem("peranan") || "STAF");
+        sessionStorage.setItem("jabatan", localStorage.getItem("jabatan") || "");
+    }
+
+    // Semakan sesi log masuk
+    if (sessionStorage.getItem("userLulus") !== "YA") {
+        alert("Akses ditolak! Sila log masuk terlebih dahulu.");
+        window.location.href = "login.html"; 
+    } else {
+        // Pastikan localStorage sentiasa selari dengan sesi aktif semasa
+        localStorage.setItem("userLulus", "YA");
+        localStorage.setItem("namaPengguna", sessionStorage.getItem("namaPengguna") || "Pengguna");
+        localStorage.setItem("peranan", sessionStorage.getItem("peranan") || "STAF");
+        localStorage.setItem("jabatan", sessionStorage.getItem("jabatan") || "");
+    }
     </script>
 </head>
 <body class="bg-gray-100 p-4 md:p-6 font-sans">
@@ -3571,10 +3585,16 @@
             }
         }
 
-        function logKeluar() {
-            sessionStorage.clear();
-            window.location.href = "login.html";
-        }
+        function logKeluar() { 
+    if(confirm("Adakah anda pasti mahu log keluar?")) {
+        sessionStorage.clear();
+        localStorage.removeItem("userLulus");
+        localStorage.removeItem("namaPengguna");
+        localStorage.removeItem("peranan");
+        localStorage.removeItem("jabatan");
+        window.location.href = "login.html"; 
+    }
+}
 
         window.onload = ambilData;
 		
