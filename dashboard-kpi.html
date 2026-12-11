@@ -394,39 +394,159 @@
     </div>
 </div>
 
-<!-- 🌟 MODAL PILIHAN FORMAT MUAT TURUN ZIP 🌟 -->
-<div id="modalPilihanDownload" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-lg w-full shadow-2xl border border-gray-100 transition-all">
-        <div class="flex items-center gap-3 mb-2">
-            <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
-                <span class="text-2xl">📥</span>
+<!-- 🌟 MODAL INTERAKTIF PILIHAN FORMAT, REKOD & PROGRESS MUAT TURUN ZIP 🌟 -->
+<div id="modalPilihanDownload" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex justify-center items-center z-50 p-4 transition-opacity">
+    <div class="bg-white rounded-2xl p-6 max-w-2xl w-full shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto space-y-5">
+        
+        <!-- Header Modal -->
+        <div class="flex justify-between items-center border-b border-slate-200 pb-3.5">
+            <div class="flex items-center gap-3">
+                <div id="ikonHeaderModalZip" class="w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shadow-xs transition-all">🗜️</div>
+                <div>
+                    <h2 id="tajukHeaderModalZip" class="text-lg font-extrabold text-slate-900">Pilihan Format & Rekod Fail Bukti</h2>
+                    <p id="subtajukHeaderModalZip" class="text-xs text-slate-500">Pilih format susunan fail dan rekod produk inovasi disahkan untuk dimuat turun.</p>
+                </div>
             </div>
-            <h2 class="text-xl font-bold text-gray-800">Pilihan Format Muat Turun</h2>
-        </div>
-        
-        <p class="text-sm text-gray-500 mb-5">Sila pilih format susunan fail di dalam fail ZIP:</p>
-        
-        <div class="space-y-3 mb-6">
-            <label class="flex items-start p-4 border-2 border-blue-500 bg-blue-50/40 rounded-xl cursor-pointer transition hover:bg-blue-50 group">
-                <input type="radio" name="pilihanZipFormat" value="1" checked class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500">
-                <div class="ml-3">
-                    <span class="block font-bold text-gray-800 group-hover:text-blue-700">1. Tanpa Gabung (Asal)</span>
-                    <span class="block text-xs text-gray-500 mt-1">Fail bukti akan dimuat turun dalam keadaan asal berasingan tanpa dicantumkan.</span>
-                </div>
-            </label>
-
-            <label class="flex items-start p-4 border-2 border-gray-200 rounded-xl cursor-pointer transition hover:bg-gray-50 group">
-                <input type="radio" name="pilihanZipFormat" value="2" class="mt-1 w-4 h-4 text-blue-600 focus:ring-blue-500">
-                <div class="ml-3">
-                    <span class="block font-bold text-gray-800 group-hover:text-blue-700">2. Merge PDF (Gabung)</span>
-                    <span class="block text-xs text-gray-500 mt-1">Kesemua fail bukti bagi setiap ID akan dicantumkan menjadi satu (1) fail PDF tunggal.</span>
-                </div>
-            </label>
+            <button type="button" id="btnTutupXModalZip" onclick="tutupAtauBatalModalZip()" class="text-slate-400 hover:text-rose-600 text-2xl font-bold leading-none transition">&times;</button>
         </div>
 
-        <div class="flex justify-end gap-3 pt-2 border-t border-gray-100">
-            <button type="button" onclick="tutupModal('modalPilihanDownload')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-2.5 rounded-xl transition">Batal</button>
-            <button type="button" onclick="mulaMuatTurunSistem()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">Muat Turun ⬇</button>
+        <!-- Kad Ringkasan Tapisan & Kaunter Dinamik -->
+        <div class="bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white p-3.5 rounded-xl grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-xs shadow-sm">
+            <div class="bg-white/10 px-3 py-2 rounded-lg">
+                <span class="block text-[10px] text-slate-300 uppercase font-semibold">Rekod Dipilih</span>
+                <span id="kaunterRekodZip" class="text-base font-extrabold text-amber-300">0 / 0</span>
+            </div>
+            <div class="bg-white/10 px-3 py-2 rounded-lg">
+                <span class="block text-[10px] text-slate-300 uppercase font-semibold">Tahun</span>
+                <span id="ringkasanTahunZip" class="font-bold truncate block mt-0.5">Semua Tahun</span>
+            </div>
+            <div class="bg-white/10 px-3 py-2 rounded-lg">
+                <span class="block text-[10px] text-slate-300 uppercase font-semibold">Jabatan</span>
+                <span id="ringkasanJabatanZip" class="font-bold truncate block mt-0.5">Semua Jabatan</span>
+            </div>
+            <div class="bg-white/10 px-3 py-2 rounded-lg">
+                <span class="block text-[10px] text-slate-300 uppercase font-semibold">Sukuan</span>
+                <span id="ringkasanSukuanZip" class="font-bold truncate block mt-0.5">Semua Sukuan</span>
+            </div>
+        </div>
+
+        <!-- BORANG PILIHAN (Disembunyikan semasa proses penjanaan ZIP berjalan) -->
+        <div id="borangPilihanZip" class="space-y-5">
+            <!-- Seksyen 1: Pilihan Format Susunan ZIP -->
+            <div class="space-y-2.5">
+                <span class="block text-xs font-bold text-slate-800 uppercase tracking-wide">1️⃣ Pilih Format Susunan Fail dalam ZIP</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 cursor-pointer transition-all hover:border-indigo-300 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 has-[:checked]:shadow-xs">
+                        <input type="radio" name="pilihanZipFormat" value="1" checked class="mt-0.5 w-4 h-4 accent-indigo-600">
+                        <div>
+                            <span class="block text-xs font-extrabold text-slate-900">1. Tanpa Gabung (Asal)</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">Fail bukti dimuat turun dalam keadaan asal berasingan mengikut folder tahun, sukuan & jabatan.</span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50/60 cursor-pointer transition-all hover:border-indigo-300 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 has-[:checked]:shadow-xs">
+                        <input type="radio" name="pilihanZipFormat" value="2" class="mt-0.5 w-4 h-4 accent-indigo-600">
+                        <div>
+                            <span class="block text-xs font-extrabold text-slate-900">2. Merge PDF (Gabung)</span>
+                            <span class="block text-[11px] text-slate-500 mt-0.5 leading-relaxed">Kesemua fail bukti bagi setiap produk dicantumkan menjadi satu (1) fail PDF tunggal.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Seksyen 2: Pilihan Skop Rekod (Semua vs Sebahagian) -->
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                    <span class="text-xs font-bold text-slate-800 uppercase tracking-wide">2️⃣ Pilih Skop Rekod Muat Turun</span>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-300 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700">
+                            <input type="radio" name="skopRekodZip" value="semua" checked onchange="tukarSkopRekodZip()" class="accent-indigo-600">
+                            Semua Rekod (<span id="labelBilSemuaZip">0</span>)
+                        </label>
+                        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer bg-white px-3 py-1.5 rounded-lg border border-slate-300 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700">
+                            <input type="radio" name="skopRekodZip" value="sebahagian" onchange="tukarSkopRekodZip()" class="accent-indigo-600">
+                            Pilih Sebahagian Rekod
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Panel Senarai Rekod (Dipaparkan apabila pilih 'Pilih Sebahagian Rekod') -->
+                <div id="panelPilihRekodZip" class="hidden space-y-2.5 pt-2.5 border-t border-slate-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-2">
+                        <input type="text" id="carianRekodZip" oninput="tapisSenaraiRekodZip()" placeholder="🔍 Cari nama produk, ketua projek, ID atau jabatan..." class="flex-1 bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-xs outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500">
+                        <div class="flex items-center gap-2 text-[11px] font-bold shrink-0">
+                            <button type="button" onclick="tandaSemuaRekodZip(true)" class="text-indigo-700 hover:underline">Tanda Semua</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="tandaSemuaRekodZip(false)" class="text-slate-500 hover:underline">Kosongkan</button>
+                        </div>
+                    </div>
+
+                    <div id="senaraiItemRekodZip" class="max-h-52 overflow-y-auto bg-white border border-slate-200 rounded-xl divide-y divide-slate-100 shadow-xs">
+                        <!-- Item rekod dijana secara dinamik -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL PROGRESS DINAMIK (Dipaparkan apabila Muat Turun ZIP ditekan) -->
+        <div id="panelProgressZip" class="hidden space-y-4">
+            <!-- Penunjuk 3 Langkah (Stepper) -->
+            <div class="grid grid-cols-3 gap-2 text-center text-[11px] font-bold">
+                <div id="stepZip1" class="p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 transition-all">
+                    <span class="block text-sm mb-0.5">1️⃣</span>
+                    Sedia Senarai
+                </div>
+                <div id="stepZip2" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all">
+                    <span class="block text-sm mb-0.5">2️⃣</span>
+                    Proses Fail Bukti
+                </div>
+                <div id="stepZip3" class="p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all">
+                    <span class="block text-sm mb-0.5">3️⃣</span>
+                    Mampat Arkib ZIP
+                </div>
+            </div>
+
+            <!-- Kad Bar Progress Utama -->
+            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3 shadow-xs">
+                <div class="flex justify-between items-center gap-2">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span id="spinnerProgressZip" class="inline-block w-4 h-4 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin shrink-0"></span>
+                        <span id="statusTeksUtamaZip" class="text-xs font-extrabold text-slate-800 truncate">Menyediakan senarai dokumen bukti...</span>
+                    </div>
+                    <span id="peratusProgressZip" class="text-sm font-black text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-lg shrink-0">0%</span>
+                </div>
+
+                <!-- Bar Progress Animasi -->
+                <div class="w-full h-3.5 bg-slate-200 rounded-full overflow-hidden p-0.5 shadow-inner">
+                    <div id="barFillProgressZip" class="h-full bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 rounded-full transition-all duration-300 ease-out" style="width: 5%"></div>
+                </div>
+
+                <div class="flex justify-between items-center text-[11px] text-slate-500 font-semibold">
+                    <span id="statusSubTeksZip">Sila tunggu sebentar, jangan tutup pelayar anda...</span>
+                    <span id="kaunterItemProgressZip" class="font-bold text-slate-700">0 / 0</span>
+                </div>
+            </div>
+
+            <!-- Log Aktiviti Pemprosesan Masa Nyata -->
+            <div class="border border-slate-200 rounded-xl overflow-hidden bg-slate-900 text-slate-200">
+                <button type="button" onclick="toggleLogAktivitiZip()" class="w-full flex justify-between items-center px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-slate-300 transition">
+                    <span>🖥️ Log Aktiviti Pemprosesan Fail</span>
+                    <span id="ikonToggleLogZip">▼ Sembunyi</span>
+                </button>
+                <div id="logAktivitiZip" class="p-3 max-h-36 overflow-y-auto font-mono text-[11px] space-y-1 leading-relaxed">
+                    <div class="text-indigo-300">⚡ Memulakan sesi penjanaan arkib ZIP...</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Butang Tindakan -->
+        <div class="flex justify-end items-center gap-2.5 pt-3 border-t border-slate-200">
+            <button type="button" id="btnBatalModalZip" onclick="tutupAtauBatalModalZip()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs transition">
+                Batal
+            </button>
+            <button type="button" id="btnDownloadModalZip" onclick="mulaMuatTurunSistem()" class="bg-indigo-600 hover:bg-indigo-700 active:scale-95 text-white font-bold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-1.5">
+                ⬇️ Muat Turun ZIP (<span id="btnKaunterZip">0</span> Rekod)
+            </button>
         </div>
     </div>
 </div>
@@ -1759,40 +1879,308 @@
             chartDiv.classList.toggle('hidden');
         }
 
+// =========================================================================
+        // 🌟 FUNGSI INTERAKTIF PILIHAN REKOD, PROGRESS & MUAT TURUN ZIP (KEKAL LOGIK) 🌟
         // =========================================================================
-        // 🌟 FUNGSI ASAL ZIP, EDIT, PADAM, UPLOAD SIJIL, LAPORAN PDF/CSV (KEKAL) 🌟
-        // =========================================================================
+        let senaraiRekodLayakZipModal = [];
+        let sedangProsesZip = false;
+        let batalkanProsesZip = false;
+        let pemasaProgressSimulasi = null;
+
         function muatTurunZipDokumen() {
             if (!perananLayakZip.includes(roleUpper)) {
                 return alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun dokumen ZIP.");
             }
             if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
 
-            let adaDisahkan = currentFilteredData.some(row => {
+            senaraiRekodLayakZipModal = currentFilteredData.filter(row => {
                 let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
                 let urlBukti = row[11] ? String(row[11]).trim() : "";
                 return statusRekod === "DISAHKAN" && urlBukti.length > 5;
             });
 
-            if (!adaDisahkan) {
+            if (senaraiRekodLayakZipModal.length === 0) {
                 return alert("Tiada dokumen bukti yang berstatus DISAHKAN dijumpai dalam senarai pada waktu ini.");
             }
+
+            // Set semula keadaan modal kepada Mod Pilihan Borang
+            sedangProsesZip = false;
+            batalkanProsesZip = false;
+            if (pemasaProgressSimulasi) clearInterval(pemasaProgressSimulasi);
+
+            document.getElementById('borangPilihanZip').classList.remove('hidden');
+            document.getElementById('panelProgressZip').classList.add('hidden');
+            document.getElementById('panelPilihRekodZip').classList.add('hidden');
+            document.getElementById('carianRekodZip').value = "";
+
+            const radioSemua = document.querySelector('input[name="skopRekodZip"][value="semua"]');
+            if (radioSemua) radioSemua.checked = true;
+
+            const radioFormat1 = document.querySelector('input[name="pilihanZipFormat"][value="1"]');
+            if (radioFormat1) radioFormat1.checked = true;
+
+            // Reset Header & Footer Modal
+            const ikonHeader = document.getElementById('ikonHeaderModalZip');
+            ikonHeader.className = "w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shadow-xs transition-all";
+            ikonHeader.innerHTML = "🗜️";
+            document.getElementById('tajukHeaderModalZip').innerText = "Pilihan Format & Rekod Fail Bukti";
+            document.getElementById('subtajukHeaderModalZip').innerText = "Pilih format susunan fail dan rekod produk inovasi disahkan untuk dimuat turun.";
+
+            const btnDownload = document.getElementById('btnDownloadModalZip');
+            btnDownload.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
+            btnDownload.disabled = false;
+            btnDownload.innerHTML = `⬇️ Muat Turun ZIP (<span id="btnKaunterZip">${senaraiRekodLayakZipModal.length}</span> Rekod)`;
+
+            const btnBatal = document.getElementById('btnBatalModalZip');
+            btnBatal.innerText = "Batal";
+            btnBatal.className = "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs transition";
+
+            // Papar ringkasan tapisan aktif
+            const teksTahun = document.getElementById('filterTahun')?.value.trim() || "Semua Tahun";
+            const selJab = document.getElementById('filterJabatan');
+            const teksJabatan = perananBiasa.includes(roleUpper) && userJabatan
+                ? dapatkanSingkatanJabatan(userJabatan)
+                : (selJab && selJab.value !== "Semua" ? dapatkanSingkatanJabatan(selJab.value) : "Semua Jabatan");
+            const selSukuan = document.getElementById('filterSukuan');
+            const teksSukuan = (selSukuan && selSukuan.value !== "Semua") ? selSukuan.value : "Semua Sukuan";
+
+            document.getElementById('ringkasanTahunZip').innerText = teksTahun;
+            document.getElementById('ringkasanJabatanZip').innerText = teksJabatan;
+            document.getElementById('ringkasanSukuanZip').innerText = teksSukuan;
+            document.getElementById('labelBilSemuaZip').innerText = senaraiRekodLayakZipModal.length;
+
+            // Jana senarai item rekod untuk mod 'Pilih Sebahagian Rekod'
+            const bekasSenarai = document.getElementById('senaraiItemRekodZip');
+            bekasSenarai.innerHTML = senaraiRekodLayakZipModal.map((row, idx) => {
+                const bil = row[0] || (idx + 1);
+                const namaProduk = String(row[1] || "TIADA NAMA PRODUK").toUpperCase();
+                const ketua = String(row[2] || "-").toUpperCase();
+                const jab = dapatkanSingkatanJabatan(row[6]) || "-";
+                const tahun = row[10] || "-";
+                const sukuan = row[12] || "-";
+                const bilFail = String(row[11] || "").split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5).length;
+                const kataCarian = `${bil} ${namaProduk} ${ketua} ${jab} ${tahun} ${sukuan}`.toLowerCase().replace(/"/g, '&quot;');
+
+                return `
+                    <label data-carian-zip="${kataCarian}" class="item-rekod-zip flex items-start gap-3 p-3 hover:bg-indigo-50/70 cursor-pointer transition-colors text-xs">
+                        <input type="checkbox" class="cb-rekod-zip mt-0.5 w-4 h-4 accent-indigo-600 rounded cursor-pointer" value="${idx}" checked onchange="kemaskiniKaunterRekodZip()">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-bold text-slate-800 leading-snug line-clamp-2" title="${namaProduk}">
+                                <span class="text-indigo-700">#${bil}</span> • ${namaProduk}
+                            </div>
+                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                                <span class="truncate max-w-[230px]">👤 ${ketua}</span>
+                                <span>•</span>
+                                <span class="font-semibold text-slate-700">${jab} (${tahun} - ${sukuan})</span>
+                                <span>•</span>
+                                <span class="inline-flex items-center gap-1 bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold text-[10px]">
+                                    📎 ${bilFail} Fail
+                                </span>
+                            </div>
+                        </div>
+                    </label>
+                `;
+            }).join('');
+
+            kemaskiniKaunterRekodZip();
 
             document.getElementById('modalPilihanDownload').classList.remove('hidden');
             document.getElementById('modalPilihanDownload').classList.add('flex');
         }
 
-        function mulaMuatTurunSistem() {
-            tutupModal('modalPilihanDownload');
-            const formatPilihan = document.querySelector('input[name="pilihanZipFormat"]:checked').value;
-            prosesMuatTurunZip(formatPilihan);
+        function dapatkanRekodDipilihZip() {
+            const skop = document.querySelector('input[name="skopRekodZip"]:checked')?.value || 'semua';
+            if (skop === 'semua') return senaraiRekodLayakZipModal;
+            const setIndeks = new Set(
+                Array.from(document.querySelectorAll('.cb-rekod-zip:checked')).map(cb => Number(cb.value))
+            );
+            return senaraiRekodLayakZipModal.filter((_, idx) => setIndeks.has(idx));
         }
 
-        async function prosesMuatTurunZip(pilihanFormat) {
+        function kemaskiniKaunterRekodZip() {
+            const jumlahSemua = senaraiRekodLayakZipModal.length;
+            const bilDipilih = dapatkanRekodDipilihZip().length;
+
+            document.getElementById('kaunterRekodZip').innerText = `${bilDipilih} / ${jumlahSemua}`;
+            const elBtnKaunter = document.getElementById('btnKaunterZip');
+            if (elBtnKaunter) elBtnKaunter.innerText = bilDipilih;
+
+            const btnMuatTurun = document.getElementById('btnDownloadModalZip');
+            btnMuatTurun.disabled = bilDipilih === 0;
+            btnMuatTurun.classList.toggle('opacity-50', bilDipilih === 0);
+            btnMuatTurun.classList.toggle('pointer-events-none', bilDipilih === 0);
+        }
+
+        function tukarSkopRekodZip() {
+            const skop = document.querySelector('input[name="skopRekodZip"]:checked')?.value || 'semua';
+            const panel = document.getElementById('panelPilihRekodZip');
+            if (skop === 'sebahagian') {
+                panel.classList.remove('hidden');
+            } else {
+                panel.classList.add('hidden');
+            }
+            kemaskiniKaunterRekodZip();
+        }
+
+        function tapisSenaraiRekodZip() {
+            const kata = document.getElementById('carianRekodZip').value.toLowerCase().trim();
+            document.querySelectorAll('.item-rekod-zip').forEach(item => {
+                const teks = item.getAttribute('data-carian-zip') || '';
+                item.classList.toggle('hidden', kata !== '' && !teks.includes(kata));
+            });
+        }
+
+        function tandaSemuaRekodZip(statusTanda) {
+            document.querySelectorAll('.item-rekod-zip:not(.hidden) .cb-rekod-zip').forEach(cb => {
+                cb.checked = statusTanda;
+            });
+            kemaskiniKaunterRekodZip();
+        }
+
+        function toggleLogAktivitiZip() {
+            const bekasLog = document.getElementById('logAktivitiZip');
+            const ikonLog = document.getElementById('ikonToggleLogZip');
+            bekasLog.classList.toggle('hidden');
+            ikonLog.innerText = bekasLog.classList.contains('hidden') ? '▶ Papar' : '▼ Sembunyi';
+        }
+
+        function tutupAtauBatalModalZip() {
+            if (sedangProsesZip) {
+                if (confirm("⚠️ Proses penyediaan arkib ZIP sedang berjalan. Adakah anda pasti mahu membatalkannya?")) {
+                    batalkanProsesZip = true;
+                    sedangProsesZip = false;
+                    if (pemasaProgressSimulasi) clearInterval(pemasaProgressSimulasi);
+                    tutupModal('modalPilihanDownload');
+                }
+            } else {
+                tutupModal('modalPilihanDownload');
+            }
+        }
+
+        function kemaskiniUIProgressZip({ langkah = 1, peratus = 0, tajuk = "", subtajuk = "", kaunter = "", logTeks = "", jenisLog = "info", selesai = false, ralat = false }) {
+            const setStepStyle = (el, status) => {
+                if (!el) return;
+                if (status === "aktif") {
+                    el.className = "p-2.5 rounded-xl border-2 border-indigo-600 bg-indigo-50 text-indigo-900 shadow-xs transition-all scale-[1.02]";
+                } else if (status === "siap") {
+                    el.className = "p-2.5 rounded-xl border border-emerald-300 bg-emerald-50 text-emerald-800 transition-all";
+                } else {
+                    el.className = "p-2.5 rounded-xl border border-slate-200 bg-slate-50 text-slate-400 transition-all";
+                }
+            };
+
+            setStepStyle(document.getElementById('stepZip1'), langkah > 1 ? "siap" : "aktif");
+            setStepStyle(document.getElementById('stepZip2'), langkah > 2 ? "siap" : (langkah === 2 ? "aktif" : "tunggu"));
+            setStepStyle(document.getElementById('stepZip3'), selesai ? "siap" : (langkah === 3 ? "aktif" : "tunggu"));
+
+            const peratusBulat = Math.min(100, Math.max(0, Math.round(peratus)));
+            const elPeratus = document.getElementById('peratusProgressZip');
+            const elBar = document.getElementById('barFillProgressZip');
+            if (elPeratus) elPeratus.innerText = `${peratusBulat}%`;
+            if (elBar) elBar.style.width = `${peratusBulat}%`;
+
+            if (tajuk) document.getElementById('statusTeksUtamaZip').innerText = tajuk;
+            if (subtajuk) document.getElementById('statusSubTeksZip').innerText = subtajuk;
+            if (kaunter !== "") document.getElementById('kaunterItemProgressZip').innerText = kaunter;
+
+            if (logTeks) {
+                const bekasLog = document.getElementById('logAktivitiZip');
+                if (bekasLog) {
+                    const warna = jenisLog === "berjaya" ? "text-emerald-400" : jenisLog === "ralat" ? "text-rose-400" : jenisLog === "amaran" ? "text-amber-300" : "text-slate-300";
+                    const masa = new Date().toLocaleTimeString('ms-MY', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+                    const baris = document.createElement("div");
+                    baris.className = warna;
+                    baris.innerText = `[${masa}] ${logTeks}`;
+                    bekasLog.appendChild(baris);
+                    bekasLog.scrollTop = bekasLog.scrollHeight;
+                }
+            }
+
+            if (selesai || ralat) {
+                sedangProsesZip = false;
+                if (pemasaProgressSimulasi) clearInterval(pemasaProgressSimulasi);
+
+                const ikonHeader = document.getElementById('ikonHeaderModalZip');
+                const spinner = document.getElementById('spinnerProgressZip');
+                const btnDownload = document.getElementById('btnDownloadModalZip');
+                const btnBatal = document.getElementById('btnBatalModalZip');
+
+                if (ikonHeader) {
+                    ikonHeader.classList.remove("animate-spin");
+                    ikonHeader.innerHTML = selesai ? "✅" : "❌";
+                    ikonHeader.className = `w-10 h-10 rounded-xl ${selesai ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'} flex items-center justify-center text-xl shadow-xs`;
+                }
+                if (spinner) spinner.classList.add("hidden");
+
+                document.getElementById('tajukHeaderModalZip').innerText = selesai ? "Muat Turun ZIP Selesai!" : "Proses Muat Turun Terhenti";
+
+                if (elBar && selesai) {
+                    elBar.className = "h-full bg-emerald-500 rounded-full transition-all duration-300";
+                }
+                if (elPeratus && selesai) {
+                    elPeratus.className = "text-sm font-black text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-lg shrink-0";
+                }
+
+                if (btnDownload) btnDownload.classList.add("hidden");
+                if (btnBatal) {
+                    btnBatal.innerText = "✔️ Tutup Paparan";
+                    btnBatal.className = "bg-slate-800 hover:bg-slate-900 text-white px-5 py-2.5 rounded-xl text-xs font-bold transition";
+                }
+            }
+        }
+
+        function mulaMuatTurunSistem() {
+            const rekodDipilih = dapatkanRekodDipilihZip();
+            if (rekodDipilih.length === 0) {
+                return alert("⚠️ Sila pilih sekurang-kurangnya satu (1) rekod untuk dimuat turun.");
+            }
+
+            const formatPilihan = document.querySelector('input[name="pilihanZipFormat"]:checked').value;
+
+            // Tukar modal kepada Mod Paparan Progress Dinamik (tidak menutup modal)
+            sedangProsesZip = true;
+            batalkanProsesZip = false;
+
+            document.getElementById('borangPilihanZip').classList.add('hidden');
+            document.getElementById('panelProgressZip').classList.remove('hidden');
+            document.getElementById('logAktivitiZip').innerHTML = `<div class="text-indigo-300">⚡ Memulakan sesi penjanaan arkib ZIP (${rekodDipilih.length} rekod dipilih)...</div>`;
+            document.getElementById('spinnerProgressZip').classList.remove('hidden');
+
+            const barFill = document.getElementById('barFillProgressZip');
+            barFill.className = "h-full bg-gradient-to-r from-indigo-600 via-blue-600 to-emerald-500 rounded-full transition-all duration-300 ease-out";
+            barFill.style.width = "5%";
+
+            const elPeratus = document.getElementById('peratusProgressZip');
+            elPeratus.className = "text-sm font-black text-indigo-700 bg-indigo-100 px-2.5 py-0.5 rounded-lg shrink-0";
+            elPeratus.innerText = "5%";
+
+            const ikonHeader = document.getElementById('ikonHeaderModalZip');
+            ikonHeader.innerHTML = "⚙️";
+            ikonHeader.classList.add("animate-spin");
+
+            document.getElementById('tajukHeaderModalZip').innerText = "Sedang Menyediakan Arkib ZIP...";
+            document.getElementById('subtajukHeaderModalZip').innerText = formatPilihan === "2"
+                ? "Mod: Merge PDF (Gabung) setiap produk menjadi satu dokumen tunggal."
+                : "Mod: Tanpa Gabung (Fail bukti asal berasingan mengikut folder).";
+
+            const btnDownload = document.getElementById('btnDownloadModalZip');
+            btnDownload.disabled = true;
+            btnDownload.classList.add('opacity-50', 'pointer-events-none');
+            btnDownload.innerHTML = "⏳ Memproses...";
+
+            const btnBatal = document.getElementById('btnBatalModalZip');
+            btnBatal.innerText = "🛑 Hentikan Proses";
+            btnBatal.className = "bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold px-4 py-2.5 rounded-xl text-xs transition";
+
+            prosesMuatTurunZip(formatPilihan, rekodDipilih);
+        }
+
+        async function prosesMuatTurunZip(pilihanFormat, rekodDipilih = null) {
             const btn = document.getElementById('btnDownloadZip');
             const teksAsal = btn.innerHTML;
             btn.disabled = true;
 
+            const sumberData = Array.isArray(rekodDipilih) && rekodDipilih.length > 0 ? rekodDipilih : senaraiRekodLayakZipModal;
             let namaFolderZip = `Dokumen_Bukti_KPI_${document.getElementById('filterTahun').value || 'Semua_Tahun'}.zip`;
 
             if (pilihanFormat === "1") {
@@ -1801,7 +2189,7 @@
                 let senaraiDokumen = [];
                 const labelDokumen = ["Laporan", "Surat_Aplikasi", "Harta_Intelek"];
 
-                currentFilteredData.forEach(row => {
+                sumberData.forEach(row => {
                     let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
 
                     if (statusRekod === "DISAHKAN") {
@@ -1826,10 +2214,40 @@
                 });
 
                 if (senaraiDokumen.length === 0) {
+                    kemaskiniUIProgressZip({
+                        ralat: true,
+                        tajuk: "Tiada dokumen bukti ditemui",
+                        subtajuk: "Tiada pautan fail sah bagi rekod yang dipilih.",
+                        logTeks: "Tiada dokumen bukti berstatus DISAHKAN ditemui.",
+                        jenisLog: "ralat"
+                    });
                     btn.disabled = false;
                     btn.innerHTML = teksAsal;
-                    return alert("Tiada dokumen bukti yang berstatus DISAHKAN dijumpai dalam senarai pada waktu ini.");
+                    return;
                 }
+
+                kemaskiniUIProgressZip({
+                    langkah: 2,
+                    peratus: 25,
+                    tajuk: `Menghantar ${senaraiDokumen.length} fail ke pelayan pemampatan...`,
+                    subtajuk: "Langkah 2 daripada 3: Pelayan Google Drive sedang memampat fail asal",
+                    kaunter: `${senaraiDokumen.length} Fail (${sumberData.length} Rekod)`,
+                    logTeks: `Menyusun ${senaraiDokumen.length} dokumen daripada ${sumberData.length} rekod untuk pemampatan pelayan...`,
+                    jenisLog: "berjaya"
+                });
+
+                // Kemaskini kemajuan visual secara lancar semasa menunggu respon pelayan
+                let peratusAnggaran = 25;
+                pemasaProgressSimulasi = setInterval(() => {
+                    if (peratusAnggaran < 88 && !batalkanProsesZip) {
+                        peratusAnggaran += 3;
+                        kemaskiniUIProgressZip({
+                            langkah: peratusAnggaran > 65 ? 3 : 2,
+                            peratus: peratusAnggaran,
+                            tajuk: peratusAnggaran > 65 ? "Membina arkib ZIP di Google Drive..." : "Mengumpul fail bukti dari folder Google Drive..."
+                        });
+                    }
+                }, 900);
 
                 fetch(scriptURL, {
                     method: 'POST',
@@ -1842,14 +2260,41 @@
                 })
                 .then(res => res.json())
                 .then(data => {
+                    if (batalkanProsesZip) return;
+                    clearInterval(pemasaProgressSimulasi);
+
                     if (data.status === "BERJAYA") {
+                        kemaskiniUIProgressZip({
+                            langkah: 3,
+                            peratus: 100,
+                            selesai: true,
+                            tajuk: `Arkib ${namaFolderZip} Berjaya Dijana!`,
+                            subtajuk: `${senaraiDokumen.length} fail bukti berasingan daripada ${sumberData.length} rekod sedia dimuat turun.`,
+                            kaunter: `${senaraiDokumen.length} Fail Selesai`,
+                            logTeks: `🎉 SELESAI! Membuka pautan muat turun arkib ZIP...`,
+                            jenisLog: "berjaya"
+                        });
                         window.open(data.url, '_blank');
                     } else {
-                        alert("Ralat Server: " + data.mesej);
+                        kemaskiniUIProgressZip({
+                            ralat: true,
+                            tajuk: "Ralat Pelayan Google Script",
+                            subtajuk: data.mesej || "Gagal memampatkan fail di pelayan.",
+                            logTeks: `❌ Ralat Server: ${data.mesej}`,
+                            jenisLog: "ralat"
+                        });
                     }
                 })
                 .catch(err => {
-                    alert("Ralat pelayan semasa cuba membuat fail ZIP. Gagal berhubung dengan Google Script.");
+                    if (batalkanProsesZip) return;
+                    clearInterval(pemasaProgressSimulasi);
+                    kemaskiniUIProgressZip({
+                        ralat: true,
+                        tajuk: "Ralat Rangkaian Pelayan",
+                        subtajuk: "Gagal berhubung dengan Google Script semasa membuat fail ZIP.",
+                        logTeks: `❌ Ralat rangkaian: ${err.message}`,
+                        jenisLog: "ralat"
+                    });
                 })
                 .finally(() => {
                     btn.disabled = false;
@@ -1861,7 +2306,7 @@
 
                 let senaraiItemProses = [];
 
-                currentFilteredData.forEach(row => {
+                sumberData.forEach(row => {
                     let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
 
                     if (statusRekod === "DISAHKAN") {
@@ -1893,12 +2338,28 @@
                 });
 
                 if (senaraiItemProses.length === 0) {
+                    kemaskiniUIProgressZip({
+                        ralat: true,
+                        tajuk: "Tiada dokumen bukti ditemui",
+                        subtajuk: "Tiada pautan fail sah bagi rekod yang dipilih.",
+                        logTeks: "Tiada dokumen bukti berstatus DISAHKAN ditemui.",
+                        jenisLog: "ralat"
+                    });
                     btn.disabled = false;
                     btn.innerHTML = teksAsal;
-                    return alert("Tiada dokumen bukti yang berstatus DISAHKAN dijumpai dalam senarai pada waktu ini.");
+                    return;
                 }
 
                 try {
+                    kemaskiniUIProgressZip({
+                        langkah: 1,
+                        peratus: 15,
+                        tajuk: `Mengambil data fail untuk ${senaraiItemProses.length} produk dari Google Drive...`,
+                        subtajuk: "Langkah 1 daripada 3: Memuat turun kandungan dokumen bukti",
+                        kaunter: `0 / ${senaraiItemProses.length} Rekod`,
+                        logTeks: `Meminta data dokumen bagi ${senaraiItemProses.length} produk inovasi dari pelayan...`
+                    });
+
                     const response = await fetch(scriptURL, {
                         method: 'POST',
                         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1908,6 +2369,8 @@
                         })
                     });
 
+                    if (batalkanProsesZip) return;
+
                     const resData = await response.json();
 
                     if (resData.status !== "BERJAYA") {
@@ -1915,8 +2378,34 @@
                     }
 
                     const zip = new JSZip();
+                    const jumlahItem = resData.data.length;
+                    let jumlahGabungBerjaya = 0;
 
-                    for (let item of resData.data) {
+                    kemaskiniUIProgressZip({
+                        langkah: 2,
+                        peratus: 40,
+                        tajuk: `Mencantumkan dokumen PDF (${jumlahItem} produk)...`,
+                        subtajuk: "Langkah 2 daripada 3: Menggabungkan helaian PDF bagi setiap produk",
+                        kaunter: `0 / ${jumlahItem} Rekod`,
+                        logTeks: `Data diterima. Memulakan proses penggabungan PDF untuk ${jumlahItem} produk...`,
+                        jenisLog: "berjaya"
+                    });
+
+                    for (let idxItem = 0; idxItem < jumlahItem; idxItem++) {
+                        if (batalkanProsesZip) return;
+
+                        let item = resData.data[idxItem];
+                        const peratusSemasa = 40 + (((idxItem + 1) / jumlahItem) * 45);
+
+                        kemaskiniUIProgressZip({
+                            langkah: 2,
+                            peratus: peratusSemasa,
+                            tajuk: `Memproses produk #${item.bil || (idxItem + 1)} (${idxItem + 1}/${jumlahItem})...`,
+                            subtajuk: `Menjana fail: ${item.namaFailGabung}`,
+                            kaunter: `${idxItem + 1} / ${jumlahItem} Rekod`,
+                            logTeks: `Memproses #${item.bil || (idxItem + 1)} (${item.files ? item.files.length : 0} lampiran)...`
+                        });
+
                         if (!item.files || item.files.length === 0) continue;
 
                         if (item.files.length > 1) {
@@ -1931,12 +2420,21 @@
                                         copiedPages.forEach(page => mergedPdf.addPage(page));
                                     } catch (ePdf) {
                                         console.warn("Ralat semasa membaca helaian PDF:", ePdf);
+                                        kemaskiniUIProgressZip({
+                                            logTeks: `⚠️ Amaran: Terdapat helaian gagal dibaca pada #${item.bil}.`,
+                                            jenisLog: "amaran"
+                                        });
                                     }
                                 }
 
                                 const mergedPdfBytes = await mergedPdf.save();
                                 let fullPath = `${item.pathFolder}${item.namaFailGabung}`;
                                 zip.file(fullPath, mergedPdfBytes);
+                                jumlahGabungBerjaya++;
+                                kemaskiniUIProgressZip({
+                                    logTeks: `✅ Selesai gabung: ${item.namaFailGabung}`,
+                                    jenisLog: "berjaya"
+                                });
 
                             } catch (eMerge) {
                                 console.error("Ralat gabung PDF:", eMerge);
@@ -1944,19 +2442,62 @@
                                     const pdfBytes = Uint8Array.from(atob(f.base64), c => c.charCodeAt(0));
                                     zip.file(`${item.pathFolder}${item.namaFailGabung.replace('.pdf','')}_Fail_${idx+1}.pdf`, pdfBytes);
                                 });
+                                jumlahGabungBerjaya++;
                             }
                         } else if (item.files.length === 1) {
                             const singlePdfBytes = Uint8Array.from(atob(item.files[0].base64), c => c.charCodeAt(0));
                             let fullPath = `${item.pathFolder}${item.namaFailGabung}`;
                             zip.file(fullPath, singlePdfBytes);
+                            jumlahGabungBerjaya++;
+                            kemaskiniUIProgressZip({
+                                logTeks: `✅ Dimasukkan (1 fail): ${item.namaFailGabung}`,
+                                jenisLog: "berjaya"
+                            });
                         }
                     }
 
-                    const zipBlob = await zip.generateAsync({ type: "blob" });
+                    if (batalkanProsesZip) return;
+
+                    kemaskiniUIProgressZip({
+                        langkah: 3,
+                        peratus: 88,
+                        tajuk: "Memampatkan fail ke dalam arkib ZIP...",
+                        subtajuk: "Langkah 3 daripada 3: Hampir siap!",
+                        kaunter: `${jumlahGabungBerjaya} Fail PDF Sedia`,
+                        logTeks: `Memampatkan ${jumlahGabungBerjaya} dokumen PDF ke dalam ${namaFolderZip}...`
+                    });
+
+                    const zipBlob = await zip.generateAsync({ type: "blob" }, (metadata) => {
+                        const peratusMampat = 88 + (metadata.percent * 0.11);
+                        kemaskiniUIProgressZip({
+                            langkah: 3,
+                            peratus: peratusMampat,
+                            tajuk: `Memampatkan arkib ZIP (${Math.round(metadata.percent)}%)...`
+                        });
+                    });
+
                     saveAs(zipBlob, namaFolderZip);
 
+                    kemaskiniUIProgressZip({
+                        langkah: 3,
+                        peratus: 100,
+                        selesai: true,
+                        tajuk: `Berjaya memuat turun ${namaFolderZip}`,
+                        subtajuk: `${jumlahGabungBerjaya} dokumen PDF gabungan daripada ${sumberData.length} rekod telah dimuat turun.`,
+                        kaunter: `${jumlahGabungBerjaya} Fail Selesai`,
+                        logTeks: `🎉 SELESAI! Fail "${namaFolderZip}" berjaya dijana dan dimuat turun.`,
+                        jenisLog: "berjaya"
+                    });
+
                 } catch (err) {
-                    alert("Ralat semasa proses Merge PDF: " + err.message);
+                    if (batalkanProsesZip) return;
+                    kemaskiniUIProgressZip({
+                        ralat: true,
+                        tajuk: "Ralat semasa proses Merge PDF",
+                        subtajuk: err.message,
+                        logTeks: `❌ Ralat Merge PDF: ${err.message}`,
+                        jenisLog: "ralat"
+                    });
                 } finally {
                     btn.disabled = false;
                     btn.innerHTML = teksAsal;
