@@ -315,79 +315,346 @@
     </div>
 </div>
 
-<!-- 🌟 MODAL INTERAKTIF MUAT TURUN LAPORAN (PDF & CSV) 🌟 -->
-<div id="modalLaporanBersepadu" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm flex justify-center items-center z-50 p-4">
-    <div class="bg-white rounded-2xl p-6 max-w-3xl w-full shadow-2xl border border-gray-100 max-h-[92vh] overflow-y-auto">
-        <div class="flex justify-between items-center border-b pb-3 mb-4">
-            <div class="flex items-center gap-2.5">
-                <span class="text-2xl">📑</span>
+<!-- 🌟 MODAL INTERAKTIF MUAT TURUN LAPORAN (PDF & CSV) - WIZARD LANGKAH DEMI LANGKAH DINAMIK 🌟 -->
+<div id="modalLaporanBersepadu" class="hidden fixed inset-0 bg-slate-900/65 backdrop-blur-xs flex justify-center items-center z-50 p-3 md:p-5">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl border border-slate-200 max-h-[94vh] flex flex-col overflow-hidden">
+        
+        <!-- HEADER MODAL -->
+        <div class="flex justify-between items-center px-6 py-4 bg-gradient-to-r from-slate-900 via-slate-800 to-indigo-950 text-white shrink-0">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl bg-white/10 p-2 rounded-xl border border-white/10">📑</span>
                 <div>
-                    <h2 class="text-xl font-bold text-gray-800">Penjana Laporan & Eksport Data KPI</h2>
-                    <p class="text-xs text-gray-500">Rekod disusun secara automatik mengikut urutan <b>Sukuan (1, 2, 3, 4)</b>.</p>
+                    <h2 class="text-lg md:text-xl font-extrabold tracking-tight">Penjana Laporan & Eksport Data KPI</h2>
+                    <p class="text-xs text-slate-300 mt-0.5">Lengkapkan setiap langkah konfigurasi • Susunan automatik mengikut <b>Sukuan (1, 2, 3, 4)</b>.</p>
                 </div>
             </div>
-            <button onclick="tutupModal('modalLaporanBersepadu')" class="text-gray-400 hover:text-gray-600 text-2xl font-bold">&times;</button>
+            <button type="button" onclick="tutupModal('modalLaporanBersepadu')" class="text-slate-300 hover:text-white hover:bg-white/10 w-9 h-9 rounded-full flex items-center justify-center text-2xl font-bold transition">&times;</button>
         </div>
 
-        <!-- 1. PILIHAN FORMAT & ORIENTASI -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div class="bg-gray-50 p-3.5 rounded-xl border border-gray-200">
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-2">1. Pilih Format Muat Turun</label>
-                <div class="grid grid-cols-2 gap-2" id="bekasPilihanFormat">
-                    <label class="flex items-center gap-2 p-2.5 bg-white border-2 border-red-500 rounded-lg cursor-pointer shadow-sm">
-                        <input type="radio" name="formatLaporan" value="PDF" checked onchange="tukarFormatLaporan()" class="w-4 h-4 text-red-600">
-                        <span class="text-sm font-bold text-red-700">📄 Laporan PDF</span>
-                    </label>
-                    <label id="opsiFormatCSV" class="flex items-center gap-2 p-2.5 bg-white border-2 border-gray-200 rounded-lg cursor-pointer shadow-sm">
-                        <input type="radio" name="formatLaporan" value="CSV" onchange="tukarFormatLaporan()" class="w-4 h-4 text-teal-600">
-                        <span class="text-sm font-bold text-teal-700">📊 Fail CSV</span>
-                    </label>
-                </div>
+        <!-- BAR NAVIGASI WIZARD LANGKAH DEMI LANGKAH + BAR KEMAJUAN -->
+        <div id="barNavigasiLangkahLaporan" class="bg-slate-100 border-b border-slate-200 px-5 py-3 shrink-0 space-y-2.5">
+            <div class="flex items-center justify-between text-[11px] font-bold text-slate-600">
+                <span id="teksStatusWizardLaporan" class="text-indigo-900">Langkah 1 daripada 7: Format & Orientasi</span>
+                <span id="badgeStatusKunciPDF" class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">🔒 Lengkapkan semua langkah untuk aktifkan PDF</span>
             </div>
-
-            <div id="seksyenOrientasiPDF" class="bg-gray-50 p-3.5 rounded-xl border border-gray-200 transition-all">
-                <label class="block text-xs font-bold text-gray-700 uppercase mb-2">2. Orientasi Paparan PDF</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <label class="flex items-center gap-2 p-2.5 bg-white border border-gray-300 rounded-lg cursor-pointer hover:bg-blue-50">
-                        <input type="radio" name="orientasiPDF" value="landscape" checked class="w-4 h-4 text-blue-600">
-                        <span class="text-sm font-semibold text-gray-700">🖼️ Landscape</span>
-                    </label>
-                    <label class="flex items-center gap-2 p-2.5 bg-white border border-gray-300 rounded-lg cursor-pointer hover:bg-blue-50">
-                        <input type="radio" name="orientasiPDF" value="portrait" class="w-4 h-4 text-blue-600">
-                        <span class="text-sm font-semibold text-gray-700">📄 Portrait</span>
-                    </label>
-                </div>
+            <div class="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                <div id="barKemajuanWizardLaporan" class="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 rounded-full transition-all duration-300" style="width: 14%"></div>
+            </div>
+            <div id="senaraiPillLangkahLaporan" class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-[11px] font-bold">
+                <!-- Dijana secara dinamik mengikut mod PDF / CSV -->
             </div>
         </div>
 
-        <!-- 2. TEKS DESKRIPSI KPI (Khusus PDF) -->
-        <div id="seksyenDeskripsiKPI" class="mb-4 bg-blue-50/60 p-3.5 rounded-xl border border-blue-200">
-            <label for="inputDeskripsiKPIModal" class="block text-xs font-bold text-blue-800 uppercase mb-1">3. Penyataan / Deskripsi KPI (Paparan Kepala Laporan PDF)</label>
-            <textarea id="inputDeskripsiKPIModal" rows="2" class="w-full border border-blue-300 bg-white p-2 rounded-lg text-xs text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-400">Paparan KPI 18: Bilangan Projek Research, Development, Innovation, Commercialization & Economy (RDICE) yang Diaplikasikan kepada Pemegang Taruh</textarea>
-        </div>
+        <!-- KANDUNGAN SKROL MODAL (PAPARAN MENGIKUT LANGKAH AKTIF) -->
+        <div id="kandunganSkrolModalLaporan" class="p-5 md:p-6 overflow-y-auto flex-1 bg-slate-50/70 scroll-smooth">
 
-        <!-- 3. PILIHAN LAJUR INTERAKTIF -->
-        <div class="mb-4">
-            <div class="flex flex-wrap justify-between items-center gap-2 mb-2 bg-slate-100 p-3 rounded-lg border border-slate-200">
-                <span class="text-xs font-bold text-slate-700 uppercase">Pilih Lajur Untuk Dipaparkan:</span>
-                <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" onclick="setPresetLajur('DEFAULT_PDF')" class="text-xs bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 px-2.5 py-1 rounded font-semibold transition">Preset PDF Ringkas</button>
-                    <button type="button" onclick="setPresetLajur('SEMUA')" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 px-2.5 py-1 rounded font-semibold transition">Pilih Semua</button>
-                    <button type="button" onclick="setPresetLajur('KOSONG')" class="text-xs bg-white hover:bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded font-semibold transition">Nyahpilih Semua</button>
+            <!-- LANGKAH 1: PILIHAN FORMAT & ORIENTASI -->
+            <div data-wizard-step="format" class="panel-langkah-laporan space-y-4">
+                <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">1</span>
+                            <div>
+                                <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Pilih Format Muat Turun Laporan</h3>
+                                <p class="text-[11px] text-slate-500">Tentukan sama ada ingin menjana dokumen rasmi PDF atau eksport data mentah CSV.</p>
+                            </div>
+                        </div>
+                        <span class="text-[10px] font-bold text-slate-400 uppercase">Langkah 1</span>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" id="bekasPilihanFormat">
+                        <label class="flex items-center gap-3 p-3 bg-white border-2 border-red-500 rounded-xl cursor-pointer shadow-2xs transition">
+                            <input type="radio" name="formatLaporan" value="PDF" checked onchange="tukarFormatLaporan()" class="w-4 h-4 text-red-600 accent-red-600">
+                            <div>
+                                <span class="block text-sm font-bold text-red-700">📄 Laporan Rasmi PDF</span>
+                                <span class="block text-[11px] text-slate-500">Lengkap dengan kepala surat, carta, jadual & pengesahan</span>
+                            </div>
+                        </label>
+                        <label id="opsiFormatCSV" class="flex items-center gap-3 p-3 bg-white border-2 border-slate-200 rounded-xl cursor-pointer shadow-2xs transition">
+                            <input type="radio" name="formatLaporan" value="CSV" onchange="tukarFormatLaporan()" class="w-4 h-4 text-teal-600 accent-teal-600">
+                            <div>
+                                <span class="block text-sm font-bold text-teal-700">📊 Fail Eksport CSV</span>
+                                <span class="block text-[11px] text-slate-500">Data hamparan kerja Excel / Google Sheets</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="seksyenOrientasiPDF" class="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3 transition-all">
+                    <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">✦</span>
+                            <div>
+                                <h3 class="text-xs font-extrabold text-slate-800 uppercase tracking-wide">Orientasi Kertas A4 (Khusus PDF)</h3>
+                                <p class="text-[11px] text-slate-500">Pilih orientasi melintang untuk paparan jadual & carta yang lebih luas.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label class="flex items-center gap-3 p-3 bg-white border border-slate-300 rounded-xl cursor-pointer hover:bg-blue-50/70 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 transition">
+                            <input type="radio" name="orientasiPDF" value="landscape" checked class="w-4 h-4 text-blue-600 accent-blue-600">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-800">🖼️ Landscape (Melintang)</span>
+                                <span class="block text-[11px] text-slate-500">Disyorkan — sesuai untuk 8 hingga 12 lajur & carta</span>
+                            </div>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 bg-white border border-slate-300 rounded-xl cursor-pointer hover:bg-blue-50/70 has-[:checked]:border-blue-600 has-[:checked]:bg-blue-50/60 transition">
+                            <input type="radio" name="orientasiPDF" value="portrait" class="w-4 h-4 text-blue-600 accent-blue-600">
+                            <div>
+                                <span class="block text-sm font-bold text-slate-800">📄 Portrait (Menegak)</span>
+                                <span class="block text-[11px] text-slate-500">Sesuai untuk paparan ringkas (5 hingga 7 lajur)</span>
+                            </div>
+                        </label>
+                    </div>
                 </div>
             </div>
 
-            <div id="senaraiCheckboxLaporan" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto p-2.5 border rounded-xl bg-gray-50">
+            <!-- LANGKAH 2: PENYATAAN / DESKRIPSI KPI, NO KPI & PEMILIK PROSES -->
+            <div data-wizard-step="deskripsi" id="seksyenDeskripsiKPI" class="panel-langkah-laporan hidden bg-white p-4 rounded-xl border border-blue-200 shadow-2xs space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-blue-700 text-white text-xs font-bold flex items-center justify-center">2</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-blue-900 uppercase tracking-wide">Penyataan / Deskripsi KPI (Kepala Laporan PDF)</h3>
+                            <p class="text-[11px] text-slate-500">Sahkan nombor rujukan KPI, pemilik proses dan teks pernyataan rasmi.</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-blue-500 uppercase">Langkah 2</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <div>
+                        <label for="inputNoKPIModal" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">No. KPI (Dinamik)</label>
+                        <input type="text" id="inputNoKPIModal" value="18" oninput="kemaskiniLabelNoKPIDinamik()" placeholder="Cth: 18" class="w-full border border-blue-200 bg-blue-50/40 px-3 py-2 rounded-lg text-xs font-extrabold text-blue-950 uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label for="inputPemilikProsesModal" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Pemilik Proses (Dinamik)</label>
+                        <input type="text" id="inputPemilikProsesModal" value="FAUZUL AZHAN BIN ABDUL AZIZ" oninput="this.value = this.value.toUpperCase()" placeholder="MASUKKAN NAMA PEMILIK PROSES" class="w-full border border-blue-200 bg-blue-50/40 px-3 py-2 rounded-lg text-xs font-bold text-slate-800 uppercase focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">
+                    </div>
+                </div>
+
+                <div>
+                    <label for="inputDeskripsiKPIModal" class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Teks Penyataan KPI</label>
+                    <textarea id="inputDeskripsiKPIModal" rows="3" class="w-full border border-blue-200 bg-blue-50/40 p-2.5 rounded-lg text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition">Bilangan Projek Research, Development, Innovation, Commercialization & Economy (RDICE) yang Diaplikasikan kepada Pemegang Taruh</textarea>
+                </div>
             </div>
-            <p id="notaLajurPDF" class="text-[11px] text-amber-700 mt-1.5 font-medium">💡 Tip: Untuk paparan <b>Portrait</b>, disyorkan memilih 5 hingga 7 lajur utama agar tulisan kekal besar dan jelas.</p>
+
+            <!-- LANGKAH 3: SKU DIRANCANG -->
+            <div data-wizard-step="sku" id="seksyenSKUDirancangPDF" class="panel-langkah-laporan hidden bg-white p-4 rounded-xl border border-amber-200 shadow-2xs space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-amber-600 text-white text-xs font-bold flex items-center justify-center">3</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-amber-950 uppercase tracking-wide">SKU Dirancang & Sub-SKU (Pilihan Kepala Laporan PDF)</h3>
+                            <p class="text-[11px] text-slate-500">Item utama dalam <b>HURUF BESAR</b> dan sub-item abjad <b>a, b, c</b> dalam <b>huruf kecil</b> (maksimum 5 sub-item).</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="resetSKUDirancangAsal()" class="text-[10px] font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 border border-slate-300 px-2.5 py-1.5 rounded-lg transition">
+                            ↺ Reset Asal
+                        </button>
+                        <label class="inline-flex items-center gap-2 bg-amber-50 hover:bg-amber-100 border border-amber-300 px-3 py-1.5 rounded-lg cursor-pointer transition">
+                            <input type="checkbox" id="chkSertakanSKUDirancang" onchange="toggleBorangSKUDirancang()" class="w-4 h-4 accent-amber-600 rounded">
+                            <span class="text-xs font-bold text-amber-900">Sertakan SKU Dirancang</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="bekasBorangSKUDirancang" class="space-y-3 transition-all">
+                    <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-extrabold text-amber-900 uppercase flex items-center gap-1.5">
+                                🔖 Item Utama (SKU Dirancang — Huruf Besar)
+                            </span>
+                            <span class="text-[10px] font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Boleh Diedit</span>
+                        </div>
+                        <input type="text" id="inputTeksSKUUtama" value="MEMBUDAYAKAN RDICE BERTANGGUNGJAWAB" oninput="this.value = this.value.toUpperCase()" placeholder="MASUKKAN ITEM UTAMA DALAM HURUF BESAR" class="w-full border border-amber-300 bg-white px-3 py-2 rounded-lg text-xs font-extrabold text-slate-900 uppercase focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <span class="block text-[11px] font-extrabold text-slate-800 uppercase">📌 Sub-Item SKU Dirancang (a, b, c — Huruf Kecil)</span>
+                                <span class="block text-[10px] text-slate-500">Tambah atau kurangkan sub-item secara real-time (<b id="kaunterSubSKU">1 / 5</b> item).</span>
+                            </div>
+                            <button type="button" id="btnTambahSubSKU" onclick="tambahBarisSubSKU()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg shadow-2xs transition flex items-center gap-1">
+                                ➕ Tambah Sub-SKU
+                            </button>
+                        </div>
+
+                        <div id="senaraiSubSKUDinamik" class="space-y-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 4: ANALITIK CARTA BAR & JADUAL STATISTIK SASARAN JABATAN (BAHARU) -->
+            <div data-wizard-step="analitik" id="seksyenAnalitikJabatanPDF" class="panel-langkah-laporan hidden bg-white p-4 rounded-xl border border-emerald-200 shadow-2xs space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-emerald-700 text-white text-xs font-bold flex items-center justify-center">4</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-emerald-950 uppercase tracking-wide">Lampiran Analitik & Pencapaian Sasaran Jabatan</h3>
+                            <p class="text-[11px] text-slate-500">Pilih visual carta bar dan jadual statistik jabatan untuk dimuatkan ke dalam laporan PDF.</p>
+                        </div>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-600 uppercase">Langkah 4</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <!-- PILIHAN A: CARTA BAR PENCAPAIAN MENGIKUT JABATAN -->
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-emerald-50/30 hover:border-emerald-400 has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/70 cursor-pointer transition">
+                        <input type="checkbox" id="chkSertakanCartaJabatanPDF" checked class="mt-0.5 w-4 h-4 accent-emerald-600 rounded">
+                        <div class="space-y-1">
+                            <span class="block text-xs font-extrabold text-slate-900">📊 Carta Bar Pencapaian Mengikut Jabatan</span>
+                            <span class="block text-[11px] text-slate-600 leading-relaxed">Memaparkan graf perbandingan pencapaian sebenar berbanding garis sasaran setiap jabatan akademik.</span>
+                        </div>
+                    </label>
+
+                    <!-- PILIHAN B: JADUAL STATISTIK PENCAPAIAN & SASARAN JABATAN -->
+                    <label class="flex items-start gap-3 p-3.5 rounded-xl border-2 border-slate-200 bg-indigo-50/30 hover:border-indigo-400 has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50/70 cursor-pointer transition">
+                        <input type="checkbox" id="chkSertakanJadualStatistikPDF" checked class="mt-0.5 w-4 h-4 accent-indigo-600 rounded">
+                        <div class="space-y-1">
+                            <span class="block text-xs font-extrabold text-slate-900">📋 Jadual Statistik Pencapaian & Sasaran Jabatan</span>
+                            <span class="block text-[11px] text-slate-600 leading-relaxed">Memaparkan pecahan Disahkan, Menunggu, Baiki Semula, Petunjuk Sasaran, Baki/Lebihan & Peratus Kemajuan.</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-start gap-2.5 text-[11px] text-slate-600">
+                    <span class="text-base leading-none">ℹ️</span>
+                    <div>
+                        <p class="font-bold text-slate-800">Nota Paparan Analitik PDF:</p>
+                        <ul class="list-disc ml-4 mt-1 space-y-0.5">
+                            <li>Data carta & jadual statistik mengikut mod kiraan (<b id="infoModKiraanPDF">Disahkan Sahaja</b>) dan susunan papan pemuka semasa.</li>
+                            <li>Carta bar bagi <b>Prestasi 3 Tahun Terkini</b> tidak dimasukkan ke dalam dokumen PDF bagi mengekalkan fokus pelaporan semasa.</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH 5: SEKSYEN PENGESAHAN & TANDATANGAN PEGAWAI -->
+            <div data-wizard-step="tandatangan" id="seksyenTandatanganPDF" class="panel-langkah-laporan hidden bg-white p-4 rounded-xl border border-indigo-200 shadow-2xs space-y-3.5">
+                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+                    <div class="flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-indigo-700 text-white text-xs font-bold flex items-center justify-center">5</span>
+                        <div>
+                            <h3 class="text-xs font-extrabold text-indigo-950 uppercase tracking-wide">Maklumat Pengesahan & Tandatangan Laporan (Akhir Muka Surat)</h3>
+                            <p class="text-[11px] text-slate-500">Sentiasa digandingkan bersama rekod jadual pada halaman terakhir bagi mengelakkan manipulasi dokumen.</p>
+                        </div>
+                    </div>
+                    <label class="inline-flex items-center gap-2 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 px-3 py-1.5 rounded-lg cursor-pointer transition">
+                        <input type="checkbox" id="chkSertakanTandatangan" checked onchange="toggleBorangTandatangan()" class="w-4 h-4 accent-indigo-600 rounded">
+                        <span class="text-xs font-bold text-indigo-900">Sertakan Ruang Tandatangan</span>
+                    </label>
+                </div>
+
+                <div id="gridInputTandatangan" class="grid grid-cols-1 md:grid-cols-2 gap-4 transition-all">
+                    <!-- KAD 1: DISEDIAKAN OLEH -->
+                    <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-blue-600"></span> Disediakan Oleh (Pegawai 1)
+                            </span>
+                            <button type="button" onclick="isiDefaultPegawaiPenyedia()" class="text-[10px] font-bold text-blue-700 hover:underline bg-blue-50 px-2 py-0.5 rounded border border-blue-200">
+                                ✨ Tetapan Rasmi
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Penuh Pegawai</label>
+                            <input type="text" id="inputNamaDisediakan" value="FAUZUL AZHAN BIN ABDUL AZIZ" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-xs font-semibold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <label class="flex items-center gap-2 bg-blue-50/90 border border-blue-200 px-2.5 py-1.5 rounded-lg cursor-pointer">
+                            <input type="checkbox" id="chkPemilikProsesPegawai1" checked class="w-4 h-4 accent-blue-700 rounded">
+                            <span id="labelChkPemilikProses1" class="text-[11px] font-extrabold text-blue-900 uppercase">PEMILIK PROSES KPI 18</span>
+                        </label>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jawatan</label>
+                            <input type="text" id="inputJawatanDisediakan" value="TIMBALAN KETUA (INOVASI), PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-xs text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-slate-600 uppercase">Tarikh Disediakan</label>
+                                <button type="button" onclick="setTarikhHariIni('inputTarikhDisediakan')" class="text-[10px] font-bold text-emerald-700 hover:underline">📅 Hari Ini</button>
+                            </div>
+                            <input type="date" id="inputTarikhDisediakan" class="w-full border border-slate-300 bg-white px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        </div>
+                    </div>
+
+                    <!-- KAD 2: DISAHKAN OLEH -->
+                    <div class="bg-slate-50/90 p-3.5 rounded-xl border border-slate-200 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs font-extrabold text-slate-800 flex items-center gap-1.5">
+                                <span class="w-2 h-2 rounded-full bg-emerald-600"></span> Disahkan Oleh (Pegawai 2)
+                            </span>
+                            <button type="button" onclick="isiDefaultPegawaiPelulus()" class="text-[10px] font-bold text-emerald-700 hover:underline bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                ✨ Tetapan Rasmi
+                            </button>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Nama Penuh Pegawai</label>
+                            <input type="text" id="inputNamaDiluluskan" value="DR. AHMAD FKRUDIN BIN MOHAMED YUSOFF" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-xs font-semibold text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-600 uppercase mb-1">Jawatan</label>
+                            <input type="text" id="inputJawatanDiluluskan" value="KETUA PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI" class="w-full border border-slate-300 bg-white px-3 py-2 rounded-lg text-xs text-slate-800 uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                        <div>
+                            <div class="flex items-center justify-between mb-1">
+                                <label class="text-[11px] font-bold text-slate-600 uppercase">Tarikh Disahkan</label>
+                                <button type="button" onclick="setTarikhHariIni('inputTarikhDiluluskan')" class="text-[10px] font-bold text-emerald-700 hover:underline">📅 Hari Ini</button>
+                            </div>
+                            <input type="date" id="inputTarikhDiluluskan" class="w-full border border-slate-300 bg-white px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LANGKAH AKHIR: PILIHAN LAJUR INTERAKTIF & RINGKASAN SEMAKAN -->
+            <div data-wizard-step="lajur" id="seksyenPilihanLajurLaporan" class="panel-langkah-laporan hidden bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3.5">
+                <div class="flex flex-wrap justify-between items-center gap-2 bg-slate-100 p-2.5 rounded-lg border border-slate-200">
+                    <div class="flex items-center gap-2">
+                        <span id="nomborLangkahLajur" class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs font-bold flex items-center justify-center">6</span>
+                        <div>
+                            <span class="block text-xs font-extrabold text-slate-800 uppercase tracking-wide">Pilih Lajur Jadual & Semakan Akhir</span>
+                            <span class="block text-[10px] text-slate-500">Semua baris direkodkan tanpa terpotong merentasi muka surat.</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="setPresetLajur('DEFAULT_PDF')" class="text-xs bg-white hover:bg-blue-50 text-blue-700 border border-blue-300 px-2.5 py-1 rounded-lg font-semibold transition">Preset PDF Ringkas</button>
+                        <button type="button" onclick="setPresetLajur('SEMUA')" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 px-2.5 py-1 rounded-lg font-semibold transition">Pilih Semua</button>
+                        <button type="button" onclick="setPresetLajur('KOSONG')" class="text-xs bg-white hover:bg-red-50 text-red-600 border border-red-200 px-2.5 py-1 rounded-lg font-semibold transition">Nyahpilih Semua</button>
+                    </div>
+                </div>
+
+                <div id="senaraiCheckboxLaporan" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 max-h-48 overflow-y-auto p-2.5 border border-slate-200 rounded-xl bg-slate-50">
+                </div>
+
+                <!-- RINGKASAN KONFIGURASI SEBELUM MUAT TURUN -->
+                <div id="kadRingkasanAkhirLaporan" class="bg-emerald-50/80 border border-emerald-200 rounded-xl p-3 text-xs text-emerald-950 space-y-1">
+                    <div class="font-extrabold flex items-center gap-1.5">✅ Sedia Untuk Dijana — Ringkasan Tetapan:</div>
+                    <div id="teksRingkasanTetapanLaporan" class="text-[11px] text-emerald-800 leading-relaxed"></div>
+                </div>
+
+                <p id="notaLajurPDF" class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-lg font-medium">💡 Tip: Untuk paparan <b>Portrait</b>, disyorkan memilih 5 hingga 7 lajur utama agar tulisan kekal besar dan jelas.</p>
+            </div>
+
         </div>
 
-        <div class="flex justify-between items-center pt-3 border-t border-gray-200">
-            <span class="text-xs font-semibold text-gray-500">Jumlah Rekod Ditapis: <b id="bilRekodModalLaporan" class="text-blue-700">0</b></span>
-            <div class="flex gap-2.5">
-                <button type="button" onclick="tutupModal('modalLaporanBersepadu')" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-semibold px-5 py-2.5 rounded-xl transition">Batal</button>
-                <button type="button" id="btnJanaLaporanSekarang" onclick="laksanaMuatTurunLaporan()" class="bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5">
-                    📄 Muat Turun PDF
+        <!-- FOOTER MODAL DENGAN KAWALAN WIZARD (SEBELUMNYA / SETERUSNYA / MUAT TURUN) -->
+        <div class="flex flex-wrap justify-between items-center gap-3 px-6 py-3.5 bg-white border-t border-slate-200 shrink-0">
+            <div class="flex items-center gap-2 text-xs font-semibold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-lg border border-slate-200">
+                <span>Jumlah Rekod Ditapis:</span>
+                <b id="bilRekodModalLaporan" class="text-blue-700 text-sm">0</b>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="tutupModal('modalLaporanBersepadu')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">Batal</button>
+                <button type="button" id="btnLangkahSebelumLaporan" onclick="navigasiLangkahLaporan(-1)" class="hidden bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs sm:text-sm transition">
+                    ⬅️ Sebelumnya
+                </button>
+                <button type="button" id="btnLangkahSeterusLaporan" onclick="navigasiLangkahLaporan(1)" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-sm transition">
+                    Seterusnya ➡️
+                </button>
+                <button type="button" id="btnJanaLaporanSekarang" onclick="laksanaMuatTurunLaporan()" disabled class="opacity-45 cursor-not-allowed bg-slate-400 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-1.5" title="Sila lengkapkan semua langkah terlebih dahulu">
+                    🔒 Muat Turun PDF
                 </button>
             </div>
         </div>
@@ -721,7 +988,7 @@
                                 <option value="PERSENDIRIAN">PERSENDIRIAN</option>
                                 <option value="INSTITUSI">INSTITUSI</option>
                                 <option value="GERAN : OS 39000">GERAN : OS39000</option>
-								<option value="GERAN DALAMAN (PUO)">GERAN DALAMAN (PUO)</option>
+                                <option value="GERAN DALAMAN (PUO)">GERAN DALAMAN (PUO)</option>
                                 <option value="GERAN JPPKK / KPT">GERAN JPPKK / KPT</option>
                                 <option value="GERAN LUAR / INDUSTRI">GERAN LUAR / INDUSTRI</option>
                                 <option value="TABUNG INOVASI / C-RIE">TABUNG INOVASI / C-RIE</option>
@@ -1886,107 +2153,133 @@
         let sedangProsesZip = false;
         let batalkanProsesZip = false;
         let pemasaProgressSimulasi = null;
+		
+// 1. Pembantu: Menyeragamkan semakan status (selari dengan drawTable & rekod lama 2025)
+function adakahStatusDisahkan(nilaiStatusRaw) {
+    if (nilaiStatusRaw === null || nilaiStatusRaw === undefined || String(nilaiStatusRaw).trim() === "") {
+        return true;
+    }
+    const bersih = String(nilaiStatusRaw)
+        .replace(/[\u00A0\r\n\t]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim()
+        .toUpperCase();
+    return bersih === "DISAHKAN" || bersih === "TELAH DISAHKAN" || bersih === "SAH";
+}
 
-        function muatTurunZipDokumen() {
-            if (!perananLayakZip.includes(roleUpper)) {
-                return alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun dokumen ZIP.");
-            }
-            if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
+// 2. Pembantu: Ekstrak semua pautan URL sah daripada sel dokumen bukti
+function ekstrakSenaraiUrlBukti(nilaiUrlRaw) {
+    if (!nilaiUrlRaw) return [];
+    return String(nilaiUrlRaw)
+        .split(/[,;\n\r]+/)
+        .map(u => u.trim())
+        .filter(u => u.length > 5 && (u.startsWith("http") || u.includes("drive.google.com") || u.includes("docs.google.com")));
+}
 
-            senaraiRekodLayakZipModal = currentFilteredData.filter(row => {
-                let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
-                let urlBukti = row[11] ? String(row[11]).trim() : "";
-                return statusRekod === "DISAHKAN" && urlBukti.length > 5;
-            });
+// 3. Fungsi Buka Modal Pilihan ZIP
+function muatTurunZipDokumen() {
+    if (!perananLayakZip.includes(roleUpper)) {
+        return alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun dokumen ZIP.");
+    }
+    if (currentFilteredData.length === 0) return alert("Tiada data untuk dimuat turun.");
 
-            if (senaraiRekodLayakZipModal.length === 0) {
-                return alert("Tiada dokumen bukti yang berstatus DISAHKAN dijumpai dalam senarai pada waktu ini.");
-            }
+    const rekodDisahkanSahaja = currentFilteredData.filter(row => adakahStatusDisahkan(row[13]));
 
-            // Set semula keadaan modal kepada Mod Pilihan Borang
-            sedangProsesZip = false;
-            batalkanProsesZip = false;
-            if (pemasaProgressSimulasi) clearInterval(pemasaProgressSimulasi);
+    senaraiRekodLayakZipModal = rekodDisahkanSahaja.filter(row => {
+        return ekstrakSenaraiUrlBukti(row[11]).length > 0;
+    });
 
-            document.getElementById('borangPilihanZip').classList.remove('hidden');
-            document.getElementById('panelProgressZip').classList.add('hidden');
-            document.getElementById('panelPilihRekodZip').classList.add('hidden');
-            document.getElementById('carianRekodZip').value = "";
-
-            const radioSemua = document.querySelector('input[name="skopRekodZip"][value="semua"]');
-            if (radioSemua) radioSemua.checked = true;
-
-            const radioFormat1 = document.querySelector('input[name="pilihanZipFormat"][value="1"]');
-            if (radioFormat1) radioFormat1.checked = true;
-
-            // Reset Header & Footer Modal
-            const ikonHeader = document.getElementById('ikonHeaderModalZip');
-            ikonHeader.className = "w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shadow-xs transition-all";
-            ikonHeader.innerHTML = "🗜️";
-            document.getElementById('tajukHeaderModalZip').innerText = "Pilihan Format & Rekod Fail Bukti";
-            document.getElementById('subtajukHeaderModalZip').innerText = "Pilih format susunan fail dan rekod produk inovasi disahkan untuk dimuat turun.";
-
-            const btnDownload = document.getElementById('btnDownloadModalZip');
-            btnDownload.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
-            btnDownload.disabled = false;
-            btnDownload.innerHTML = `⬇️ Muat Turun ZIP (<span id="btnKaunterZip">${senaraiRekodLayakZipModal.length}</span> Rekod)`;
-
-            const btnBatal = document.getElementById('btnBatalModalZip');
-            btnBatal.innerText = "Batal";
-            btnBatal.className = "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs transition";
-
-            // Papar ringkasan tapisan aktif
-            const teksTahun = document.getElementById('filterTahun')?.value.trim() || "Semua Tahun";
-            const selJab = document.getElementById('filterJabatan');
-            const teksJabatan = perananBiasa.includes(roleUpper) && userJabatan
-                ? dapatkanSingkatanJabatan(userJabatan)
-                : (selJab && selJab.value !== "Semua" ? dapatkanSingkatanJabatan(selJab.value) : "Semua Jabatan");
-            const selSukuan = document.getElementById('filterSukuan');
-            const teksSukuan = (selSukuan && selSukuan.value !== "Semua") ? selSukuan.value : "Semua Sukuan";
-
-            document.getElementById('ringkasanTahunZip').innerText = teksTahun;
-            document.getElementById('ringkasanJabatanZip').innerText = teksJabatan;
-            document.getElementById('ringkasanSukuanZip').innerText = teksSukuan;
-            document.getElementById('labelBilSemuaZip').innerText = senaraiRekodLayakZipModal.length;
-
-            // Jana senarai item rekod untuk mod 'Pilih Sebahagian Rekod'
-            const bekasSenarai = document.getElementById('senaraiItemRekodZip');
-            bekasSenarai.innerHTML = senaraiRekodLayakZipModal.map((row, idx) => {
-                const bil = row[0] || (idx + 1);
-                const namaProduk = String(row[1] || "TIADA NAMA PRODUK").toUpperCase();
-                const ketua = String(row[2] || "-").toUpperCase();
-                const jab = dapatkanSingkatanJabatan(row[6]) || "-";
-                const tahun = row[10] || "-";
-                const sukuan = row[12] || "-";
-                const bilFail = String(row[11] || "").split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5).length;
-                const kataCarian = `${bil} ${namaProduk} ${ketua} ${jab} ${tahun} ${sukuan}`.toLowerCase().replace(/"/g, '&quot;');
-
-                return `
-                    <label data-carian-zip="${kataCarian}" class="item-rekod-zip flex items-start gap-3 p-3 hover:bg-indigo-50/70 cursor-pointer transition-colors text-xs">
-                        <input type="checkbox" class="cb-rekod-zip mt-0.5 w-4 h-4 accent-indigo-600 rounded cursor-pointer" value="${idx}" checked onchange="kemaskiniKaunterRekodZip()">
-                        <div class="flex-1 min-w-0">
-                            <div class="font-bold text-slate-800 leading-snug line-clamp-2" title="${namaProduk}">
-                                <span class="text-indigo-700">#${bil}</span> • ${namaProduk}
-                            </div>
-                            <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
-                                <span class="truncate max-w-[230px]">👤 ${ketua}</span>
-                                <span>•</span>
-                                <span class="font-semibold text-slate-700">${jab} (${tahun} - ${sukuan})</span>
-                                <span>•</span>
-                                <span class="inline-flex items-center gap-1 bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold text-[10px]">
-                                    📎 ${bilFail} Fail
-                                </span>
-                            </div>
-                        </div>
-                    </label>
-                `;
-            }).join('');
-
-            kemaskiniKaunterRekodZip();
-
-            document.getElementById('modalPilihanDownload').classList.remove('hidden');
-            document.getElementById('modalPilihanDownload').classList.add('flex');
+    if (senaraiRekodLayakZipModal.length === 0) {
+        if (rekodDisahkanSahaja.length > 0) {
+            return alert(`Terdapat ${rekodDisahkanSahaja.length} rekod berstatus DISAHKAN, tetapi tiada pautan URL dokumen bukti yang sah dilampirkan pada rekod tersebut.`);
         }
+        return alert("Tiada dokumen bukti yang berstatus DISAHKAN dijumpai dalam senarai pada waktu ini.");
+    }
+
+    // Set semula keadaan modal kepada Mod Pilihan Borang
+    sedangProsesZip = false;
+    batalkanProsesZip = false;
+    if (pemasaProgressSimulasi) clearInterval(pemasaProgressSimulasi);
+
+    document.getElementById('borangPilihanZip').classList.remove('hidden');
+    document.getElementById('panelProgressZip').classList.add('hidden');
+    document.getElementById('panelPilihRekodZip').classList.add('hidden');
+    document.getElementById('carianRekodZip').value = "";
+
+    const radioSemua = document.querySelector('input[name="skopRekodZip"][value="semua"]');
+    if (radioSemua) radioSemua.checked = true;
+
+    const radioFormat1 = document.querySelector('input[name="pilihanZipFormat"][value="1"]');
+    if (radioFormat1) radioFormat1.checked = true;
+
+    // Reset Header & Footer Modal
+    const ikonHeader = document.getElementById('ikonHeaderModalZip');
+    ikonHeader.className = "w-10 h-10 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center text-xl shadow-xs transition-all";
+    ikonHeader.innerHTML = "🗜️";
+    document.getElementById('tajukHeaderModalZip').innerText = "Pilihan Format & Rekod Fail Bukti";
+    document.getElementById('subtajukHeaderModalZip').innerText = "Pilih format susunan fail dan rekod produk inovasi disahkan untuk dimuat turun.";
+
+    const btnDownload = document.getElementById('btnDownloadModalZip');
+    btnDownload.classList.remove('hidden', 'opacity-50', 'pointer-events-none');
+    btnDownload.disabled = false;
+    btnDownload.innerHTML = `⬇️ Muat Turun ZIP (<span id="btnKaunterZip">${senaraiRekodLayakZipModal.length}</span> Rekod)`;
+
+    const btnBatal = document.getElementById('btnBatalModalZip');
+    btnBatal.innerText = "Batal";
+    btnBatal.className = "bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold px-4 py-2.5 rounded-xl text-xs transition";
+
+    // Papar ringkasan tapisan aktif
+    const teksTahun = document.getElementById('filterTahun')?.value.trim() || "Semua Tahun";
+    const selJab = document.getElementById('filterJabatan');
+    const teksJabatan = perananBiasa.includes(roleUpper) && userJabatan
+        ? dapatkanSingkatanJabatan(userJabatan)
+        : (selJab && selJab.value !== "Semua" ? dapatkanSingkatanJabatan(selJab.value) : "Semua Jabatan");
+    const selSukuan = document.getElementById('filterSukuan');
+    const teksSukuan = (selSukuan && selSukuan.value !== "Semua") ? selSukuan.value : "Semua Sukuan";
+
+    document.getElementById('ringkasanTahunZip').innerText = teksTahun;
+    document.getElementById('ringkasanJabatanZip').innerText = teksJabatan;
+    document.getElementById('ringkasanSukuanZip').innerText = teksSukuan;
+    document.getElementById('labelBilSemuaZip').innerText = senaraiRekodLayakZipModal.length;
+
+    // Jana senarai item rekod untuk mod 'Pilih Sebahagian Rekod'
+    const bekasSenarai = document.getElementById('senaraiItemRekodZip');
+    bekasSenarai.innerHTML = senaraiRekodLayakZipModal.map((row, idx) => {
+        const bil = row[0] || (idx + 1);
+        const namaProduk = String(row[1] || "TIADA NAMA PRODUK").toUpperCase();
+        const ketua = String(row[2] || "-").toUpperCase();
+        const jab = dapatkanSingkatanJabatan(row[6]) || "-";
+        const tahun = row[10] || "-";
+        const sukuan = row[12] || "-";
+        const bilFail = ekstrakSenaraiUrlBukti(row[11]).length; // <-- Diselaraskan
+        const kataCarian = `${bil} ${namaProduk} ${ketua} ${jab} ${tahun} ${sukuan}`.toLowerCase().replace(/"/g, '&quot;');
+
+        return `
+            <label data-carian-zip="${kataCarian}" class="item-rekod-zip flex items-start gap-3 p-3 hover:bg-indigo-50/70 cursor-pointer transition-colors text-xs">
+                <input type="checkbox" class="cb-rekod-zip mt-0.5 w-4 h-4 accent-indigo-600 rounded cursor-pointer" value="${idx}" checked onchange="kemaskiniKaunterRekodZip()">
+                <div class="flex-1 min-w-0">
+                    <div class="font-bold text-slate-800 leading-snug line-clamp-2" title="${namaProduk}">
+                        <span class="text-indigo-700">#${bil}</span> • ${namaProduk}
+                    </div>
+                    <div class="text-[11px] text-slate-500 flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+                        <span class="truncate max-w-[230px]">👤 ${ketua}</span>
+                        <span>•</span>
+                        <span class="font-semibold text-slate-700">${jab} (${tahun} - ${sukuan})</span>
+                        <span>•</span>
+                        <span class="inline-flex items-center gap-1 bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded font-bold text-[10px]">
+                            📎 ${bilFail} Fail
+                        </span>
+                    </div>
+                </div>
+            </label>
+        `;
+    }).join('');
+
+    kemaskiniKaunterRekodZip();
+
+    document.getElementById('modalPilihanDownload').classList.remove('hidden');
+    document.getElementById('modalPilihanDownload').classList.add('flex');
+}
 
         function dapatkanRekodDipilihZip() {
             const skop = document.querySelector('input[name="skopRekodZip"]:checked')?.value || 'semua';
@@ -2190,28 +2483,22 @@
                 const labelDokumen = ["Laporan", "Surat_Aplikasi", "Harta_Intelek"];
 
                 sumberData.forEach(row => {
-                    let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
+    if (adakahStatusDisahkan(row[13])) {
+        let urlArray = ekstrakSenaraiUrlBukti(row[11]);
+        if (urlArray.length > 0) {
+            let tahun = String(row[10]).trim() || "TIADA_TAHUN";
+            let sukuan = String(row[12]).trim() || "TIADA_SUKUAN";
+            let jabatan = dapatkanSingkatanJabatan(row[6]) || "TIADA_JABATAN";
+            let namaProduk = String(row[1] || `Produk_${row[0]}`).replace(/[^a-zA-Z0-9_-]/g, "_");
 
-                    if (statusRekod === "DISAHKAN") {
-                        let urlBukti = row[11] ? String(row[11]).trim() : "";
-                        
-                        if (urlBukti.length > 5) {
-                            let urlArray = urlBukti.split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5);
-                            
-                            let tahun = String(row[10]).trim() || "TIADA_TAHUN";
-                            let sukuan = String(row[12]).trim() || "TIADA_SUKUAN";
-                            let jabatan = dapatkanSingkatanJabatan(row[6]) || "TIADA_JABATAN";
-                            let namaProduk = String(row[1] || `Produk_${row[0]}`).replace(/[^a-zA-Z0-9_-]/g, "_");
-
-                            urlArray.forEach((url, idx) => {
-                                let namaItem = labelDokumen[idx] ? labelDokumen[idx] : `Lampiran_${idx + 1}`;
-                                let pathFolder = `${tahun}/${sukuan}/${jabatan}/${namaProduk}_${namaItem}.pdf`;
-                                
-                                senaraiDokumen.push({ url: url, path: pathFolder });
-                            });
-                        }
-                    }
-                });
+            urlArray.forEach((url, idx) => {
+                let namaItem = labelDokumen[idx] ? labelDokumen[idx] : `Lampiran_${idx + 1}`;
+                let pathFolder = `${tahun}/${sukuan}/${jabatan}/${namaProduk}_${namaItem}.pdf`;
+                senaraiDokumen.push({ url: url, path: pathFolder });
+            });
+        }
+    }
+});
 
                 if (senaraiDokumen.length === 0) {
                     kemaskiniUIProgressZip({
@@ -2307,35 +2594,29 @@
                 let senaraiItemProses = [];
 
                 sumberData.forEach(row => {
-                    let statusRekod = row[13] ? String(row[13]).trim().toUpperCase() : "";
+    if (adakahStatusDisahkan(row[13])) {
+        let urlArray = ekstrakSenaraiUrlBukti(row[11]);
+        if (urlArray.length > 0) {
+            let bil = String(row[0]).trim();
+            let namaProdukRaw = String(row[1] || `Produk_${row[0]}`).trim();
+            let namaProduk = namaProdukRaw.replace(/[^a-zA-Z0-9_-]/g, "_");
+            let tahun = String(row[10]).trim() || "TIADA_TAHUN";
+            let sukuan = String(row[12]).trim() || "TIADA_SUKUAN";
+            let jabatan = dapatkanSingkatanJabatan(row[6]) || "TIADA_JABATAN";
 
-                    if (statusRekod === "DISAHKAN") {
-                        let urlBukti = row[11] ? String(row[11]).trim() : "";
-                        
-                        if (urlBukti.length > 5) {
-                            let urlArray = urlBukti.split(/,|\n/).map(u => u.trim()).filter(u => u.length > 5);
-                            
-                            let bil = String(row[0]).trim();
-                            let namaProdukRaw = String(row[1] || `Produk_${row[0]}`).trim();
-                            let namaProduk = namaProdukRaw.replace(/[^a-zA-Z0-9_-]/g, "_");
-                            
-                            let tahun = String(row[10]).trim() || "TIADA_TAHUN";
-                            let sukuan = String(row[12]).trim() || "TIADA_SUKUAN";
-                            let jabatan = dapatkanSingkatanJabatan(row[6]) || "TIADA_JABATAN";
+            let namaFailGabung = `${bil}_${namaProduk}_GABUNG.pdf`;
+            let pathFolder = `${tahun}/${sukuan}/${jabatan}/`;
 
-                            let namaFailGabung = `${bil}_${namaProduk}_GABUNG.pdf`;
-                            let pathFolder = `${tahun}/${sukuan}/${jabatan}/`;
-
-                            senaraiItemProses.push({
-                                bil: bil,
-                                namaProduk: namaProduk,
-                                pathFolder: pathFolder,
-                                namaFailGabung: namaFailGabung,
-                                urls: urlArray
-                            });
-                        }
-                    }
-                });
+            senaraiItemProses.push({
+                bil: bil,
+                namaProduk: namaProduk,
+                pathFolder: pathFolder,
+                namaFailGabung: namaFailGabung,
+                urls: urlArray
+            });
+        }
+    }
+});
 
                 if (senaraiItemProses.length === 0) {
                     kemaskiniUIProgressZip({
@@ -2820,8 +3101,8 @@
             });
             return senarai.join(", ");
         }
-		
-		function kemaskiniPratontonIdHIEdit() {
+        
+        function kemaskiniPratontonIdHIEdit() {
             const idAsal = document.getElementById('editHartaIntelekIdAsal').value.trim();
             const paparanId = document.getElementById('editHartaIntelekId');
             if (idAsal !== "") {
@@ -3303,6 +3584,40 @@
         // =========================================================================
         // 🌟 SISTEM LAPORAN INTERAKTIF (PDF & CSV) DENGAN SUSUNAN SUKUAN 1,2,3,4 🌟
         // =========================================================================
+        const DEFAULT_KPI_CONFIG = {
+            noKPI: "18",
+            pemilikProses: "FAUZUL AZHAN BIN ABDUL AZIZ",
+            penyataanKPI: "Bilangan Projek Research, Development, Innovation, Commercialization & Economy (RDICE) yang Diaplikasikan kepada Pemegang Taruh"
+        };
+
+        const DEFAULT_SKU_UTAMA = {
+            teks: "MEMBUDAYAKAN RDICE BERTANGGUNGJAWAB"
+        };
+
+        const DEFAULT_SUB_SKU_LIST = [
+            {
+                teks: "produk inovasi yang diaplikasikan merangkumi pendaftaran atau pemfailan harta intelek, sekurang-kurangnya bagi perlindungan hak milik, serta penggunaannya di kalangan pemegang taruh sebagai pengiktirafan terhadap hasil kreativiti dan keberkesanan inovasi yang dihasilkan oleh institusi."
+            }
+        ];
+
+        const ABJAD_SUB_SKU = ["a", "b", "c", "d", "e"];
+        const MAKSIMUM_SUB_SKU = 5;
+
+        const DEFAULT_PEGAWAI_LAPORAN = {
+            namaDisediakan: "FAUZUL AZHAN BIN ABDUL AZIZ",
+            jawatanDisediakan: "TIMBALAN KETUA (INOVASI), PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI",
+            namaDiluluskan: "DR. AHMAD FKRUDIN BIN MOHAMED YUSOFF",
+            jawatanDiluluskan: "KETUA PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI"
+        };
+
+        function kemaskiniLabelNoKPIDinamik() {
+            const noKPI = (document.getElementById('inputNoKPIModal')?.value || "").trim().toUpperCase();
+            const labelChk = document.getElementById('labelChkPemilikProses1');
+            if (labelChk) {
+                labelChk.innerText = noKPI ? `PEMILIK PROSES KPI ${noKPI}` : "PEMILIK PROSES KPI";
+            }
+        }
+
         function ekstrakNomborSukuan(sukuanRaw) {
             const str = String(sukuanRaw || "").trim().toUpperCase();
             const match = str.match(/\d+/);
@@ -3351,6 +3666,458 @@
             return lajur;
         }
 
+       // =========================================================================
+        // 🌟 PENGURUSAN WIZARD LANGKAH DEMI LANGKAH, SKU DIRANCANG & ANALITIK PDF 🌟
+        // =========================================================================
+        let indeksLangkahSemasa = 0;
+        let langkahMaksimumDicapai = 0;
+
+        function dapatkanSenaraiLangkahAktif(format) {
+            if (format === "PDF") {
+                return [
+                    { key: "format", no: 1, tajuk: "Format & Orientasi", penuh: "Langkah 1: Format & Orientasi Kertas" },
+                    { key: "deskripsi", no: 2, tajuk: "Deskripsi KPI", penuh: "Langkah 2: Penyataan & Pemilik Proses KPI" },
+                    { key: "sku", no: 3, tajuk: "SKU Dirancang", penuh: "Langkah 3: SKU Dirancang & Sub-SKU" },
+                    { key: "analitik", no: 4, tajuk: "Carta & Statistik", penuh: "Langkah 4: Carta Bar & Jadual Statistik Jabatan" },
+                    { key: "tandatangan", no: 5, tajuk: "Pengesahan", penuh: "Langkah 5: Pengesahan & Tandatangan Pegawai" },
+                    { key: "lajur", no: 6, tajuk: "Lajur & Jana", penuh: "Langkah 6: Pilihan Lajur & Pengesahan Akhir" }
+                ];
+            }
+            return [
+                { key: "format", no: 1, tajuk: "Format CSV", penuh: "Langkah 1: Format Eksport CSV" },
+                { key: "lajur", no: 2, tajuk: "Lajur & Jana", penuh: "Langkah 2: Pilihan Lajur Eksport CSV" }
+            ];
+        }
+
+        function kemaskiniBarLangkahLaporan(format) {
+            const bekas = document.getElementById('senaraiPillLangkahLaporan');
+            const langkahSenarai = dapatkanSenaraiLangkahAktif(format);
+
+            if (indeksLangkahSemasa >= langkahSenarai.length) {
+                indeksLangkahSemasa = langkahSenarai.length - 1;
+            }
+            if (indeksLangkahSemasa > langkahMaksimumDicapai) {
+                langkahMaksimumDicapai = indeksLangkahSemasa;
+            }
+
+            const jumlahLangkah = langkahSenarai.length;
+            const langkahAktifObj = langkahSenarai[indeksLangkahSemasa];
+            const semuaLangkahSelesai = langkahMaksimumDicapai >= (jumlahLangkah - 1);
+
+            // Kemaskini bar kemajuan & label status atas
+            const elTeksStatus = document.getElementById('teksStatusWizardLaporan');
+            if (elTeksStatus && langkahAktifObj) {
+                elTeksStatus.innerText = `${langkahAktifObj.penuh} (${indeksLangkahSemasa + 1} / ${jumlahLangkah})`;
+            }
+
+            const peratus = Math.round(((indeksLangkahSemasa + 1) / jumlahLangkah) * 100);
+            const elBarKemajuan = document.getElementById('barKemajuanWizardLaporan');
+            if (elBarKemajuan) elBarKemajuan.style.width = `${peratus}%`;
+
+            const badgeKunci = document.getElementById('badgeStatusKunciPDF');
+            if (badgeKunci) {
+                if (semuaLangkahSelesai) {
+                    badgeKunci.className = "px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300";
+                    badgeKunci.innerText = format === "PDF"
+                        ? "🔓 Semua langkah selesai — Butang PDF diaktifkan"
+                        : "🔓 Semua langkah selesai — Butang CSV diaktifkan";
+                } else {
+                    badgeKunci.className = "px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300";
+                    badgeKunci.innerText = `🔒 Lengkapkan hingga Langkah ${jumlahLangkah} untuk aktifkan muat turun`;
+                }
+            }
+
+            // Papar hanya panel langkah semasa
+            document.querySelectorAll('.panel-langkah-laporan').forEach(panel => {
+                const keyPanel = panel.getAttribute('data-wizard-step');
+                if (langkahAktifObj && keyPanel === langkahAktifObj.key) {
+                    panel.classList.remove('hidden');
+                } else {
+                    panel.classList.add('hidden');
+                }
+            });
+
+            // Kemaskini pill navigasi atas
+            if (bekas) {
+                bekas.innerHTML = langkahSenarai.map((item, idx) => {
+                    const isAktif = idx === indeksLangkahSemasa;
+                    const isSelesai = idx <= langkahMaksimumDicapai && idx !== indeksLangkahSemasa;
+                    const bolehKlik = idx <= langkahMaksimumDicapai + 1;
+
+                    let kelasPill = "bg-white border-slate-300 text-slate-400 cursor-not-allowed opacity-70";
+                    let kelasBulat = "bg-slate-400 text-white";
+                    let ikonNo = item.no;
+
+                    if (isAktif) {
+                        kelasPill = "bg-indigo-600 border-indigo-600 text-white shadow-xs";
+                        kelasBulat = "bg-white text-indigo-700";
+                    } else if (isSelesai) {
+                        kelasPill = "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100 cursor-pointer";
+                        kelasBulat = "bg-emerald-600 text-white";
+                        ikonNo = "✓";
+                    } else if (bolehKlik) {
+                        kelasPill = "bg-white border-slate-300 text-slate-700 hover:bg-indigo-50 cursor-pointer";
+                        kelasBulat = "bg-slate-700 text-white";
+                    }
+
+                    return `
+                        <button type="button" ${bolehKlik ? `onclick="lompatKeLangkahLaporan(${idx})"` : "disabled"} class="flex items-center gap-1.5 border px-2.5 py-1 rounded-full transition shrink-0 ${kelasPill}">
+                            <span class="w-4 h-4 rounded-full text-[10px] font-extrabold flex items-center justify-center ${kelasBulat}">${ikonNo}</span>
+                            <span>${item.tajuk}</span>
+                        </button>
+                        ${idx < langkahSenarai.length - 1 ? '<span class="text-slate-400">›</span>' : ''}
+                    `;
+                }).join('');
+            }
+
+            // Kemaskini ringkasan akhir jika berada pada langkah terakhir
+            if (langkahAktifObj && langkahAktifObj.key === "lajur") {
+                kemaskiniRingkasanAkhirLaporan(format);
+            }
+
+            // Kawalan butang Sebelumnya, Seterusnya & Muat Turun
+            const btnSebelum = document.getElementById('btnLangkahSebelumLaporan');
+            const btnSeterus = document.getElementById('btnLangkahSeterusLaporan');
+            const btnJana = document.getElementById('btnJanaLaporanSekarang');
+
+            if (btnSebelum) {
+                btnSebelum.classList.toggle('hidden', indeksLangkahSemasa === 0);
+            }
+
+            if (btnSeterus) {
+                const adaSeterusnya = indeksLangkahSemasa < (jumlahLangkah - 1);
+                btnSeterus.classList.toggle('hidden', !adaSeterusnya);
+                if (adaSeterusnya) {
+                    const tajukBerikut = langkahSenarai[indeksLangkahSemasa + 1].tajuk;
+                    btnSeterus.innerHTML = `Seterusnya: ${tajukBerikut} ➡️`;
+                }
+            }
+
+            if (btnJana) {
+                if (!semuaLangkahSelesai) {
+                    btnJana.disabled = true;
+                    btnJana.className = "opacity-45 cursor-not-allowed bg-slate-400 text-white font-bold px-5 py-2.5 rounded-xl text-xs sm:text-sm shadow-xs transition flex items-center gap-1.5";
+                    btnJana.innerHTML = format === "PDF" ? "🔒 Muat Turun PDF" : "🔒 Muat Turun CSV";
+                    btnJana.title = `Sila klik 'Seterusnya' sehingga Langkah ${jumlahLangkah} untuk mengaktifkan butang muat turun.`;
+                } else {
+                    btnJana.disabled = false;
+                    if (format === "PDF") {
+                        btnJana.className = "bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 cursor-pointer";
+                        btnJana.innerHTML = "📄 Muat Turun PDF";
+                    } else {
+                        btnJana.className = "bg-teal-600 hover:bg-teal-700 active:scale-95 text-white font-bold px-6 py-2.5 rounded-xl text-xs sm:text-sm shadow-md transition flex items-center gap-1.5 cursor-pointer";
+                        btnJana.innerHTML = "📥 Muat Turun CSV";
+                    }
+                    btnJana.title = "Klik untuk memuat turun laporan sekarang";
+                }
+            }
+        }
+
+        function navigasiLangkahLaporan(arah) {
+            const format = document.querySelector('input[name="formatLaporan"]:checked')?.value || "PDF";
+            const jumlahLangkah = dapatkanSenaraiLangkahAktif(format).length;
+            const sasaran = indeksLangkahSemasa + arah;
+            if (sasaran < 0 || sasaran >= jumlahLangkah) return;
+
+            indeksLangkahSemasa = sasaran;
+            if (indeksLangkahSemasa > langkahMaksimumDicapai) {
+                langkahMaksimumDicapai = indeksLangkahSemasa;
+            }
+            kemaskiniBarLangkahLaporan(format);
+
+            const bekasSkrol = document.getElementById('kandunganSkrolModalLaporan');
+            if (bekasSkrol) bekasSkrol.scrollTop = 0;
+        }
+
+        function lompatKeLangkahLaporan(indeksSasaran) {
+            const format = document.querySelector('input[name="formatLaporan"]:checked')?.value || "PDF";
+            if (indeksSasaran > langkahMaksimumDicapai + 1) return;
+            indeksLangkahSemasa = indeksSasaran;
+            if (indeksLangkahSemasa > langkahMaksimumDicapai) {
+                langkahMaksimumDicapai = indeksLangkahSemasa;
+            }
+            kemaskiniBarLangkahLaporan(format);
+
+            const bekasSkrol = document.getElementById('kandunganSkrolModalLaporan');
+            if (bekasSkrol) bekasSkrol.scrollTop = 0;
+        }
+
+        function kemaskiniRingkasanAkhirLaporan(format) {
+            const bekas = document.getElementById('teksRingkasanTetapanLaporan');
+            if (!bekas) return;
+
+            if (format === "CSV") {
+                bekas.innerHTML = `Format: <b>Fail CSV</b> • Susunan automatik mengikut <b>Sukuan (1 - 4)</b> • Rekod: <b>${currentFilteredData.length}</b>.`;
+                return;
+            }
+
+            const orientasi = document.querySelector('input[name="orientasiPDF"]:checked')?.value === "portrait" ? "Portrait (Menegak)" : "Landscape (Melintang)";
+            const noKPI = (document.getElementById('inputNoKPIModal')?.value || "18").trim().toUpperCase();
+            const skuAktif = document.getElementById('chkSertakanSKUDirancang')?.checked ? "Disertakan" : "Tidak Disertakan";
+            const cartaAktif = document.getElementById('chkSertakanCartaJabatanPDF')?.checked ? "Ya" : "Tidak";
+            const jadualStatAktif = document.getElementById('chkSertakanJadualStatistikPDF')?.checked ? "Ya" : "Tidak";
+            const ttAktif = document.getElementById('chkSertakanTandatangan')?.checked ? "Disertakan" : "Tidak Disertakan";
+
+            bekas.innerHTML = `
+                Orientasi: <b>${orientasi}</b> • No KPI: <b>${noKPI}</b> • SKU Dirancang: <b>${skuAktif}</b><br>
+                Carta Bar Jabatan: <b>${cartaAktif}</b> • Jadual Statistik Jabatan: <b>${jadualStatAktif}</b> • Ruang Tandatangan: <b>${ttAktif}</b>
+            `;
+        }
+
+        function toggleBorangSKUDirancang() {
+            const aktif = document.getElementById('chkSertakanSKUDirancang').checked;
+            const bekas = document.getElementById('bekasBorangSKUDirancang');
+            if (aktif) {
+                bekas.classList.remove('opacity-45', 'pointer-events-none');
+            } else {
+                bekas.classList.add('opacity-45', 'pointer-events-none');
+            }
+        }
+
+        function binaSenaraiSubSKU(senaraiSub = null) {
+            const container = document.getElementById('senaraiSubSKUDinamik');
+            container.innerHTML = "";
+
+            const sumber = Array.isArray(senaraiSub) && senaraiSub.length > 0
+                ? senaraiSub.slice(0, MAKSIMUM_SUB_SKU)
+                : DEFAULT_SUB_SKU_LIST;
+
+            sumber.forEach(item => {
+                const teks = typeof item === 'string' ? item : (item.teks || "");
+                tambahBarisSubSKU(teks);
+            });
+        }
+
+        function tambahBarisSubSKU(teksAwal = "") {
+            const container = document.getElementById('senaraiSubSKUDinamik');
+            const bilSemasa = container.querySelectorAll('.baris-sub-sku').length;
+
+            if (bilSemasa >= MAKSIMUM_SUB_SKU) {
+                alert(`⚠️ Maksimum ${MAKSIMUM_SUB_SKU} sub-item SKU dirancang sahaja dibenarkan.`);
+                return;
+            }
+
+            const abjadSemasa = ABJAD_SUB_SKU[bilSemasa] || String.fromCharCode(97 + bilSemasa);
+            const teksBersih = String(teksAwal || "").toLowerCase();
+
+            const baris = document.createElement('div');
+            baris.className = "baris-sub-sku flex items-start gap-2 bg-white p-2 rounded-lg border border-slate-200 shadow-2xs";
+            baris.innerHTML = `
+                <span class="label-abjad-sub-sku w-9 py-1.5 rounded-md bg-amber-100 border border-amber-300 text-xs font-extrabold text-amber-900 text-center shrink-0">${abjadSemasa}.</span>
+                <textarea rows="2" oninput="this.value = this.value.toLowerCase()" placeholder="masukkan keterangan sub-item dalam huruf kecil..." class="input-teks-sub-sku flex-1 border border-slate-300 bg-white px-2.5 py-1.5 rounded-md text-xs text-slate-800 lowercase leading-relaxed focus:outline-none focus:ring-2 focus:ring-amber-500">${teksBersih}</textarea>
+                <button type="button" onclick="buangBarisSubSKU(this)" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 px-2.5 py-1.5 rounded-md text-xs font-bold transition shrink-0" title="Kurangkan sub-item ini">✕</button>
+            `;
+            container.appendChild(baris);
+            kemaskiniKawalanSubSKU();
+        }
+
+        function buangBarisSubSKU(btn) {
+            const container = document.getElementById('senaraiSubSKUDinamik');
+            const barisSemua = container.querySelectorAll('.baris-sub-sku');
+
+            if (barisSemua.length <= 1) {
+                const teksArea = barisSemua[0].querySelector('.input-teks-sub-sku');
+                if (teksArea) teksArea.value = "";
+                return;
+            }
+
+            btn.closest('.baris-sub-sku').remove();
+            kemaskiniKawalanSubSKU();
+        }
+
+        function kemaskiniKawalanSubSKU() {
+            const container = document.getElementById('senaraiSubSKUDinamik');
+            const barisSemua = container.querySelectorAll('.baris-sub-sku');
+            const bil = barisSemua.length;
+
+            barisSemua.forEach((baris, idx) => {
+                const abjad = ABJAD_SUB_SKU[idx] || String.fromCharCode(97 + idx);
+                const elLabel = baris.querySelector('.label-abjad-sub-sku');
+                if (elLabel) elLabel.innerText = `${abjad}.`;
+            });
+
+            const elKaunter = document.getElementById('kaunterSubSKU');
+            if (elKaunter) elKaunter.innerText = `${bil} / ${MAKSIMUM_SUB_SKU}`;
+
+            const btnTambah = document.getElementById('btnTambahSubSKU');
+            if (btnTambah) {
+                if (bil >= MAKSIMUM_SUB_SKU) {
+                    btnTambah.disabled = true;
+                    btnTambah.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btnTambah.disabled = false;
+                    btnTambah.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+        }
+
+        function resetSKUDirancangAsal() {
+            document.getElementById('inputTeksSKUUtama').value = DEFAULT_SKU_UTAMA.teks;
+            binaSenaraiSubSKU(DEFAULT_SUB_SKU_LIST);
+            localStorage.removeItem("tetapanSKUDirancangKPI");
+        }
+
+        function dapatkanDataSKUDirancangSemasa() {
+            const teksUtama = document.getElementById('inputTeksSKUUtama').value.trim().toUpperCase();
+
+            const subItems = [];
+            let indeksAbjad = 0;
+            document.querySelectorAll('#senaraiSubSKUDinamik .baris-sub-sku').forEach(baris => {
+                const teks = (baris.querySelector('.input-teks-sub-sku')?.value.trim() || "").toLowerCase();
+                if (teks !== "") {
+                    const abjad = ABJAD_SUB_SKU[indeksAbjad] || String.fromCharCode(97 + indeksAbjad);
+                    subItems.push({ abjad, teks });
+                    indeksAbjad++;
+                }
+            });
+
+            return {
+                teksUtama,
+                subItems
+            };
+        }
+
+        function pulihkanTetapanSKUDirancang() {
+            const simpananSKU = JSON.parse(localStorage.getItem("tetapanSKUDirancangKPI") || "null");
+            const chkSKU = document.getElementById('chkSertakanSKUDirancang');
+
+            if (simpananSKU) {
+                chkSKU.checked = Boolean(simpananSKU.aktif);
+                document.getElementById('inputTeksSKUUtama').value = (simpananSKU.teksUtama || DEFAULT_SKU_UTAMA.teks).toUpperCase();
+                binaSenaraiSubSKU(simpananSKU.subItems);
+            } else {
+                chkSKU.checked = false;
+                document.getElementById('inputTeksSKUUtama').value = DEFAULT_SKU_UTAMA.teks;
+                binaSenaraiSubSKU(DEFAULT_SUB_SKU_LIST);
+            }
+            toggleBorangSKUDirancang();
+        }
+
+        function simpanTetapanSKUDirancang() {
+            const aktif = document.getElementById('chkSertakanSKUDirancang').checked;
+            const dataSKU = dapatkanDataSKUDirancangSemasa();
+            localStorage.setItem("tetapanSKUDirancangKPI", JSON.stringify({
+                aktif,
+                teksUtama: dataSKU.teksUtama,
+                subItems: dataSKU.subItems
+            }));
+        }
+
+        function dapatkanTarikhISO_HariIni() {
+            const kini = new Date();
+            const tahun = kini.getFullYear();
+            const bulan = String(kini.getMonth() + 1).padStart(2, '0');
+            const hari = String(kini.getDate()).padStart(2, '0');
+            return `${tahun}-${bulan}-${hari}`;
+        }
+
+        function formatTarikhISO_KePaparan(tarikhISO) {
+            if (!tarikhISO || typeof tarikhISO !== 'string') return "";
+            const bahagian = tarikhISO.trim().split("-");
+            if (bahagian.length === 3) {
+                return `${bahagian[2]}/${bahagian[1]}/${bahagian[0]}`;
+            }
+            return tarikhISO;
+        }
+
+        function setTarikhHariIni(idInput) {
+            const el = document.getElementById(idInput);
+            if (el) el.value = dapatkanTarikhISO_HariIni();
+        }
+
+        function isiDefaultPegawaiPenyedia() {
+            document.getElementById('inputNamaDisediakan').value = DEFAULT_PEGAWAI_LAPORAN.namaDisediakan;
+            document.getElementById('chkPemilikProsesPegawai1').checked = true;
+            kemaskiniLabelNoKPIDinamik();
+            document.getElementById('inputJawatanDisediakan').value = DEFAULT_PEGAWAI_LAPORAN.jawatanDisediakan;
+            setTarikhHariIni('inputTarikhDisediakan');
+        }
+
+        function isiDefaultPegawaiPelulus() {
+            document.getElementById('inputNamaDiluluskan').value = DEFAULT_PEGAWAI_LAPORAN.namaDiluluskan;
+            document.getElementById('inputJawatanDiluluskan').value = DEFAULT_PEGAWAI_LAPORAN.jawatanDiluluskan;
+            setTarikhHariIni('inputTarikhDiluluskan');
+        }
+
+        function toggleBorangTandatangan() {
+            const aktif = document.getElementById('chkSertakanTandatangan').checked;
+            const grid = document.getElementById('gridInputTandatangan');
+            if (aktif) {
+                grid.classList.remove('opacity-40', 'pointer-events-none');
+            } else {
+                grid.classList.add('opacity-40', 'pointer-events-none');
+            }
+        }
+
+        function pulihkanTetapanPegawaiLaporan() {
+            const tarikhHariIni = dapatkanTarikhISO_HariIni();
+            const simpanan = JSON.parse(localStorage.getItem("tetapanPegawaiLaporanKPI") || "{}");
+
+            const elNoKPI = document.getElementById('inputNoKPIModal');
+            const elPemilikProses = document.getElementById('inputPemilikProsesModal');
+            const elDeskripsiKPI = document.getElementById('inputDeskripsiKPIModal');
+
+            elNoKPI.value = simpanan.noKPI || DEFAULT_KPI_CONFIG.noKPI;
+            elPemilikProses.value = simpanan.pemilikProses || DEFAULT_KPI_CONFIG.pemilikProses;
+
+            let teksPenyataanSimpan = (simpanan.penyataanKPI || "").trim();
+            teksPenyataanSimpan = teksPenyataanSimpan.replace(/^Paparan KPI\s*\d*\s*:\s*/i, "").trim();
+            elDeskripsiKPI.value = teksPenyataanSimpan || DEFAULT_KPI_CONFIG.penyataanKPI;
+
+            const elNamaSedia = document.getElementById('inputNamaDisediakan');
+            const elChkPemilik1 = document.getElementById('chkPemilikProsesPegawai1');
+            const elJawatanSedia = document.getElementById('inputJawatanDisediakan');
+            const elTarikhSedia = document.getElementById('inputTarikhDisediakan');
+
+            const elNamaLulus = document.getElementById('inputNamaDiluluskan');
+            const elJawatanLulus = document.getElementById('inputJawatanDiluluskan');
+            const elTarikhLulus = document.getElementById('inputTarikhDiluluskan');
+
+            elNamaSedia.value = simpanan.namaDisediakan || DEFAULT_PEGAWAI_LAPORAN.namaDisediakan;
+            elChkPemilik1.checked = simpanan.isPemilikProses1 !== undefined ? Boolean(simpanan.isPemilikProses1) : true;
+            kemaskiniLabelNoKPIDinamik();
+
+            const jawatanSediaSimpan = (simpanan.jawatanDisediakan || "").toUpperCase();
+            elJawatanSedia.value = (!jawatanSediaSimpan || jawatanSediaSimpan === "TIMBALAN PENGARAH INOVASI")
+                ? DEFAULT_PEGAWAI_LAPORAN.jawatanDisediakan
+                : jawatanSediaSimpan;
+            if (!elTarikhSedia.value) elTarikhSedia.value = tarikhHariIni;
+
+            elNamaLulus.value = simpanan.namaDiluluskan || DEFAULT_PEGAWAI_LAPORAN.namaDiluluskan;
+            elJawatanLulus.value = simpanan.jawatanDiluluskan || DEFAULT_PEGAWAI_LAPORAN.jawatanDiluluskan;
+            if (!elTarikhLulus.value) elTarikhLulus.value = tarikhHariIni;
+
+            // Pulihkan tetapan analitik PDF
+            const chkCarta = document.getElementById('chkSertakanCartaJabatanPDF');
+            const chkJadualStat = document.getElementById('chkSertakanJadualStatistikPDF');
+            if (chkCarta) chkCarta.checked = simpanan.sertakanCartaJabatan !== undefined ? Boolean(simpanan.sertakanCartaJabatan) : true;
+            if (chkJadualStat) chkJadualStat.checked = simpanan.sertakanJadualStatistik !== undefined ? Boolean(simpanan.sertakanJadualStatistik) : true;
+
+            const modKiraanSemasa = document.getElementById('modKiraanSasaran')?.value || "DISAHKAN";
+            const elInfoMod = document.getElementById('infoModKiraanPDF');
+            if (elInfoMod) {
+                elInfoMod.innerText = modKiraanSemasa === "DISAHKAN" ? "Disahkan Sahaja" : "Semua Rekod (Termasuk Menunggu)";
+            }
+
+            toggleBorangTandatangan();
+        }
+
+        function simpanTetapanPegawaiLaporan() {
+            const dataSimpan = {
+                noKPI: document.getElementById('inputNoKPIModal').value.trim().toUpperCase(),
+                pemilikProses: document.getElementById('inputPemilikProsesModal').value.trim().toUpperCase(),
+                penyataanKPI: document.getElementById('inputDeskripsiKPIModal').value.trim(),
+                namaDisediakan: document.getElementById('inputNamaDisediakan').value.trim().toUpperCase(),
+                isPemilikProses1: document.getElementById('chkPemilikProsesPegawai1').checked,
+                jawatanDisediakan: document.getElementById('inputJawatanDisediakan').value.trim().toUpperCase(),
+                namaDiluluskan: document.getElementById('inputNamaDiluluskan').value.trim().toUpperCase(),
+                jawatanDiluluskan: document.getElementById('inputJawatanDiluluskan').value.trim().toUpperCase(),
+                sertakanCartaJabatan: Boolean(document.getElementById('chkSertakanCartaJabatanPDF')?.checked),
+                sertakanJadualStatistik: Boolean(document.getElementById('chkSertakanJadualStatistikPDF')?.checked)
+            };
+            localStorage.setItem("tetapanPegawaiLaporanKPI", JSON.stringify(dataSimpan));
+        }
+
         function bukaModalLaporan() {
             const layakPDF = perananLayakPDF.includes(roleUpper);
             const layakCSV = perananLayakCSV.includes(roleUpper);
@@ -3361,6 +4128,10 @@
             if (currentFilteredData.length === 0) {
                 return alert("Tiada data untuk dimuat turun berdasarkan tapisan semasa.");
             }
+
+            // Tetapkan semula wizard ke Langkah 1 & kunci butang PDF sehingga selesai
+            indeksLangkahSemasa = 0;
+            langkahMaksimumDicapai = 0;
 
             const opsiCSV = document.getElementById('opsiFormatCSV');
             const radioPDF = document.querySelector('input[name="formatLaporan"][value="PDF"]');
@@ -3378,15 +4149,20 @@
 
             semuaLajur.forEach(col => {
                 bekasCheckbox.innerHTML += `
-                    <label class="flex items-center gap-2 p-2 bg-white border border-gray-200 rounded-lg hover:bg-blue-50 cursor-pointer text-xs font-semibold text-gray-700 transition">
-                        <input type="checkbox" name="lajurLaporan" value="${col.id}" ${col.defaultPDF ? "checked" : ""} class="w-4 h-4 text-blue-600 rounded">
+                    <label class="flex items-center gap-2 p-2 bg-white border border-slate-200 rounded-lg hover:bg-blue-50 cursor-pointer text-xs font-semibold text-slate-700 transition">
+                        <input type="checkbox" name="lajurLaporan" value="${col.id}" ${col.defaultPDF ? "checked" : ""} class="w-4 h-4 text-blue-600 accent-blue-600 rounded">
                         <span>${col.label}</span>
                     </label>
                 `;
             });
 
+            pulihkanTetapanSKUDirancang();
+            pulihkanTetapanPegawaiLaporan();
             document.getElementById('bilRekodModalLaporan').innerText = currentFilteredData.length;
             tukarFormatLaporan();
+
+            const bekasSkrol = document.getElementById('kandunganSkrolModalLaporan');
+            if (bekasSkrol) bekasSkrol.scrollTop = 0;
 
             document.getElementById('modalLaporanBersepadu').classList.remove('hidden');
             document.getElementById('modalLaporanBersepadu').classList.add('flex');
@@ -3395,36 +4171,34 @@
         function tukarFormatLaporan() {
             const format = document.querySelector('input[name="formatLaporan"]:checked').value;
             const seksyenOrientasi = document.getElementById('seksyenOrientasiPDF');
-            const seksyenDeskripsi = document.getElementById('seksyenDeskripsiKPI');
+            const nomborLangkahLajur = document.getElementById('nomborLangkahLajur');
             const notaPDF = document.getElementById('notaLajurPDF');
-            const btnJana = document.getElementById('btnJanaLaporanSekarang');
 
             const labelPDF = document.querySelector('input[name="formatLaporan"][value="PDF"]').closest('label');
             const labelCSV = document.querySelector('input[name="formatLaporan"][value="CSV"]').closest('label');
 
+            indeksLangkahSemasa = 0;
+            langkahMaksimumDicapai = 0;
+
             if (format === "PDF") {
                 seksyenOrientasi.classList.remove('opacity-40', 'pointer-events-none');
-                seksyenDeskripsi.classList.remove('hidden');
+                if (nomborLangkahLajur) nomborLangkahLajur.innerText = "6";
                 notaPDF.classList.remove('hidden');
                 
-                labelPDF.classList.replace('border-gray-200', 'border-red-500');
-                labelCSV.classList.replace('border-teal-500', 'border-gray-200');
-
-                btnJana.className = "bg-red-600 hover:bg-red-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5";
-                btnJana.innerHTML = "📄 Muat Turun PDF";
+                labelPDF.classList.replace('border-slate-200', 'border-red-500');
+                labelCSV.classList.replace('border-teal-500', 'border-slate-200');
             } else {
                 seksyenOrientasi.classList.add('opacity-40', 'pointer-events-none');
-                seksyenDeskripsi.classList.add('hidden');
+                if (nomborLangkahLajur) nomborLangkahLajur.innerText = "2";
                 notaPDF.classList.add('hidden');
 
-                labelCSV.classList.replace('border-gray-200', 'border-teal-500');
-                labelPDF.classList.replace('border-red-500', 'border-gray-200');
-
-                btnJana.className = "bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-md transition flex items-center gap-1.5";
-                btnJana.innerHTML = "📥 Muat Turun CSV";
+                labelCSV.classList.replace('border-slate-200', 'border-teal-500');
+                labelPDF.classList.replace('border-red-500', 'border-slate-200');
 
                 setPresetLajur('SEMUA');
             }
+
+            kemaskiniBarLangkahLaporan(format);
         }
 
         function setPresetLajur(jenis) {
@@ -3444,6 +4218,12 @@
         }
 
         function laksanaMuatTurunLaporan() {
+            const format = document.querySelector('input[name="formatLaporan"]:checked').value;
+            const jumlahLangkah = dapatkanSenaraiLangkahAktif(format).length;
+            if (langkahMaksimumDicapai < jumlahLangkah - 1) {
+                return alert(`⚠️ Sila lengkapkan semua ${jumlahLangkah} langkah konfigurasi terlebih dahulu.`);
+            }
+
             const idDipilih = Array.from(document.querySelectorAll('input[name="lajurLaporan"]:checked')).map(cb => cb.value);
             if (idDipilih.length === 0) {
                 return alert("⚠️ Sila pilih sekurang-kurangnya satu (1) lajur untuk dipaparkan.");
@@ -3453,7 +4233,6 @@
             const lajurAktif = semuaLajur.filter(col => idDipilih.includes(col.id));
             const dataSusunSukuan = dapatkanDataDisusunSukuan(currentFilteredData);
 
-            const format = document.querySelector('input[name="formatLaporan"]:checked').value;
             if (format === "CSV") {
                 janaFailCSVDinamik(dataSusunSukuan, lajurAktif);
             } else {
@@ -3496,6 +4275,120 @@
             tutupModal('modalLaporanBersepadu');
         }
 
+        // Bantuan Melukis Carta Bar Pencapaian Jabatan Resolusi Tinggi untuk PDF (Tanpa Carta 3 Tahun)
+        function binaImejCartaJabatanUntukPDF(senaraiStatistik, modKiraan) {
+            if (!Array.isArray(senaraiStatistik) || senaraiStatistik.length === 0) return null;
+
+            const canvasOffscreen = document.createElement('canvas');
+            canvasOffscreen.width = 1200;
+            canvasOffscreen.height = 460;
+            const ctx = canvasOffscreen.getContext('2d');
+
+            const isModDisahkan = (modKiraan === "DISAHKAN");
+            const labels = senaraiStatistik.map(item => item.jabatan);
+            const dataCapai = senaraiStatistik.map(item => isModDisahkan ? item.disahkan : item.nilaiKira);
+            const dataSasaran = senaraiStatistik.map(item => item.sasaran);
+            const warnaBar = senaraiStatistik.map((item, idx) => {
+                return (item.sasaran > 0 && dataCapai[idx] >= item.sasaran) ? '#10b981' : '#f59e0b';
+            });
+
+            const putihBgPlugin = {
+                id: 'putihBgPlugin',
+                beforeDraw(chart) {
+                    const { ctx: c, width, height } = chart;
+                    c.save();
+                    c.fillStyle = '#ffffff';
+                    c.fillRect(0, 0, width, height);
+                    c.restore();
+                }
+            };
+
+            const labelNilaiPlugin = {
+                id: 'labelNilaiPlugin',
+                afterDatasetsDraw(chart) {
+                    const { ctx: c } = chart;
+                    const meta = chart.getDatasetMeta(0);
+                    if (!meta) return;
+                    c.save();
+                    c.font = 'bold 16px sans-serif';
+                    c.fillStyle = '#0f172a';
+                    c.textAlign = 'center';
+                    c.textBaseline = 'bottom';
+                    meta.data.forEach((bar, i) => {
+                        const val = chart.data.datasets[0].data[i];
+                        c.fillText(String(val ?? 0), bar.x, bar.y - 5);
+                    });
+                    c.restore();
+                }
+            };
+
+            const chartSementara = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        {
+                            label: isModDisahkan ? 'Pencapaian (Disahkan)' : 'Pencapaian (Semua Rekod)',
+                            data: dataCapai,
+                            backgroundColor: warnaBar,
+                            borderColor: warnaBar,
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            order: 2
+                        },
+                        {
+                            label: 'Sasaran Jabatan',
+                            data: dataSasaran,
+                            type: 'line',
+                            borderColor: '#4f46e5',
+                            backgroundColor: 'rgba(79, 70, 229, 0.15)',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#4f46e5',
+                            pointRadius: 5,
+                            tension: 0.2,
+                            order: 1
+                        }
+                    ]
+                },
+                plugins: [putihBgPlugin, labelNilaiPlugin],
+                options: {
+                    responsive: false,
+                    animation: false,
+                    layout: { padding: { top: 26, left: 16, right: 16, bottom: 10 } },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { size: 15, weight: 'bold' }, color: '#1e293b' }
+                        },
+                        title: {
+                            display: true,
+                            text: isModDisahkan
+                                ? 'PENCAPAIAN KPI PRODUK INOVASI MENGIKUT JABATAN (DISAHKAN VS SASARAN)'
+                                : 'PENCAPAIAN KPI PRODUK INOVASI MENGIKUT JABATAN (SEMUA REKOD VS SASARAN)',
+                            font: { size: 17, weight: 'bold' },
+                            color: '#1e3a8a',
+                            padding: { bottom: 12 }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { font: { size: 14, weight: 'bold' }, color: '#1e293b' },
+                            grid: { display: false }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grace: '16%',
+                            ticks: { precision: 0, font: { size: 13 }, color: '#334155' }
+                        }
+                    }
+                }
+            });
+
+            const dataURL = canvasOffscreen.toDataURL('image/png', 1.0);
+            chartSementara.destroy();
+            return dataURL;
+        }
+
         function janaFailPDFDinamik(dataUntukEksport, lajurAktif) {
             if (!perananLayakPDF.includes(roleUpper)) {
                 return alert("Akses ditolak! Peranan anda tidak mempunyai kebenaran untuk memuat turun Laporan PDF.");
@@ -3505,8 +4398,30 @@
                 return alert("Sistem sedang memuatkan pustaka enjin PDF. Sila cuba sebentar lagi.");
             }
 
+            simpanTetapanSKUDirancang();
+            simpanTetapanPegawaiLaporan();
+
             const orientasi = document.querySelector('input[name="orientasiPDF"]:checked').value;
-            const inputKpi = document.getElementById('inputDeskripsiKPIModal').value || "";
+            const noKPIDinamik = (document.getElementById('inputNoKPIModal').value || "").trim().toUpperCase();
+            const namaPemilikProses = (document.getElementById('inputPemilikProsesModal').value || "").trim().toUpperCase();
+            const inputKpiRaw = (document.getElementById('inputDeskripsiKPIModal').value || "").trim();
+            const inputKpiBersih = inputKpiRaw.replace(/^Paparan KPI\s*\d*\s*:\s*/i, "").trim();
+
+            const sertakanSKU = document.getElementById('chkSertakanSKUDirancang').checked;
+            const dataSKU = dapatkanDataSKUDirancangSemasa();
+            const sertakanCartaJabatan = Boolean(document.getElementById('chkSertakanCartaJabatanPDF')?.checked);
+            const sertakanJadualStatistik = Boolean(document.getElementById('chkSertakanJadualStatistikPDF')?.checked);
+            const sertakanTandatangan = document.getElementById('chkSertakanTandatangan').checked;
+
+            const namaDisediakan = document.getElementById('inputNamaDisediakan').value.trim().toUpperCase();
+            const isPemilikProses1 = document.getElementById('chkPemilikProsesPegawai1').checked;
+            const teksPemilikProsesTandatangan = noKPIDinamik ? `PEMILIK PROSES KPI ${noKPIDinamik}` : "PEMILIK PROSES KPI";
+            const jawatanDisediakan = document.getElementById('inputJawatanDisediakan').value.trim().toUpperCase();
+            const tarikhDisediakan = formatTarikhISO_KePaparan(document.getElementById('inputTarikhDisediakan').value);
+
+            const namaDiluluskan = document.getElementById('inputNamaDiluluskan').value.trim().toUpperCase();
+            const jawatanDiluluskan = document.getElementById('inputJawatanDiluluskan').value.trim().toUpperCase();
+            const tarikhDiluluskan = formatTarikhISO_KePaparan(document.getElementById('inputTarikhDiluluskan').value);
 
             const { jsPDF } = window.jspdf;
             const doc = new jsPDF({
@@ -3538,132 +4453,600 @@
             }
             fJabatan = fJabatan.toUpperCase();
 
-            try {
-                if (typeof logoJPPKKBase64 !== 'undefined' && logoJPPKKBase64.length > 100) {
-                    doc.addImage(logoJPPKKBase64, 'PNG', marginX, 14, 28, 14);
+            // Fungsi lukis header utama muka surat 1 (supaya boleh diulang sekiranya jadual utama dijana semula)
+            const lukisKepalaHalamanPertama = () => {
+                try {
+                    if (typeof logoJPPKKBase64 !== 'undefined' && logoJPPKKBase64.length > 100) {
+                        doc.addImage(logoJPPKKBase64, 'PNG', marginX, 10, 26, 22);
+                    }
+                    if (typeof logoPUOBase64 !== 'undefined' && logoPUOBase64.length > 100) {
+                        doc.addImage(logoPUOBase64, 'PNG', pageWidth - marginX - 30, 12, 30, 18);
+                    }
+                } catch (e) {
+                    console.warn("Ralat paparan logo PDF:", e);
                 }
-                if (typeof logoPUOBase64 !== 'undefined' && logoPUOBase64.length > 100) {
-                    doc.addImage(logoPUOBase64, 'PNG', pageWidth - marginX - 32, 11, 32, 18); 
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(orientasi === "landscape" ? 13 : 11);
+                doc.setTextColor(30, 58, 138);
+                doc.text("PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI, POLITEKNIK UNGKU OMAR", pageWidth / 2, 16, { align: "center" });
+
+                doc.setFontSize(orientasi === "landscape" ? 10 : 8.5);
+                doc.setTextColor(51, 65, 85);
+                doc.text("JABATAN PENDIDIKAN POLITEKNIK DAN KOLEJ KOMUNITI", pageWidth / 2, 21.5, { align: "center" });
+
+                doc.setFontSize(orientasi === "landscape" ? 11.5 : 10);
+                doc.setTextColor(15, 23, 42);
+                doc.text("SENARAI LAPORAN KPI PRODUK INOVASI YANG DIAPLIKASI (MENGIKUT SUKUAN)", pageWidth / 2, 28, { align: "center" });
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(orientasi === "landscape" ? 9 : 8);
+                doc.setTextColor(71, 85, 105);
+                doc.text(`JABATAN: ${fJabatan}  |  TAHUN: ${fTahun}  |  SUKUAN: ${fSukuan}`, pageWidth / 2, 33.5, { align: "center" });
+
+                doc.setDrawColor(30, 58, 138);
+                doc.setLineWidth(0.65);
+                doc.line(marginX, 36.5, pageWidth - marginX, 36.5);
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.25);
+                doc.line(marginX, 37.5, pageWidth - marginX, 37.5);
+
+                let yPos = 41;
+
+                // 1. KAD RASMI PENYATAAN KPI, NO KPI DINAMIK & NAMA PEMILIK PROSES
+                if (inputKpiBersih !== "" || noKPIDinamik !== "" || namaPemilikProses !== "") {
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(8.5);
+                    const splitKpi = inputKpiBersih !== ""
+                        ? doc.splitTextToSize(inputKpiBersih, usableWidth - 10)
+                        : [];
+
+                    const tinggiKadKPI = 8.5
+                        + (splitKpi.length > 0 ? (splitKpi.length * 4) + 2 : 0)
+                        + (namaPemilikProses !== "" ? 5.5 : 0);
+
+                    doc.setDrawColor(191, 219, 254);
+                    doc.setFillColor(248, 250, 252);
+                    doc.roundedRect(marginX, yPos, usableWidth, tinggiKadKPI, 1.8, 1.8, 'FD');
+
+                    doc.setFillColor(30, 58, 138);
+                    doc.rect(marginX, yPos, 2, tinggiKadKPI, 'F');
+
+                    let yKad = yPos + 4.8;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8.2);
+                    doc.setTextColor(30, 58, 138);
+                    doc.text("PENYATAAN KPI", marginX + 5, yKad);
+
+                    if (noKPIDinamik !== "") {
+                        const teksBadgeKPI = `NO KPI : ${noKPIDinamik}`;
+                        doc.setFontSize(7.8);
+                        const lebarBadge = doc.getTextWidth(teksBadgeKPI) + 7;
+                        const xBadge = pageWidth - marginX - lebarBadge - 3;
+
+                        doc.setFillColor(30, 58, 138);
+                        doc.roundedRect(xBadge, yPos + 1.6, lebarBadge, 5, 1.2, 1.2, 'F');
+                        doc.setTextColor(255, 255, 255);
+                        doc.text(teksBadgeKPI, xBadge + 3.5, yKad - 0.1);
+                    }
+
+                    yKad += 4.3;
+
+                    if (splitKpi.length > 0) {
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(8.5);
+                        doc.setTextColor(30, 41, 59);
+                        doc.text(splitKpi, marginX + 5, yKad);
+                        yKad += (splitKpi.length * 4) + 1.5;
+                    }
+
+                    if (namaPemilikProses !== "") {
+                        doc.setDrawColor(226, 232, 240);
+                        doc.setLineWidth(0.2);
+                        doc.line(marginX + 5, yKad - 1.4, pageWidth - marginX - 3, yKad - 1.4);
+
+                        const labelPemilik = noKPIDinamik ? `PEMILIK PROSES KPI ${noKPIDinamik} : ` : "PEMILIK PROSES : ";
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(8);
+                        doc.setTextColor(71, 85, 105);
+                        doc.text(labelPemilik, marginX + 5, yKad + 2.2);
+
+                        const offsetNama = doc.getTextWidth(labelPemilik);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text(namaPemilikProses, marginX + 5 + offsetNama, yKad + 2.2);
+                    }
+
+                    yPos += tinggiKadKPI + 3;
                 }
-            } catch (e) {
-                console.warn("Ralat memasukkan imej logo ke PDF:", e);
-            }
 
-            doc.setFontSize(orientasi === 'portrait' ? 11 : 14);
-            doc.setFont("helvetica", "bold");
-            doc.setTextColor(30, 41, 59); 
-            
-            doc.text("RUMUSAN PRODUK INOVASI YANG DIHASILKAN", pageWidth / 2, 19, { align: "center" });
-            doc.text(fJabatan, pageWidth / 2, 25, { align: "center" }); 
-            doc.text("POLITEKNIK UNGKU OMAR", pageWidth / 2, 31, { align: "center" });
+                // 2. SKU DIRANCANG
+                if (sertakanSKU && (dataSKU.teksUtama !== "" || dataSKU.subItems.length > 0)) {
+                    const fontSizeUtama = orientasi === "landscape" ? 8.5 : 8;
+                    const fontSizeSub = orientasi === "landscape" ? 8 : 7.5;
+                    const lineHeightUtama = 4.2;
+                    const lineHeightSub = 3.9;
+                    const paddingDalam = 3.2;
 
-            let splitKpiText = doc.splitTextToSize(inputKpi, usableWidth); 
-            doc.setFontSize(9.5);
-            doc.setFont("helvetica", "normal");
-            doc.setTextColor(71, 85, 105); 
-            
-            let yPosAfterKpi = 41; 
-            if (inputKpi.trim() !== "") {
-                doc.text(splitKpiText, marginX, yPosAfterKpi);
-                yPosAfterKpi += (splitKpiText.length * 4.5) + 3; 
-            }
+                    const teksUtamaPenuh = dataSKU.teksUtama.toUpperCase().trim();
 
-            doc.setFont("helvetica", "italic");
-            doc.text(`Tahun: ${fTahun}   |   Sukuan: ${fSukuan}`, marginX, yPosAfterKpi);
-            yPosAfterKpi += 5;
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(fontSizeUtama);
+                    const linesUtama = teksUtamaPenuh !== ""
+                        ? doc.splitTextToSize(teksUtamaPenuh, usableWidth - 8)
+                        : [];
 
-            const total = dataUntukEksport.length;
-            const disahkan = dataUntukEksport.filter(r => String(r[13] || "").trim().toUpperCase() === "DISAHKAN").length;
-            const baikiSemula = dataUntukEksport.filter(r => String(r[13] || "").trim().toUpperCase() === "BAIKI SEMULA").length;
-            const menunggu = total - disahkan - baikiSemula;
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(fontSizeSub);
+                    const blokSubItems = dataSKU.subItems.map((sub, idx) => {
+                        const abjadLabel = sub.abjad || ABJAD_SUB_SKU[idx] || String.fromCharCode(97 + idx);
+                        const teksSubKecil = String(sub.teks || "").toLowerCase();
+                        const lines = doc.splitTextToSize(`${abjadLabel}.  ${teksSubKecil}`, usableWidth - 14);
+                        return { lines };
+                    });
 
-            doc.setDrawColor(226, 232, 240);
-            doc.setFillColor(248, 250, 252);
-            doc.rect(marginX, yPosAfterKpi, usableWidth, 13, 'FD'); 
+                    let tinggiKotakSKU = (paddingDalam * 2) + 4;
+                    if (linesUtama.length > 0) {
+                        tinggiKotakSKU += (linesUtama.length * lineHeightUtama) + 1.5;
+                    }
+                    blokSubItems.forEach(b => {
+                        tinggiKotakSKU += (b.lines.length * lineHeightSub) + 1.2;
+                    });
 
-            doc.setFontSize(9.5);
-            doc.setFont("helvetica", "bold");
-            doc.setTextColor(15, 23, 42);
-            doc.text("Rumusan Statistik:", marginX + 4, yPosAfterKpi + 5);
-            
-            doc.setFont("helvetica", "normal");
-            doc.text(`Jumlah Rekod: ${total}   |   Disahkan: ${disahkan}   |   Menunggu: ${menunggu}   |   Baiki Semula: ${baikiSemula}`, marginX + 4, yPosAfterKpi + 10.5);
+                    doc.setFillColor(255, 251, 235);
+                    doc.setDrawColor(245, 158, 11);
+                    doc.setLineWidth(0.35);
+                    doc.roundedRect(marginX, yPos, usableWidth, tinggiKotakSKU, 1.5, 1.5, 'FD');
 
-            yPosAfterKpi += 17; 
+                    doc.setFillColor(217, 119, 6);
+                    doc.rect(marginX, yPos, 1.8, tinggiKotakSKU, 'F');
 
-            const tableColumn = lajurAktif.map(col => col.label);
-            const tableRows = dataUntukEksport.map((row, index) => {
-                return lajurAktif.map(col => String(col.getValue(row, index)));
+                    let skuY = yPos + paddingDalam + 2.2;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(7.2);
+                    doc.setTextColor(180, 83, 9);
+                    doc.text("SKU DIRANCANG:", marginX + 4.5, skuY);
+                    skuY += 4.2;
+
+                    if (linesUtama.length > 0) {
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(fontSizeUtama);
+                        doc.setTextColor(15, 23, 42);
+                        doc.text(linesUtama, marginX + 4.5, skuY);
+                        skuY += (linesUtama.length * lineHeightUtama) + 1.5;
+                    }
+
+                    if (blokSubItems.length > 0) {
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(fontSizeSub);
+                        doc.setTextColor(51, 65, 85);
+                        blokSubItems.forEach(b => {
+                            doc.text(b.lines, marginX + 8.5, skuY);
+                            skuY += (b.lines.length * lineHeightSub) + 1.2;
+                        });
+                    }
+
+                    yPos += tinggiKotakSKU + 3.5;
+                }
+
+                // 3. RUMUSAN STATUS & SUKUAN
+                const bilDisahkan = dataUntukEksport.filter(r => String(r[13] || "").trim().toUpperCase() === "DISAHKAN").length;
+                const bilMenunggu = dataUntukEksport.filter(r => String(r[13] || "").trim().toUpperCase() === "MENUNGGU PENGESAHAN").length;
+                const bilBaiki = dataUntukEksport.filter(r => String(r[13] || "").trim().toUpperCase() === "BAIKI SEMULA").length;
+
+                const kiraanSukuan = { S1: 0, S2: 0, S3: 0, S4: 0 };
+                dataUntukEksport.forEach(r => {
+                    const noS = ekstrakNomborSukuan(r[12]);
+                    if (noS === 1) kiraanSukuan.S1++;
+                    else if (noS === 2) kiraanSukuan.S2++;
+                    else if (noS === 3) kiraanSukuan.S3++;
+                    else if (noS === 4) kiraanSukuan.S4++;
+                });
+
+                doc.setFillColor(241, 245, 249);
+                doc.setDrawColor(203, 213, 225);
+                doc.roundedRect(marginX, yPos, usableWidth, 12, 1.5, 1.5, 'FD');
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(orientasi === "landscape" ? 8 : 7);
+                doc.setTextColor(30, 41, 59);
+                doc.text(
+                    `JUMLAH REKOD: ${dataUntukEksport.length}   |   DISAHKAN: ${bilDisahkan}   |   MENUNGGU: ${bilMenunggu}   |   BAIKI SEMULA: ${bilBaiki}`,
+                    marginX + 3,
+                    yPos + 4.8
+                );
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(orientasi === "landscape" ? 7.5 : 6.8);
+                doc.setTextColor(15, 118, 110);
+                doc.text(
+                    `PECAHAN SUKUAN:   Sukuan 1: ${kiraanSukuan.S1}   •   Sukuan 2: ${kiraanSukuan.S2}   •   Sukuan 3: ${kiraanSukuan.S3}   •   Sukuan 4: ${kiraanSukuan.S4}`,
+                    marginX + 3,
+                    yPos + 9.5
+                );
+                yPos += 15;
+
+                // 4. SEKSYEN ANALITIK JABATAN (CARTA BAR & JADUAL STATISTIK SASARAN) — TANPA CARTA 3 TAHUN
+                const senaraiStatJabatan = (senaraiPaparanTersusunSemasa && senaraiPaparanTersusunSemasa.length > 0)
+                    ? senaraiPaparanTersusunSemasa
+                    : ringkasanStatistikJabatan;
+                const modKiraanSemasa = document.getElementById('modKiraanSasaran')?.value || "DISAHKAN";
+
+                if ((sertakanCartaJabatan || sertakanJadualStatistik) && senaraiStatJabatan.length > 0) {
+                    const tinggiCarta = orientasi === "landscape" ? 64 : 58;
+                    if (sertakanCartaJabatan) {
+                        if (yPos + tinggiCarta + 8 > pageHeight - 18) {
+                            doc.addPage();
+                            yPos = 15;
+                        }
+                        const imgCarta = binaImejCartaJabatanUntukPDF(senaraiStatJabatan, modKiraanSemasa);
+                        if (imgCarta) {
+                            doc.setDrawColor(203, 213, 225);
+                            doc.setLineWidth(0.3);
+                            doc.roundedRect(marginX, yPos, usableWidth, tinggiCarta + 2, 1.5, 1.5, 'S');
+                            doc.addImage(imgCarta, 'PNG', marginX + 1, yPos + 1, usableWidth - 2, tinggiCarta);
+                            yPos += tinggiCarta + 5;
+                        }
+                    }
+
+                    if (sertakanJadualStatistik) {
+                        if (yPos + 28 > pageHeight - 18) {
+                            doc.addPage();
+                            yPos = 15;
+                        }
+
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(8.5);
+                        doc.setTextColor(30, 58, 138);
+                        doc.text("JADUAL STATISTIK PENCAPAIAN & SASARAN JABATAN", marginX, yPos + 3);
+                        yPos += 5;
+
+                        let totSah = 0, totMenunggu = 0, totBaiki = 0, totSasaran = 0, totKira = 0;
+                        const bodyStat = senaraiStatJabatan.map((item, idx) => {
+                            totSah += item.disahkan;
+                            totMenunggu += item.menunggu;
+                            totBaiki += item.baiki;
+                            totSasaran += item.sasaran;
+                            totKira += item.nilaiKira;
+
+                            const bezaTeks = item.sasaran === 0 ? "-" : (item.beza >= 0 ? `+${item.beza}` : `${item.beza}`);
+                            const statusTeks = item.sasaran === 0
+                                ? "TIADA SASARAN"
+                                : (item.nilaiKira >= item.sasaran ? "TERCAPAI" : "BELUM CAPAI");
+
+                            return [
+                                idx + 1,
+                                item.jabatan,
+                                item.disahkan,
+                                item.menunggu,
+                                item.baiki,
+                                item.sasaran,
+                                bezaTeks,
+                                `${item.peratus}%`,
+                                statusTeks
+                            ];
+                        });
+
+                        const peratusKeseluruhan = totSasaran > 0 ? Math.round((totKira / totSasaran) * 100) : 0;
+                        const bezaKeseluruhan = totKira - totSasaran;
+                        const bezaFooter = totSasaran === 0 ? "-" : (bezaKeseluruhan >= 0 ? `+${bezaKeseluruhan}` : `${bezaKeseluruhan}`);
+
+                        bodyStat.push([
+                            "",
+                            `JUMLAH (${senaraiStatJabatan.length} JABATAN)`,
+                            totSah,
+                            totMenunggu,
+                            totBaiki,
+                            totSasaran,
+                            bezaFooter,
+                            `${peratusKeseluruhan}%`,
+                            "-"
+                        ]);
+
+                        doc.autoTable({
+                            head: [[
+                                "BIL",
+                                "JABATAN",
+                                "DISAHKAN",
+                                "MENUNGGU",
+                                "BAIKI SEMULA",
+                                "PETUNJUK SASARAN",
+                                "BAKI / LEBIHAN",
+                                "KEMAJUAN (%)",
+                                "STATUS PENCAPAIAN"
+                            ]],
+                            body: bodyStat,
+                            startY: yPos,
+                            margin: { top: 15, bottom: 16, left: marginX, right: marginX },
+                            tableWidth: usableWidth,
+                            theme: 'grid',
+                            rowPageBreak: 'avoid',
+                            styles: {
+                                font: 'helvetica',
+                                fontSize: orientasi === "landscape" ? 7.2 : 6.5,
+                                cellPadding: 1.8,
+                                halign: 'center',
+                                valign: 'middle',
+                                lineColor: [203, 213, 225],
+                                lineWidth: 0.2,
+                                textColor: [30, 41, 59]
+                            },
+                            headStyles: {
+                                fillColor: [30, 41, 59],
+                                textColor: [255, 255, 255],
+                                fontStyle: 'bold'
+                            },
+                            columnStyles: {
+                                1: { halign: 'left', fontStyle: 'bold' },
+                                5: { fillColor: [238, 242, 255], fontStyle: 'bold', textColor: [55, 48, 163] }
+                            },
+                            didParseCell: function(data) {
+                                if (data.section === 'body') {
+                                    const isBarisJumlah = data.row.index === bodyStat.length - 1;
+                                    if (isBarisJumlah) {
+                                        data.cell.styles.fillColor = [241, 245, 249];
+                                        data.cell.styles.fontStyle = 'bold';
+                                        data.cell.styles.textColor = [15, 23, 42];
+                                    } else if (data.column.index === 8) {
+                                        const val = String(data.cell.raw || "");
+                                        data.cell.styles.fontStyle = 'bold';
+                                        if (val === "TERCAPAI") data.cell.styles.textColor = [22, 101, 52];
+                                        else if (val === "BELUM CAPAI") data.cell.styles.textColor = [180, 83, 9];
+                                        else data.cell.styles.textColor = [100, 116, 139];
+                                    }
+                                }
+                            }
+                        });
+
+                        yPos = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY + 5 : yPos + 20;
+                    }
+                }
+
+                // Pastikan tajuk & baris pertama Jadual Senarai Rekod tidak terpotong di hujung halaman
+                if (yPos + 24 > pageHeight - 18) {
+                    doc.addPage();
+                    yPos = 15;
+                }
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(8.5);
+                doc.setTextColor(30, 58, 138);
+                doc.text("SENARAI TERPERINCI PRODUK INOVASI (SUSUNAN MENGIKUT SUKUAN)", marginX, yPos + 2.5);
+                yPos += 4.5;
+
+                return yPos;
+            };
+
+            let currentY = lukisKepalaHalamanPertama();
+
+            const head = [lajurAktif.map(col => col.label)];
+            const body = dataUntukEksport.map((row, idx) => {
+                return lajurAktif.map(col => col.getValue(row, idx));
             });
 
-            const totalWeight = lajurAktif.reduce((sum, col) => sum + (col.weight || 15), 0);
-            const dynamicColumnStyles = {};
-            lajurAktif.forEach((col, idx) => {
-                dynamicColumnStyles[idx] = {
+            const totalWeight = lajurAktif.reduce((acc, c) => acc + c.weight, 0);
+            const columnStyles = {};
+            lajurAktif.forEach((col, i) => {
+                columnStyles[i] = {
                     cellWidth: (col.weight / totalWeight) * usableWidth,
-                    halign: col.align || 'left'
+                    halign: col.align
                 };
             });
 
-            let fontSizeJadual = 8;
-            if (lajurAktif.length >= 12) fontSizeJadual = 6.5;
-            else if (lajurAktif.length >= 9 || orientasi === 'portrait') fontSizeJadual = 7;
+            const fontSizeJadual = orientasi === "portrait"
+                ? (lajurAktif.length > 7 ? 6.5 : 7.5)
+                : (lajurAktif.length > 10 ? 7 : 8);
 
-            doc.autoTable({
-                startY: yPosAfterKpi,
-                margin: { top: 14, bottom: 16, left: marginX, right: marginX },
+            const opsyenAutoTable = {
+                head: head,
+                body: body,
+                startY: currentY,
+                margin: { top: 15, bottom: 16, left: marginX, right: marginX },
+                tableWidth: usableWidth,
+                theme: 'grid',
                 rowPageBreak: 'avoid',
                 showHead: 'everyPage',
-                head: [tableColumn],
-                body: tableRows,
-                theme: 'grid',
-                styles: { 
-                    fontSize: fontSizeJadual, 
-                    cellPadding: 2.2, 
+                styles: {
                     font: 'helvetica',
+                    fontSize: fontSizeJadual,
+                    cellPadding: 2,
                     overflow: 'linebreak',
-                    valign: 'middle'
+                    valign: 'middle',
+                    lineColor: [203, 213, 225],
+                    lineWidth: 0.2,
+                    textColor: [30, 41, 59]
                 },
-                headStyles: { 
-                    fillColor: [30, 41, 59], 
-                    textColor: [255, 255, 255], 
+                headStyles: {
+                    fillColor: [30, 58, 138],
+                    textColor: [255, 255, 255],
                     fontStyle: 'bold',
-                    halign: 'center'
+                    halign: 'center',
+                    fontSize: fontSizeJadual + 0.5
                 },
-                columnStyles: dynamicColumnStyles,
-                didDrawPage: function (data) {
-                    let str = 'Muka Surat ' + doc.internal.getNumberOfPages();
-                    doc.setFontSize(8);
-                    doc.setTextColor(150, 150, 150);
-                    doc.text(str, data.settings.margin.left, pageHeight - 8);
-                    
-                    let tarikhCetak = 'Dijana pada: ' + new Date().toLocaleDateString('ms-MY');
-                    doc.text(tarikhCetak, pageWidth - marginX, pageHeight - 8, { align: 'right' });
+                alternateRowStyles: {
+                    fillColor: [248, 250, 252]
+                },
+                columnStyles: columnStyles,
+                didParseCell: function(data) {
+                    const colDef = lajurAktif[data.column.index];
+                    if (data.section === 'body' && colDef && colDef.id === 'status') {
+                        const val = String(data.cell.raw || "").toUpperCase();
+                        data.cell.styles.fontStyle = 'bold';
+                        if (val === 'DISAHKAN') {
+                            data.cell.styles.textColor = [22, 101, 52];
+                        } else if (val === 'BAIKI SEMULA') {
+                            data.cell.styles.textColor = [153, 27, 27];
+                        } else {
+                            data.cell.styles.textColor = [146, 64, 14];
+                        }
+                    }
+                    if (data.section === 'body' && colDef && colDef.id === 'sukuan') {
+                        data.cell.styles.fontStyle = 'bold';
+                        data.cell.styles.textColor = [15, 118, 110];
+                    }
                 }
-            });
+            };
 
-            let namaJabatanFail = fJabatan.replace(/ /g, '_').replace(/[^a-zA-Z0-9_]/g, '');
-            let fTahunDinamik = fTahun === "Semua Tahun" ? "SemuaTahun" : fTahun;
-            let fileName = `Laporan_KPI_Produk_${namaJabatanFail}_${fTahunDinamik}.pdf`;
-            
-            doc.save(fileName);
+            doc.autoTable(opsyenAutoTable);
+
+            // =====================================================================
+            // 🌟 SEKSYEN PENGESAHAN & TANDATANGAN PEGAWAI PADA AKHIR LAPORAN PDF 🌟
+            // (Sentiasa digandingkan dengan rekod terakhir & tiada baris terpotong)
+            // =====================================================================
+            if (sertakanTandatangan) {
+                const tinggiBlokTandatangan = 58;
+                const ruangBawahMinimum = 18;
+                let halamanAkhirJadual = doc.internal.getNumberOfPages();
+                let yAkhirJadual = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : currentY;
+
+                if (yAkhirJadual + 10 + tinggiBlokTandatangan > pageHeight - ruangBawahMinimum && body.length > 1) {
+                    while (doc.internal.getNumberOfPages() > 1) {
+                        doc.deletePage(doc.internal.getNumberOfPages());
+                    }
+                    doc.setPage(1);
+
+                    const bilBarisPengiring = Math.min(2, body.length);
+                    const indeksMulaPengiring = body.length - bilBarisPengiring;
+                    let sudahPecahHalaman = false;
+
+                    doc.autoTable({
+                        ...opsyenAutoTable,
+                        willDrawCell: function(data) {
+                            if (
+                                !sudahPecahHalaman &&
+                                data.section === 'body' &&
+                                data.row.index === indeksMulaPengiring &&
+                                data.column.index === 0
+                            ) {
+                                sudahPecahHalaman = true;
+                                doc.addPage();
+                                data.cursor.y = 15;
+                            }
+                        }
+                    });
+
+                    halamanAkhirJadual = doc.internal.getNumberOfPages();
+                    yAkhirJadual = (doc.lastAutoTable && doc.lastAutoTable.finalY) ? doc.lastAutoTable.finalY : 35;
+                }
+
+                doc.setPage(halamanAkhirJadual);
+                let yMulaTandatangan = yAkhirJadual + 9;
+
+                doc.setDrawColor(203, 213, 225);
+                doc.setLineWidth(0.35);
+                doc.line(marginX, yMulaTandatangan - 3, pageWidth - marginX, yMulaTandatangan - 3);
+
+                const jurangTengah = orientasi === "landscape" ? 18 : 10;
+                const lebarKolumTT = (usableWidth - jurangTengah) / 2;
+                const xKiri = marginX;
+                const xKanan = marginX + lebarKolumTT + jurangTengah;
+
+                const lukisBlokPegawai = (posX, tajukPeranan, namaPegawai, teksPemilikProses, jawatanPegawai, tarikhPegawai) => {
+                    let yPos = yMulaTandatangan + 2;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(30, 41, 59);
+                    doc.text(tajukPeranan, posX, yPos);
+
+                    yPos += 16.5;
+                    doc.setDrawColor(100, 116, 139);
+                    doc.setLineWidth(0.35);
+                    doc.line(posX, yPos, posX + Math.min(lebarKolumTT - 6, 78), yPos);
+
+                    yPos += 4.5;
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(8.5);
+                    doc.setTextColor(15, 23, 42);
+                    const teksNama = namaPegawai ? namaPegawai : "........................................................................";
+                    const garisNama = doc.splitTextToSize(teksNama, lebarKolumTT - 4);
+                    doc.text(garisNama, posX, yPos);
+                    yPos += (garisNama.length * 3.8);
+
+                    if (teksPemilikProses) {
+                        doc.setFont("helvetica", "bold");
+                        doc.setFontSize(8);
+                        doc.setTextColor(30, 58, 138);
+                        const garisPemilik = doc.splitTextToSize(teksPemilikProses, lebarKolumTT - 4);
+                        doc.text(garisPemilik, posX, yPos);
+                        yPos += (garisPemilik.length * 3.6);
+                    }
+
+                    doc.setFont("helvetica", "normal");
+                    doc.setFontSize(7.8);
+                    doc.setTextColor(71, 85, 105);
+                    const teksJawatan = jawatanPegawai ? jawatanPegawai : "Jawatan: ............................................................";
+                    const garisJawatan = doc.splitTextToSize(teksJawatan, lebarKolumTT - 4);
+                    doc.text(garisJawatan, posX, yPos);
+                    yPos += (garisJawatan.length * 3.6) + 1;
+
+                    doc.setFont("helvetica", "bold");
+                    doc.setFontSize(7.8);
+                    doc.setTextColor(51, 65, 85);
+                    const teksTarikh = tarikhPegawai ? `Tarikh: ${tarikhPegawai}` : "Tarikh: ........................................";
+                    doc.text(teksTarikh, posX, yPos);
+                };
+
+                lukisBlokPegawai(
+                    xKiri,
+                    "Disediakan oleh:",
+                    namaDisediakan,
+                    isPemilikProses1 ? teksPemilikProsesTandatangan : "",
+                    jawatanDisediakan,
+                    tarikhDisediakan
+                );
+                lukisBlokPegawai(
+                    xKanan,
+                    "Disahkan oleh:",
+                    namaDiluluskan,
+                    "",
+                    jawatanDiluluskan,
+                    tarikhDiluluskan
+                );
+            }
+
+            // Penomboran Muka Surat & Footer Konsisten dengan NO KPI Dinamik di Tengah Bawah
+            const totalPages = doc.internal.getNumberOfPages();
+            const tarikhCetak = new Date().toLocaleDateString('ms-MY', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const teksFooterTengah = noKPIDinamik ? `NO KPI : ${noKPIDinamik}` : "KPI PRODUK INOVASI PUO";
+
+            for (let p = 1; p <= totalPages; p++) {
+                doc.setPage(p);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.2);
+                doc.line(marginX, pageHeight - 12, pageWidth - marginX, pageHeight - 12);
+
+                doc.setFont("helvetica", "italic");
+                doc.setFontSize(7.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Dicetak pada: ${tarikhCetak}  |  Sistem Pengurusan KPI & Inovasi PUO`, marginX, pageHeight - 7.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(7.5);
+                doc.setTextColor(30, 58, 138);
+                doc.text(teksFooterTengah, pageWidth / 2, pageHeight - 7.5, { align: "center" });
+
+                doc.setFont("helvetica", "normal");
+                doc.setTextColor(100, 116, 139);
+                doc.text(`Muka Surat ${p} daripada ${totalPages}`, pageWidth - marginX, pageHeight - 7.5, { align: "right" });
+            }
+
+            const namaFailTahun = fTahun.replace(/[^a-zA-Z0-9_-]/g, "_");
+            const segmenKPIFail = noKPIDinamik ? `_KPI_${noKPIDinamik.replace(/[^a-zA-Z0-9_-]/g, "_")}` : "";
+            doc.save(`Laporan${segmenKPIFail}_Ikut_Sukuan_${namaFailTahun}.pdf`);
+
             tutupModal('modalLaporanBersepadu');
         }
-
         function logKeluar() { 
-            if(confirm("Adakah anda pasti mahu log keluar?")) {
-                sessionStorage.clear();
-                ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"].forEach(kunci => {
-                    localStorage.removeItem(kunci);
-                });
-                window.location.href = "login.html"; 
-            }
+            KUNCI_SESI.forEach(kunci => {
+                sessionStorage.removeItem(kunci);
+                localStorage.removeItem(kunci);
+            });
+            window.location.href = "login.html"; 
         }
 
-        window.onload = async function() {
-            await Promise.all([muatSenaraiSistem(), muatSasaranJabatanInovasi()]);
-            await ambilData();
-        };
+        window.onload = muatSemulaSemua;
     </script>
 </body>
 </html>
