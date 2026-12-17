@@ -1971,7 +1971,9 @@ let sasaranJabatanMap = JSON.parse(localStorage.getItem('sasaranKPIPenyelidikan'
 
 function dapatkanSasaranJabatan(kodJabatan) {
     const val = sasaranJabatanMap[kodJabatan];
-    return (val !== undefined && val !== null && !isNaN(val)) ? Number(val) : 4;
+    // Jika val ialah objek dari Apps Script, ambil val.sasaran
+    const nombor = (val !== null && typeof val === 'object') ? val.sasaran : val;
+    return (nombor !== undefined && nombor !== null && !isNaN(nombor)) ? Number(nombor) : 4;
 }
 
 function semakJabatanSah(namaPenuhAtauSingkatan) {
@@ -2310,7 +2312,16 @@ async function muatSasaranJabatanDariSheet() {
         const res = await fetch(`${SCRIPT_URL}?action=ambilSasaranJabatanPenyelidikan`);
         const json = await res.json();
         if (json.status === "BERJAYA" && json.data) {
-            sasaranJabatanMap = { ...sasaranJabatanMap, ...json.data };
+            const dataBersih = {};
+            Object.keys(json.data).forEach(jab => {
+                const item = json.data[jab];
+                const nilai = (item !== null && typeof item === 'object') ? item.sasaran : item;
+                if (nilai !== undefined && nilai !== null && !isNaN(nilai)) {
+                    dataBersih[jab] = Number(nilai);
+                }
+            });
+
+            sasaranJabatanMap = { ...sasaranJabatanMap, ...dataBersih };
             localStorage.setItem("sasaranKPIPenyelidikan", JSON.stringify(sasaranJabatanMap));
             if (typeof kemaskiniAnalisisJabatan === "function" && typeof rekodDitapis !== "undefined") {
                 kemaskiniAnalisisJabatan(rekodDitapis);
@@ -2331,8 +2342,10 @@ function bukaModalSasaran() {
     const kontainer = document.getElementById("senaraiInputSasaranJabatan");
     kontainer.innerHTML = "";
 
+    const nilaiSemua = [];
     senaraiJabatanAkademik.forEach(jab => {
         const nilaiSemasa = dapatkanSasaranJabatan(jab);
+        nilaiSemua.push(nilaiSemasa);
         kontainer.innerHTML += `
             <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-3.5 py-2.5 rounded-xl">
                 <label class="text-xs font-bold text-slate-700">${jab}</label>
@@ -2341,6 +2354,15 @@ function bukaModalSasaran() {
             </div>
         `;
     });
+
+    // Segerakkan nilai kotak Tetapan Pukal mengikut nilai semasa jabatan
+    const elPukal = document.getElementById("inputSasaranPukal");
+    if (elPukal && nilaiSemua.length > 0) {
+        const nilaiUnik = [...new Set(nilaiSemua)];
+        // Jika semua jabatan mempunyai sasaran yang sama, paparkan nilai tersebut;
+        // Jika berbeza-beza, paparkan nilai jabatan pertama
+        elPukal.value = nilaiUnik.length === 1 ? nilaiUnik[0] : nilaiSemua[0];
+    }
 
     document.getElementById("modalTetapanSasaran").classList.remove("hidden");
 }
