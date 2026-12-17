@@ -13,14 +13,55 @@
             window.location.href = "login.html"; 
         }
     </script>
+	
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<style>
+    .slip-elak-potong {
+        page-break-inside: avoid;
+        break-inside: avoid;
+    }
+    @media print {
+        @page {
+            size: A4 portrait;
+            margin: 8mm;
+        }
+        body * { visibility: hidden; }
+        #kawasanSlipCetak, #kawasanSlipCetak * { visibility: visible; }
+        #kawasanSlipCetak {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100% !important;
+            max-width: 100% !important;
+            box-shadow: none !important;
+            border: 1px solid #d1d5db !important;
+        }
+        .no-print { display: none !important; }
+    }
+</style>
 </head>
 <body class="bg-gray-100 p-6 font-sans">
 
     <div class="max-w-6xl mx-auto">
-        <div class="mb-4">
-            <a href="dashboard.html" class="inline-flex items-center text-blue-600 hover:text-blue-800 font-semibold transition">
-                &larr; Kembali ke Paparan Utama
-            </a>
+        <!-- Bar Navigasi Atas (Interaktif & Kemas) -->
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3 no-print">
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="dashboard.html"
+                   class="group inline-flex items-center gap-2 bg-white hover:bg-blue-600 text-blue-700 hover:text-white border border-blue-200 hover:border-blue-600 font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:-translate-x-1" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                    </svg>
+                    <span>Kembali ke Dashboard Inovasi</span>
+                </a>
+
+                <a href="paparan.html"
+                   class="group inline-flex items-center gap-2 bg-slate-800 hover:bg-indigo-700 text-white font-semibold text-sm px-4 py-2.5 rounded-xl shadow-sm hover:shadow-md transition-all duration-200">
+                    <svg class="w-4 h-4 transition-transform duration-200 group-hover:scale-110" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5M5.25 9.75V19.5A1.5 1.5 0 006.75 21h10.5a1.5 1.5 0 001.5-1.5V9.75"></path>
+                    </svg>
+                    <span>Dashboard Utama C-RIE</span>
+                </a>
+            </div>
         </div>
 
         <div class="bg-white p-8 rounded-lg shadow-md">
@@ -270,15 +311,130 @@
                 </div>
             </div>
 
-            <div id="bahagianBerjaya" class="hidden text-center py-10">
-                <div class="text-6xl mb-4">🎉</div>
-                <h2 class="text-2xl font-bold text-green-600 mb-2">Data Berjaya Disimpan!</h2>
-                <p id="mesejBerjaya" class="text-gray-600 mb-8">Rekod inovasi telah dimasukkan ke dalam pangkalan data.</p>
-                <div class="flex justify-center gap-4">
-                    <a href="dashboard.html" class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded transition">Lihat Dashboard</a>
-                    <button id="btnTambahLagi" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2 px-6 rounded transition">Tambah Lagi</button>
+            <div id="bahagianBerjaya" class="hidden py-6">
+    <!-- Banner Status Berjaya -->
+    <div class="bg-green-50 border border-green-200 rounded-xl p-5 mb-6 text-center no-print">
+        <div class="text-4xl mb-2">✅</div>
+        <h2 class="text-2xl font-bold text-green-700 mb-1">Rekod Inovasi Berjaya Dihantar!</h2>
+        <p id="mesejBerjaya" class="text-sm text-green-800">Rekod inovasi dan lampiran fail telah disimpan ke dalam pangkalan data.</p>
+    </div>
+
+    <!-- Bar Tindakan Interaktif -->
+    <div class="flex flex-wrap items-center justify-center gap-3 mb-6 no-print">
+        <button type="button" id="btnMuatTurunSlipPDF" onclick="muatTurunSlipPDF()" class="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-semibold py-2.5 px-5 rounded-lg shadow-sm transition">
+            <span>📄</span> <span>Muat Turun Slip (PDF)</span>
+        </button>
+        <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 bg-slate-700 hover:bg-slate-800 text-white font-semibold py-2.5 px-5 rounded-lg shadow-sm transition">
+            <span>🖨️</span> <span>Cetak Slip</span>
+        </button>
+        <!-- Disembunyikan sementara: buang kelas 'hidden' untuk aktifkan semula -->
+        <button type="button" id="btnHantarSlipEmail" onclick="hantarSlipKeEmail()" class="hidden inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2.5 px-5 rounded-lg shadow-sm transition">
+            <span>✉️</span> <span>Hantar Slip ke Emel</span>
+        </button>
+    </div>
+
+    <!-- Notifikasi Status Emel -->
+    <div id="statusEmailSlip" class="hidden max-w-3xl mx-auto mb-5 p-3.5 rounded-lg text-sm font-semibold text-center border no-print"></div>
+
+    <!-- Kertas Slip Bukti Penghantaran (Untuk Paparan, Cetak & PDF - Muat 1 Muka Surat A4) -->
+    <div id="kawasanSlipCetak" class="max-w-3xl mx-auto bg-white border border-gray-300 rounded-xl shadow-lg overflow-hidden">
+        <!-- Kepala Rasmi Slip -->
+        <div class="bg-gradient-to-r from-blue-900 to-indigo-800 text-white px-5 py-4 slip-elak-potong">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                    <p class="text-[10px] uppercase tracking-widest text-blue-200 font-semibold">Sistem Pengurusan Inovasi</p>
+                    <h3 class="text-lg sm:text-xl font-bold mt-0.5 leading-tight">SLIP BUKTI PENGHANTARAN DOKUMEN</h3>
+                    <p class="text-[11px] text-blue-100 mt-0.5">Rekod Pencapaian Inovasi & Lampiran Sijil</p>
+                </div>
+                <div class="sm:text-right bg-white/10 px-3 py-2 rounded-lg border border-white/20 shrink-0">
+                    <p class="text-[10px] uppercase tracking-wider text-blue-200">No. Rujukan Slip</p>
+                    <p id="slipNoRujukan" class="text-sm font-extrabold tracking-wide font-mono">-</p>
+                    <p id="slipTarikhHantar" class="text-[10px] text-blue-100 mt-0.5">-</p>
                 </div>
             </div>
+        </div>
+
+        <!-- Kandungan Slip -->
+        <div class="px-5 py-4 space-y-3.5 text-xs text-gray-800">
+            <!-- Bar Status -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-gray-200 slip-elak-potong">
+                <div class="flex items-center gap-2">
+                    <span class="text-gray-500 font-semibold">Status Rekod:</span>
+                    <span id="slipStatus" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300">MENUNGGU PENGESAHAN</span>
+                </div>
+                <div class="text-[11px] text-gray-500">
+                    Jabatan: <strong id="slipJabatan" class="text-gray-800 uppercase">-</strong>
+                </div>
+            </div>
+
+            <!-- Seksyen 1: Maklumat Ketua & Kumpulan -->
+            <div class="slip-elak-potong">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-800 mb-1.5 border-l-4 border-blue-600 pl-2">1. Maklumat Innovator & Kumpulan</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 bg-gray-50 px-3.5 py-2.5 rounded-lg border border-gray-200">
+                    <div><span class="text-[10px] text-gray-500 block">Nama Innovator Utama</span><strong id="slipInnovator" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">No. KP Ketua</span><strong id="slipNoKp" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Email Ketua</span><strong id="slipEmail" class="text-xs break-all">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">No. HP Ketua</span><strong id="slipNoHp" class="text-xs">-</strong></div>
+                    <div class="sm:col-span-2"><span class="text-[10px] text-gray-500 block">Ahli Kumpulan</span><strong id="slipAhli" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Penglibatan Pelajar</span><strong id="slipPelajar" class="text-xs">-</strong></div>
+                </div>
+            </div>
+
+            <!-- Seksyen 2: Maklumat Produk & Pertandingan -->
+            <div class="slip-elak-potong">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-800 mb-1.5 border-l-4 border-blue-600 pl-2">2. Maklumat Produk & Pertandingan</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 bg-gray-50 px-3.5 py-2.5 rounded-lg border border-gray-200">
+                    <div class="sm:col-span-2"><span class="text-[10px] text-gray-500 block">Nama Produk Inovasi</span><strong id="slipProduk" class="text-blue-900 text-sm">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Kategori Produk</span><strong id="slipKategori" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Peringkat Pertandingan</span><strong id="slipPeringkat" class="text-xs">-</strong></div>
+                    <div class="sm:col-span-2"><span class="text-[10px] text-gray-500 block">Tajuk Pertandingan</span><strong id="slipTajuk" class="text-xs">-</strong></div>
+                    <div class="sm:col-span-2"><span class="text-[10px] text-gray-500 block">Nama / Institusi Penganjur</span><strong id="slipPenganjur" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Tarikh & Tempat</span><strong id="slipTarikhTempat" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Tahun</span><strong id="slipTahun" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Pingat / Pencapaian</span><strong id="slipPingat" class="text-emerald-700 text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Anugerah Khas</span><strong id="slipAnugerah" class="text-xs">-</strong></div>
+                    <div><span class="text-[10px] text-gray-500 block">Yuran Penyertaan</span><strong id="slipYuran" class="text-xs">-</strong></div>
+                </div>
+            </div>
+
+            <!-- Seksyen 3: Senarai Semak Dokumen Dilampirkan -->
+            <div class="slip-elak-potong">
+                <h4 class="text-[11px] font-bold uppercase tracking-wider text-blue-800 mb-1.5 border-l-4 border-blue-600 pl-2">3. Status Lampiran Dokumen</h4>
+                <div class="grid grid-cols-3 gap-2.5 text-[11px]">
+                    <div class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                        <span class="text-gray-500 block text-[10px]">Sijil Pencapaian (PDF)</span>
+                        <strong id="slipSijil" class="text-green-700 mt-0.5 block">-</strong>
+                    </div>
+                    <div class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                        <span class="text-gray-500 block text-[10px]">Gambar Ahli</span>
+                        <strong id="slipGambarAhli" class="mt-0.5 block">-</strong>
+                    </div>
+                    <div class="px-3 py-2 rounded-lg border border-gray-200 bg-white">
+                        <span class="text-gray-500 block text-[10px]">Gambar Produk</span>
+                        <strong id="slipGambarProduk" class="mt-0.5 block">-</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nota Kaki Rasmi -->
+            <div class="pt-2.5 border-t border-dashed border-gray-300 text-center text-[10px] text-gray-500 slip-elak-potong">
+                <p>Slip ini dijana secara automatik oleh sistem sebagai bukti penghantaran rekod inovasi. Tiada tandatangan diperlukan.</p>
+                <p class="mt-0.5">Sila simpan slip ini untuk tujuan rujukan dan semakan pengesahan.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigasi Bawah -->
+    <div class="flex flex-wrap justify-center gap-3 mt-8 no-print">
+        <a href="dashboard.html" class="inline-flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow-sm hover:shadow transition-all">
+            <span>Lihat Dashboard Inovasi</span>
+        </a>
+        <a href="paparan.html" class="inline-flex items-center gap-2 bg-slate-800 hover:bg-indigo-700 text-white font-semibold py-2.5 px-6 rounded-xl shadow-sm hover:shadow transition-all">
+            <span>Dashboard Utama C-RIE</span>
+        </a>
+        <button id="btnTambahLagi" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold py-2.5 px-6 rounded-xl transition">Tambah Lagi</button>
+    </div>
+</div>
 
         </div>
     </div>
@@ -288,6 +444,7 @@
 
         const MAKSIMUM_AHLI = 7;
         let senaraiAhliSemasa = [];
+		let dataSlipTerkini = null;
 
         // 🌟 FUNGSI SERAGAMKAN FORMAT NO. HP (0123257824)
         function seragamkanNoHP(rawHp) {
@@ -972,16 +1129,30 @@
                     }
 
                     if (dataPayload.action === 'tambahData') {
-                        kemaskiniProgressSimpan(100, 'Rekod & lampiran berjaya disimpan! Mengalihkan paparan...', 4);
-                        setTimeout(() => {
-                            sembunyiProgressSimpan();
-                            buttonObj.disabled = false;
-                            buttonObj.classList.remove('opacity-75', 'cursor-not-allowed');
-                            buttonObj.innerHTML = btnTextAsal;
-                            document.getElementById('mesejBerjaya').innerText = data.mesej || "Rekod inovasi telah dimasukkan ke pangkalan data.";
-                            paparKejayaan();
-                        }, 450);
-                    } else {
+    const dSlip = dapatkanDataBorang();
+    const sekarang = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const noRuj = `INV-${dSlip.tahun || sekarang.getFullYear()}-${pad(sekarang.getMonth()+1)}${pad(sekarang.getDate())}-${String(sekarang.getTime()).slice(-4)}`;
+    const masaFormat = `${pad(sekarang.getDate())}/${pad(sekarang.getMonth()+1)}/${sekarang.getFullYear()} ${pad(sekarang.getHours())}:${pad(sekarang.getMinutes())}:${pad(sekarang.getSeconds())}`;
+
+    dataSlipTerkini = {
+        ...dSlip,
+        no_rujukan: data.no_rujukan || noRuj,
+        tarikh_hantar: masaFormat,
+        status: dataPayload.STATUS || "MENUNGGU PENGESAHAN"
+    };
+    isiDataKeSlip(dataSlipTerkini);
+
+    kemaskiniProgressSimpan(100, 'Rekod & lampiran berjaya disimpan! Menjana slip bukti...', 4);
+    setTimeout(() => {
+        sembunyiProgressSimpan();
+        buttonObj.disabled = false;
+        buttonObj.classList.remove('opacity-75', 'cursor-not-allowed');
+        buttonObj.innerHTML = btnTextAsal;
+        document.getElementById('mesejBerjaya').innerText = data.mesej || "Rekod inovasi telah dimasukkan ke pangkalan data.";
+        paparKejayaan();
+    }, 450);
+} else {
                         document.getElementById('mesejBerjaya').innerText = data.mesej || "Rekod inovasi telah dimasukkan ke pangkalan data.";
                         paparKejayaan();
                     }
@@ -993,6 +1164,105 @@
                 paparRalat(new Error("Gagal berhubung dengan pelayan. Sila cuba lagi."), buttonObj, btnTextAsal);
             });
         }
+		
+		function isiDataKeSlip(s) {
+    if (!s) return;
+    document.getElementById('slipNoRujukan').innerText = s.no_rujukan || '-';
+    document.getElementById('slipTarikhHantar').innerText = s.tarikh_hantar || '-';
+    document.getElementById('slipStatus').innerText = s.status || 'MENUNGGU PENGESAHAN';
+    document.getElementById('slipJabatan').innerText = s.jabatan || '-';
+
+    document.getElementById('slipInnovator').innerText = s.innovator || '-';
+    document.getElementById('slipNoKp').innerText = s.no_kp_ketua || '-';
+    document.getElementById('slipEmail').innerText = s.email_ketua || '-';
+    document.getElementById('slipNoHp').innerText = s.no_hp_ketua || '-';
+    document.getElementById('slipAhli').innerText = s.ahli_kumpulan || 'TIADA';
+    document.getElementById('slipPelajar').innerText = s.penglibatan_pelajar || '-';
+
+    document.getElementById('slipProduk').innerText = s.produk_inovasi || '-';
+    document.getElementById('slipKategori').innerText = s.kategori_produk || '-';
+    document.getElementById('slipPeringkat').innerText = s.peringkat_pertandingan || '-';
+    document.getElementById('slipTajuk').innerText = s.tajuk_pertandingan || '-';
+    document.getElementById('slipPenganjur').innerText = s.nama_penganjur || '-';
+    document.getElementById('slipTarikhTempat').innerText = `${s.tarikh_pertandingan || '-'} (${s.tempat_pertandingan || '-'})`;
+    document.getElementById('slipTahun').innerText = s.tahun || '-';
+    document.getElementById('slipPingat').innerText = s.pingat || '-';
+    document.getElementById('slipAnugerah').innerText = s.anugerah_khas || '-';
+    document.getElementById('slipYuran').innerText = `RM ${Number(s.yuran_penyertaan || 0).toFixed(2)}`;
+
+    document.getElementById('slipSijil').innerText = s.bilSijil > 0 ? `✅ ${s.bilSijil} Fail PDF Disertakan` : 'Tiada';
+    document.getElementById('slipGambarAhli').innerText = s.dataGambarAhli ? '✅ Disertakan' : 'Tidak Disertakan';
+    document.getElementById('slipGambarProduk').innerText = s.dataGambarProduk ? '✅ Disertakan' : 'Tidak Disertakan';
+
+    const statusEmailEl = document.getElementById('statusEmailSlip');
+    if (statusEmailEl) statusEmailEl.classList.add('hidden');
+}
+
+function muatTurunSlipPDF() {
+    if (!dataSlipTerkini) return;
+    const elemen = document.getElementById('kawasanSlipCetak');
+    const namaFail = `Slip_Bukti_Inovasi_${dataSlipTerkini.no_rujukan}.pdf`;
+    const btn = document.getElementById('btnMuatTurunSlipPDF');
+
+    btn.disabled = true;
+    const teksAsal = btn.innerHTML;
+    btn.innerHTML = '<span>⏳</span> <span>Menjana PDF...</span>';
+
+    const opt = {
+        margin: [0.25, 0.25, 0.25, 0.25],
+        filename: namaFail,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+        jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+    };
+
+    html2pdf().set(opt).from(elemen).save().finally(() => {
+        btn.disabled = false;
+        btn.innerHTML = teksAsal;
+    });
+}
+function hantarSlipKeEmail() {
+    if (!dataSlipTerkini || !dataSlipTerkini.email_ketua) {
+        alert("Tiada alamat emel ketua ditemui untuk penghantaran slip.");
+        return;
+    }
+
+    const btn = document.getElementById('btnHantarSlipEmail');
+    const statusBox = document.getElementById('statusEmailSlip');
+    btn.disabled = true;
+    const teksAsal = btn.innerHTML;
+    btn.innerHTML = '<span>⏳</span> <span>Menghantar ke Emel...</span>';
+
+    statusBox.className = "max-w-3xl mx-auto mb-5 p-3.5 rounded-lg text-sm font-semibold text-center border bg-blue-50 text-blue-800 border-blue-200 no-print";
+    statusBox.innerText = `Sedang menghantar slip bukti penghantaran ke ${dataSlipTerkini.email_ketua}...`;
+    statusBox.classList.remove('hidden');
+
+    fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({
+            action: 'hantarSlipInovasiEmail',
+            slip: dataSlipTerkini
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "BERJAYA") {
+            statusBox.className = "max-w-3xl mx-auto mb-5 p-3.5 rounded-lg text-sm font-semibold text-center border bg-green-100 text-green-800 border-green-300 no-print";
+            statusBox.innerText = `✅ ${data.mesej || "Slip bukti penghantaran berjaya dihantar ke " + dataSlipTerkini.email_ketua}`;
+            btn.innerHTML = '<span>✓</span> <span>Slip Telah Dihantar</span>';
+        } else {
+            throw new Error(data.mesej || "Gagal menghantar emel.");
+        }
+    })
+    .catch(err => {
+        statusBox.className = "max-w-3xl mx-auto mb-5 p-3.5 rounded-lg text-sm font-semibold text-center border bg-red-100 text-red-800 border-red-300 no-print";
+        statusBox.innerText = `⚠️ Ralat: ${err.message}`;
+        btn.disabled = false;
+        btn.innerHTML = teksAsal;
+    });
+}
 
         function paparKejayaan() {
             document.getElementById('tabMenu').classList.add('hidden');
