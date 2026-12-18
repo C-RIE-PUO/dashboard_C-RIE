@@ -130,9 +130,24 @@
                 </div>
             </div>
 
-            <div>
-                <label class="block text-sm font-semibold text-gray-700">Tarikh & Tempat</label>
-                <input type="text" id="tarikh_tempat" name="tarikh_tempat" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500">
+            <!-- 🌟 TARIKH & TEMPAT (DIASINGKAN: TARIKH BOLEH DIPILIH & DIPAPARKAN SEBAGAI DD-MM-YYYY) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700">Tarikh Pertandingan</label>
+                    <div class="relative mt-1">
+                        <!-- Paparan teks DD-MM-YYYY (cth: 17-04-2026) -->
+                        <input type="text" id="tarikh_paparan" readonly placeholder="DD-MM-YYYY" class="block w-full px-4 py-2 border border-gray-300 rounded-lg bg-white text-gray-800 pr-10 cursor-pointer focus:ring-blue-500 focus:border-blue-500">
+                        <span class="pointer-events-none absolute inset-y-0 right-3 flex items-center text-gray-500">📅</span>
+                        <!-- Pemilih tarikh sebenar (terselindung di atas untuk interaksi klik) -->
+                        <input type="date" id="tarikh_pilih" onchange="kemaskiniPaparanTarikh()" onclick="if(this.showPicker) this.showPicker();" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-700">Tempat Pertandingan</label>
+                    <input type="text" id="tempat_pertandingan" oninput="this.value = this.value.toUpperCase(); gabungTarikhTempat()" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 uppercase" placeholder="Cth: UITM JOHOR BRANCH (ONLINE)">
+                </div>
+                <!-- Medan tersembunyi untuk simpan format asal ke Google Spreadsheet: 2026-04-17 (TEMPAT) -->
+                <input type="hidden" id="tarikh_tempat" name="tarikh_tempat" value="">
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -140,6 +155,7 @@
                     <label class="block text-sm font-semibold text-gray-700">Pingat / Pencapaian</label>
                     <select id="pingat" name="pingat" class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 bg-white">
                         <option value="">Pilih Pingat...</option>
+                        <option value="Platinum">🏆 Platinum</option>
                         <option value="Emas">🥇 Emas</option>
                         <option value="Perak">🥈 Perak</option>
                         <option value="Gangsa">🥉 Gangsa</option>
@@ -270,6 +286,101 @@
                 digits = "0" + digits;
             }
             return digits;
+        }
+
+        // 🌟 FUNGSI PECAHKAN TARIKH & TEMPAT DARI GOOGLE SPREADSHEET
+        // Contoh asal: "2026-04-17 (UITM JOHOR BRANCH (ONLINE))" atau "17-04-2026 (UITM...)" atau "2026-04-17 | UITM..."
+        function pecahkanTarikhTempat(rawValue) {
+            const teks = String(rawValue || "").trim();
+            const inputPilih = document.getElementById('tarikh_pilih');
+            const inputPaparan = document.getElementById('tarikh_paparan');
+            const inputTempat = document.getElementById('tempat_pertandingan');
+            const inputHidden = document.getElementById('tarikh_tempat');
+
+            if (!teks) {
+                inputPilih.value = "";
+                inputPaparan.value = "";
+                inputTempat.value = "";
+                inputHidden.value = "";
+                return;
+            }
+
+            let tarikhISO = "";
+            let tempat = "";
+
+            // Format: YYYY-MM-DD (TEMPAT)
+            const matchIsoKurungan = teks.match(/^(\d{4})-(\d{2})-(\d{2})\s*\((.*)\)$/);
+            // Format: DD-MM-YYYY (TEMPAT)
+            const matchDmyKurungan = teks.match(/^(\d{2})-(\d{2})-(\d{4})\s*\((.*)\)$/);
+            // Format: YYYY-MM-DD | TEMPAT
+            const matchIsoPaip = teks.match(/^(\d{4})-(\d{2})-(\d{2})\s*\|\s*(.*)$/);
+            // Format: DD-MM-YYYY | TEMPAT
+            const matchDmyPaip = teks.match(/^(\d{2})-(\d{2})-(\d{4})\s*\|\s*(.*)$/);
+            // Format tarikh sahaja: YYYY-MM-DD atau DD-MM-YYYY
+            const matchIsoSahaja = teks.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            const matchDmySahaja = teks.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+
+            if (matchIsoKurungan) {
+                tarikhISO = `${matchIsoKurungan[1]}-${matchIsoKurungan[2]}-${matchIsoKurungan[3]}`;
+                tempat = matchIsoKurungan[4].trim();
+            } else if (matchDmyKurungan) {
+                tarikhISO = `${matchDmyKurungan[3]}-${matchDmyKurungan[2]}-${matchDmyKurungan[1]}`;
+                tempat = matchDmyKurungan[4].trim();
+            } else if (matchIsoPaip) {
+                tarikhISO = `${matchIsoPaip[1]}-${matchIsoPaip[2]}-${matchIsoPaip[3]}`;
+                tempat = matchIsoPaip[4].trim();
+            } else if (matchDmyPaip) {
+                tarikhISO = `${matchDmyPaip[3]}-${matchDmyPaip[2]}-${matchDmyPaip[1]}`;
+                tempat = matchDmyPaip[4].trim();
+            } else if (matchIsoSahaja) {
+                tarikhISO = teks;
+            } else if (matchDmySahaja) {
+                tarikhISO = `${matchDmySahaja[3]}-${matchDmySahaja[2]}-${matchDmySahaja[1]}`;
+            } else {
+                // Jika format lama tidak sepadan, letakkan keseluruhan teks di bahagian tempat
+                tempat = teks;
+            }
+
+            if (tarikhISO) {
+                inputPilih.value = tarikhISO;
+                const [y, m, d] = tarikhISO.split("-");
+                inputPaparan.value = `${d}-${m}-${y}`; // Paparan tetap DD-MM-YYYY (cth: 17-04-2026)
+            } else {
+                inputPilih.value = "";
+                inputPaparan.value = "";
+            }
+
+            inputTempat.value = tempat.toUpperCase();
+            gabungTarikhTempat();
+        }
+
+        // 🌟 KEMASKINI PAPARAN TARIKH (DD-MM-YYYY) APABILA TARIKH DIPILIH
+        function kemaskiniPaparanTarikh() {
+            const val = document.getElementById('tarikh_pilih').value; // Format dari input date: YYYY-MM-DD
+            const inputPaparan = document.getElementById('tarikh_paparan');
+
+            if (val) {
+                const [y, m, d] = val.split("-");
+                inputPaparan.value = `${d}-${m}-${y}`; // Papar sebagai 17-04-2026
+            } else {
+                inputPaparan.value = "";
+            }
+            gabungTarikhTempat();
+        }
+
+        // 🌟 GABUNG SEMULA KE FORMAT ASAL GOOGLE SPREADSHEET: 2026-04-17 (UITM JOHOR BRANCH (ONLINE))
+        function gabungTarikhTempat() {
+            const tarikhISO = document.getElementById('tarikh_pilih').value.trim();
+            const tempat = document.getElementById('tempat_pertandingan').value.trim().toUpperCase();
+            const inputHidden = document.getElementById('tarikh_tempat');
+
+            if (tarikhISO && tempat) {
+                inputHidden.value = `${tarikhISO} (${tempat})`;
+            } else if (tarikhISO) {
+                inputHidden.value = tarikhISO;
+            } else {
+                inputHidden.value = tempat;
+            }
         }
 
         window.onload = async () => {
@@ -470,7 +581,10 @@
                     document.getElementById('jabatan').value = rekodJumpa[3] || '';
                     document.getElementById('produk').value = rekodJumpa[4] || '';
                     document.getElementById('pertandingan').value = rekodJumpa[5] || '';
-                    document.getElementById('tarikh_tempat').value = rekodJumpa[6] || '';
+                    
+                    // 🌟 PECAHKAN TARIKH & TEMPAT KE DUA MEDAN BERASINGAN
+                    pecahkanTarikhTempat(rekodJumpa[6] || '');
+
                     document.getElementById('tahun').value = rekodJumpa[8] || '';
                     document.getElementById('yuran').value = rekodJumpa[12] || '';
                     
@@ -665,6 +779,9 @@
             btnSimpan.innerHTML = "⏳ Sedang Menyimpan...";
             btnSimpan.classList.add('opacity-70', 'cursor-not-allowed');
 
+            // Pastikan tarikh & tempat digabung dalam format asal sebelum dihantar
+            gabungTarikhTempat();
+
             simpanNilaiInputAhliSemasa();
             const ahliDigabung = segarNilaiAhliKumpulan();
 
@@ -694,7 +811,7 @@
                 pertandingan: form.pertandingan.value,
                 peringkat_pertandingan: form.peringkat_pertandingan.value,     // Lajur X
                 nama_penganjur: form.nama_penganjur.value.trim().toUpperCase(), // Lajur AA
-                tarikh_tempat: form.tarikh_tempat.value,
+                tarikh_tempat: form.tarikh_tempat.value,                       // Format: 2026-04-17 (TEMPAT)
                 pingat: form.pingat.value,
                 anugerah_khas: form.anugerah_khas.value.trim().toUpperCase(),   // Lajur Z
                 tahun: form.tahun.value,
