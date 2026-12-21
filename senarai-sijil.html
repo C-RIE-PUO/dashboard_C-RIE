@@ -3,181 +3,393 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Muat Turun Sijil KPI</title>
+    <title>Pusat Sijil KPI & Penyelaras Jabatan</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         if (sessionStorage.getItem("userLulus") !== "YA") {
             alert("Sila log masuk untuk memuat turun sijil.");
-            window.location.href = "login.html"; 
+            window.location.href = "login.html";
         }
     </script>
+    <style>
+        .badge-ahli {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.15rem 0.5rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            background-color: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+            margin: 2px;
+        }
+    </style>
 </head>
-<body class="bg-gray-100 p-4 md:p-6 font-sans text-gray-800 relative">
+<body class="bg-slate-50 p-3 md:p-6 font-sans text-gray-800 min-h-screen">
 
-    <div class="max-w-7xl mx-auto">
-        
-        <div class="flex flex-col md:flex-row justify-between items-center mb-6 bg-white p-4 rounded-xl shadow-sm border border-gray-200 gap-4">
+    <div class="max-w-7xl mx-auto space-y-6">
+
+        <!-- HEADER UTAMA & INFO PENGGUNA LOGIN -->
+        <header class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4 md:p-5 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
             <div>
-                <h1 class="text-2xl md:text-3xl font-bold text-amber-600">📜 Pusat Sijil KPI</h1>
-                <p class="text-sm text-gray-500 mt-1">Senarai sijil KPI yang sedia dimuat turun dan diuruskan.</p>
+                <div class="flex items-center gap-2">
+                    <span class="text-3xl">📜</span>
+                    <h1 class="text-2xl md:text-3xl font-extrabold text-amber-600 tracking-tight">Pusat Sijil KPI</h1>
+                </div>
+                <p class="text-sm text-gray-500 mt-1">Senarai sijil KPI (Status: <span class="font-bold text-emerald-600">DISAHKAN</span>) & Pengurusan Sijil Penyelaras Jabatan.</p>
             </div>
-            <div class="flex flex-wrap gap-2 items-center">
-               <input type="text" id="filterTahun" list="senaraiTahun" onkeyup="tapisData()" placeholder="Cari Tahun..." class="...">
-               <datalist id="senaraiTahun"></datalist>
-                
-                <select id="filterJabatan" onchange="tapisData()" class="px-4 py-2 border rounded-lg bg-gray-50 text-gray-700 font-semibold shadow-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <option value="Semua">Semua Jabatan</option>
-                </select>
-                <a href="dashboard-kpi.html" class="bg-gray-600 hover:bg-gray-700 text-white px-5 py-2.5 rounded-lg font-semibold transition shadow-md flex items-center gap-2">
-                    &larr; Kembali
+
+            <!-- Info Peranan, Jabatan & Butang Logout -->
+            <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-start lg:justify-end">
+                <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs">
+                    <span class="text-gray-500 block font-semibold">PERANAN SEMASA</span>
+                    <span id="headerPeranan" class="font-extrabold text-amber-700 uppercase">-</span>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs">
+                    <span class="text-gray-500 block font-semibold">JABATAN LOGIN</span>
+                    <span id="headerJabatan" class="font-extrabold text-emerald-700 uppercase">-</span>
+                </div>
+                <a href="dashboard-kpi.html" class="bg-slate-700 hover:bg-slate-800 text-white px-4 py-2 rounded-xl font-semibold text-sm transition shadow-sm flex items-center gap-1.5">
+                    &larr; Dashboard
                 </a>
+                <button onclick="logKeluar()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl font-bold text-sm transition shadow-sm flex items-center gap-1.5">
+                    🚪 Log Keluar
+                </button>
             </div>
-        </div>
+        </header>
 
-        <div id="bahagianPenyelaras" class="hidden mb-8 bg-gradient-to-br from-emerald-50 to-amber-50 rounded-xl shadow-md border-2 border-emerald-400 p-6 relative overflow-hidden">
-    <div class="absolute -right-10 -top-10 opacity-10 text-9xl">🎖️</div>
-    
-    <h2 class="text-xl md:text-2xl font-bold text-emerald-800 mb-4 border-b-2 border-emerald-200 pb-2 inline-flex items-center gap-2">
-        🎖️ Pengurusan Sijil Penyelaras Jabatan
-    </h2>
-    
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-y-3 gap-x-6 mb-2 text-sm" id="infoPenyelarasSemasa">
-        <div id="kotakICPenyelaras" class="bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"><span class="font-bold text-gray-500 block text-xs">NO. IC:</span> <span id="paparICPenyelaras" class="font-bold text-gray-800 text-base"></span></div>
-        <div class="bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"><span class="font-bold text-gray-500 block text-xs">NAMA:</span> <span id="paparNamaPenyelaras" class="font-bold text-gray-800 uppercase text-base"></span></div>
-        <div class="bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"><span class="font-bold text-gray-500 block text-xs">JABATAN:</span> <span id="paparJabatanPenyelaras" class="font-bold text-emerald-700 uppercase text-base"></span></div>
-        <div class="bg-white px-4 py-2 rounded-lg border border-gray-100 shadow-sm"><span class="font-bold text-gray-500 block text-xs">PERANAN:</span> <span id="paparPerananPenyelaras" class="font-bold text-gray-800 uppercase text-base"></span></div>
-    </div>
-
-    <div id="butangNextPenyelaras" class="hidden mb-6 flex justify-end items-center gap-3">
-        <span id="indikatorPenyelaras" class="text-xs text-emerald-700 font-bold bg-emerald-100 px-2 py-1 rounded"></span>
-        <button onclick="paparPenyelarasSeterusnya()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 px-4 rounded-lg shadow transition">
-            Lihat Penyelaras Seterusnya ⏭️
-        </button>
-    </div>
-
-    <div id="kawasanAdminPenyelaras" class="hidden mt-4 p-4 bg-white rounded border border-emerald-200">
-        <p class="text-sm font-bold text-gray-700 mb-2">Sila pilih Tahun & Jabatan untuk uruskan sijil Penyelaras:</p>
-        <div class="flex flex-wrap gap-2 items-center">
-            <p class="text-sm font-bold" id="statusSijilPenyelarasAdmin">⏳ Sila buat pilihan di dropdown atas.</p>
-            
-            <a id="btnJanaSijil" href="jana-sijil.html" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-md transition">
-                ⚙️ Jana Sijil Automatik
-            </a>
-            
-            <button id="btnUploadPenyelaras" onclick="bukaUploadPenyelaras()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-md transition">📤 Upload Sijil</button>
-            <a id="btnDownloadPenyelarasAdmin" target="_blank" class="hidden bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-md transition">📥 Lihat Sijil</a>
-            <button id="btnDeletePenyelarasAdmin" onclick="padamSijilPenyelaras()" class="hidden bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg font-bold text-sm shadow-md transition">🗑️ Padam</button>
-        </div>
-    </div>
-
-    <div id="kawasanPenyelarasSahaja" class="hidden flex-col md:flex-row items-center justify-between bg-white bg-opacity-60 p-4 rounded-lg border border-emerald-100 mt-4">
-        <p class="text-sm text-emerald-800 font-medium mb-3 md:mb-0" id="mesejSijilPenyelaras">
-            * Sila pilih <b>TAHUN</b> di filter atas untuk menyemak sijil penghargaan anda.
-        </p>
-        
-        <div class="flex flex-col sm:flex-row gap-2">
-            <a href="#" id="btnLihatPenyelaras" target="_blank" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold shadow-md transition inline-flex items-center gap-2 flex-shrink-0">
-                👁️ Lihat Sijil
-            </a>
-            <a href="#" id="btnDownloadPenyelaras" target="_blank" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-lg font-bold shadow-md transition inline-flex items-center gap-2 flex-shrink-0">
-                📥 Download Sijil
-            </a>
-        </div>
-    </div>
-</div>
-
-        <div class="bg-white rounded-xl shadow-md border border-gray-100 overflow-hidden">
-            <div class="p-4 border-b flex justify-between items-center bg-amber-50">
-                <h2 class="text-lg font-bold text-gray-800">Senarai Sijil Projek (Telah Disahkan)</h2>
+        <!-- KAD KPI INTERAKTIF (RINGKASAN STATISTIK MASA NYATA) -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-100 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jumlah Projek Disahkan</p>
+                    <p id="kpiJumlahProjek" class="text-3xl font-black text-amber-600 mt-1">0</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Mengikut tapisan semasa</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-amber-100 flex items-center justify-center text-2xl">📂</div>
             </div>
-            <div class="md:hidden text-xs text-amber-600 font-semibold p-2 bg-amber-50 flex items-center justify-center gap-1 border-b">
-                <span>👉</span> Geser jadual ke kiri/kanan untuk lihat penuh
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-emerald-100 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sijil Sedia Dimuat Turun</p>
+                    <p id="kpiJumlahSijil" class="text-3xl font-black text-emerald-600 mt-1">0</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Fail telah dimuat naik/dijana</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-emerald-100 flex items-center justify-center text-2xl">✅</div>
             </div>
-            <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse min-w-[1100px]">
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-blue-100 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Jabatan Terlibat</p>
+                    <p id="kpiJumlahJabatan" class="text-3xl font-black text-blue-600 mt-1">0</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Mencapai status DISAHKAN</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-blue-100 flex items-center justify-center text-2xl">🏢</div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl shadow-sm border border-purple-100 flex items-center justify-between">
+                <div>
+                    <p class="text-xs font-bold text-gray-400 uppercase tracking-wider">Sijil Penyelaras</p>
+                    <p id="kpiJumlahPenyelaras" class="text-3xl font-black text-purple-600 mt-1">0</p>
+                    <p class="text-[11px] text-gray-500 mt-0.5">Rekod sedia dalam sistem</p>
+                </div>
+                <div class="w-12 h-12 rounded-2xl bg-purple-100 flex items-center justify-center text-2xl">🎖️</div>
+            </div>
+        </section>
+
+        <!-- BAHAGIAN STATISTIK & PENGURUSAN SIJIL PENYELARAS JABATAN -->
+        <section id="bahagianPenyelaras" class="hidden bg-gradient-to-br from-emerald-50 via-white to-amber-50 rounded-2xl shadow-md border-2 border-emerald-400 p-5 md:p-6 relative overflow-hidden">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4 border-b border-emerald-200 pb-3">
+                <h2 class="text-xl md:text-2xl font-extrabold text-emerald-800 flex items-center gap-2">
+                    🎖️ Pengurusan & Carian Sijil Penyelaras Jabatan
+                </h2>
+                <span id="badgeStatusKPIJabatan" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300">
+                    Menyemak status KPI...
+                </span>
+            </div>
+
+            <!-- Carian Khusus Penyelaras (Tahun & Jabatan) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4 bg-white p-4 rounded-xl border border-emerald-100 shadow-sm">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Tahun Penyelaras</label>
+                    <input type="text" id="filterTahunPenyelaras" list="senaraiTahun" oninput="selarasFilterPenyelaras()" placeholder="Cth: 2026" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Jabatan</label>
+                    <select id="filterJabatanPenyelaras" onchange="selarasFilterPenyelaras()" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm font-semibold bg-gray-50 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <option value="Semua">Semua Jabatan</option>
+                    </select>
+                </div>
+                <div class="flex items-end">
+                    <button onclick="tapisData()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-lg text-sm shadow transition">
+                        🔍 Semak Sijil Penyelaras
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kad Info Penyelaras Semasa -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-3 text-sm" id="infoPenyelarasSemasa">
+                <div id="kotakICPenyelaras" class="bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-bold text-gray-400 block text-[10px]">NO. IC:</span>
+                    <span id="paparICPenyelaras" class="font-bold text-gray-800 text-sm">-</span>
+                </div>
+                <div class="bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-bold text-gray-400 block text-[10px]">NAMA PENYELARAS:</span>
+                    <span id="paparNamaPenyelaras" class="font-bold text-gray-800 uppercase text-sm">-</span>
+                </div>
+                <div class="bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-bold text-gray-400 block text-[10px]">JABATAN:</span>
+                    <span id="paparJabatanPenyelaras" class="font-bold text-emerald-700 uppercase text-sm">-</span>
+                </div>
+                <div class="bg-white px-4 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+                    <span class="font-bold text-gray-400 block text-[10px]">PERANAN:</span>
+                    <span id="paparPerananPenyelaras" class="font-bold text-gray-800 uppercase text-sm">-</span>
+                </div>
+            </div>
+
+            <div id="butangNextPenyelaras" class="hidden mb-4 flex justify-end items-center gap-3">
+                <span id="indikatorPenyelaras" class="text-xs text-emerald-700 font-bold bg-emerald-100 px-2.5 py-1 rounded-lg"></span>
+                <button onclick="paparPenyelarasSeterusnya()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-1.5 px-4 rounded-lg shadow transition">
+                    Penyelaras Seterusnya ⏭️
+                </button>
+            </div>
+
+            <!-- Kawalan Admin / Uploader -->
+            <div id="kawasanAdminPenyelaras" class="hidden mt-3 p-4 bg-white rounded-xl border border-emerald-200">
+                <p class="text-sm font-bold text-gray-700 mb-3" id="statusSijilPenyelarasAdmin">⏳ Sila pilih Tahun & Jabatan untuk menguruskan sijil Penyelaras.</p>
+                <div class="flex flex-wrap gap-2 items-center">
+                    <a id="btnJanaSijil" href="jana-sijil.html" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow transition">
+                        ⚙️ Jana Sijil Automatik
+                    </a>
+                    <button id="btnUploadPenyelaras" onclick="bukaUploadPenyelaras()" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow transition">
+                        📤 Upload Sijil
+                    </button>
+                    <a id="btnDownloadPenyelarasAdmin" target="_blank" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow transition">
+                        📥 Lihat / Muat Turun
+                    </a>
+                    <button id="btnDeletePenyelarasAdmin" onclick="padamSijilPenyelaras()" class="hidden bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg font-bold text-sm shadow transition">
+                        🗑️ Padam
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kawalan Staf / Penyelaras (Perlu Kata Laluan No IC jika bukan ADMIN/KUPIK/C-RIE) -->
+            <div id="kawasanPenyelarasSahaja" class="hidden flex-col md:flex-row items-center justify-between bg-white p-4 rounded-xl border border-emerald-200 mt-3 gap-3">
+                <p class="text-sm text-emerald-900 font-medium" id="mesejSijilPenyelaras">
+                    * Sila pilih <b>TAHUN</b> dan <b>JABATAN</b> untuk menyemak sijil penghargaan.
+                </p>
+                <div class="flex flex-wrap gap-2">
+                    <button id="btnLihatPenyelaras" onclick="mintaPengesahanIC('lihat')" class="hidden bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow transition">
+                        👁️ Lihat Sijil
+                    </button>
+                    <button id="btnDownloadPenyelaras" onclick="mintaPengesahanIC('download')" class="hidden bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-lg font-bold text-sm shadow transition">
+                        📥 Muat Turun Sijil
+                    </button>
+                </div>
+            </div>
+
+            <!-- STATISTIK PENYELARAS JABATAN MENGIKUT TAHUN (DINAMIK) -->
+            <div class="mt-5 pt-4 border-t border-emerald-200">
+                <div class="flex justify-between items-center mb-3">
+                    <h3 class="text-sm font-extrabold text-emerald-900 uppercase tracking-wide">📊 Statistik Sijil Penyelaras Mengikut Jabatan</h3>
+                    <span id="statPenyelarasNota" class="text-xs text-gray-500">Semua Tahun</span>
+                </div>
+                <div id="gridStatPenyelaras" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-2.5">
+                    <div class="col-span-full text-xs text-gray-500">Memuatkan statistik penyelaras...</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAR PENAPISAN DINAMIK & TOGOL PAPARAN -->
+        <section class="bg-white rounded-2xl shadow-sm border border-gray-200 p-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
+                <!-- Carian Pantas -->
+                <div class="md:col-span-5">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Carian Pantas</label>
+                    <input type="text" id="filterCarian" onkeyup="tapisData()" placeholder="Cari Produk, Ketua, Ahli Kumpulan, atau No. Daftar..." class="w-full px-4 py-2.5 border border-gray-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50">
+                </div>
+
+                <!-- Filter Tahun -->
+                <div class="md:col-span-2">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Tahun</label>
+                    <input type="text" id="filterTahun" list="senaraiTahun" oninput="tapisData()" placeholder="Semua Tahun" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500 bg-gray-50">
+                    <datalist id="senaraiTahun"></datalist>
+                </div>
+
+                <!-- Filter Jabatan -->
+                <div class="md:col-span-3">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Jabatan</label>
+                    <select id="filterJabatan" onchange="tapisData()" class="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold bg-gray-50 text-gray-700 focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <option value="Semua">Semua Jabatan</option>
+                    </select>
+                </div>
+
+                <!-- Togol Mod Paparan -->
+                <div class="md:col-span-2 flex flex-col">
+                    <label class="block text-[11px] font-bold text-gray-500 uppercase mb-1">Mod Paparan</label>
+                    <div class="flex bg-gray-100 p-1 rounded-xl border border-gray-200">
+                        <button id="btnModJadual" onclick="tukarModPaparan('jadual')" class="flex-1 py-1.5 text-xs font-bold rounded-lg bg-amber-500 text-white shadow-sm transition">Jadual</button>
+                        <button id="btnModKad" onclick="tukarModPaparan('kad')" class="flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-600 hover:bg-gray-200 transition">Kad</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SENARAI SIJIL PROJEK (PAPARAN JADUAL & KAD) -->
+        <section class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
+            <div class="p-4 border-b flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 bg-amber-50">
+                <div>
+                    <h2 class="text-lg font-extrabold text-gray-800">Senarai Sijil Projek (Telah Disahkan)</h2>
+                    <p class="text-xs text-gray-500 mt-0.5">🔒 Ketua & Ahli Kumpulan boleh melihat/memuat turun sijil menggunakan <b>NO. IC Ketua Kumpulan</b> sebagai kata laluan.</p>
+                </div>
+                <span id="infoJumlahPaparan" class="text-xs font-bold text-amber-800 bg-amber-200 px-3 py-1 rounded-full">0 rekod</span>
+            </div>
+
+            <!-- MOD 1: PAPARAN JADUAL -->
+            <div id="bekasJadual" class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1050px]">
                     <thead>
-                        <tr class="bg-amber-500 text-white text-sm uppercase tracking-wide">
-                            <th class="p-4 border-b w-24">TAHUN</th>
+                        <tr class="bg-amber-500 text-white text-xs uppercase tracking-wider">
+                            <th class="p-4 border-b w-20">TAHUN</th>
                             <th class="p-4 border-b w-1/4">NAMA PRODUK / PROJEK</th>
-                            <th class="p-4 border-b">KETUA PROJEK</th>
+                            <th class="p-4 border-b">KETUA & AHLI KUMPULAN</th>
                             <th class="p-4 border-b">JABATAN</th>
-                            <th class="p-4 border-b">JENIS</th>
-                            <th class="p-4 border-b">NO DAFTAR</th>
-                            <th class="p-4 border-b text-center w-40">TINDAKAN</th>
+                            <th class="p-4 border-b">JENIS & NO DAFTAR</th>
+                            <th class="p-4 border-b text-center w-44">TINDAKAN</th>
                         </tr>
                     </thead>
                     <tbody id="isiJadual" class="text-gray-700 text-sm bg-white">
-                        <tr><td colspan="7" class="p-10 text-center font-semibold text-gray-500 animate-pulse">⏳ Menyemak pangkalan data... Sila tunggu...</td></tr>
+                        <tr><td colspan="6" class="p-10 text-center font-semibold text-gray-500 animate-pulse">⏳ Menyemak pangkalan data... Sila tunggu...</td></tr>
                     </tbody>
                 </table>
             </div>
-        </div>
+
+            <!-- MOD 2: PAPARAN KAD -->
+            <div id="bekasKad" class="hidden p-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 bg-slate-50">
+                <!-- Kad dijana secara dinamik -->
+            </div>
+
+            <!-- PAGINASI -->
+            <div id="kawasanPaginasi" class="flex flex-col sm:flex-row justify-between items-center gap-3 p-4 border-t bg-gray-50"></div>
+        </section>
 
     </div>
 
-    <div id="modalUpload" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
-        <div class="bg-white p-6 rounded-xl w-full max-w-md shadow-2xl relative">
-            <button onclick="tutupModalUpload()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 font-bold text-xl">&times;</button>
-            <h2 class="text-xl font-bold mb-4 text-emerald-700 border-b pb-2">📤 Muat Naik Sijil</h2>
-            
-            <p class="text-sm text-gray-600 mb-4" id="labelUploadProjek">Projek / Jabatan: <br><span id="uploadNamaProduk" class="font-bold text-gray-800 uppercase"></span></p>
-            
-            <input type="hidden" id="uploadBil">
-            <input type="hidden" id="uploadJenis"> 
-            <input type="hidden" id="uploadUrlLama" value="">
-            <input type="hidden" id="uploadNamaFailKhusus" value="">
-            <label class="block text-sm font-semibold text-gray-700 mb-1">Pilih Fail (PDF / Imej)</label>
-            <input type="file" id="failSijil" accept=".pdf,image/png,image/jpeg" class="w-full border p-2 rounded-lg focus:ring-2 focus:ring-emerald-400 bg-gray-50">
-            <p class="text-xs text-red-500 mt-1 font-semibold">* Maksimum saiz fail: 5MB</p>
-            
-            <div id="statusUpload" class="hidden mt-4 text-sm font-bold text-center p-3 rounded border"></div>
-
-            <div class="flex justify-end mt-6 gap-3 pt-4 border-t">
-                <button onclick="tutupModalUpload()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-lg text-sm">Batal</button>
-                <button id="btnSimpanUpload" onclick="prosesUpload()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg shadow-md text-sm transition">Muat Naik</button>
+    <!-- MODAL PENGESAHAN KATA LALUAN NO IC (PENYELARAS & PROJEK KPI) -->
+    <div id="modalSahkanIC" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
+        <div class="bg-white p-6 rounded-2xl w-full max-w-md shadow-2xl relative">
+            <button onclick="tutupModalIC()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 font-bold text-2xl">&times;</button>
+            <h2 class="text-xl font-extrabold text-emerald-700 mb-2">🔒 Pengesahan Keselamatan</h2>
+            <p id="teksArahanModalIC" class="text-sm text-gray-600 mb-4">
+                Sila masukkan <b>No. Kad Pengenalan (NO IC)</b> untuk meneruskan muat turun/paparan sijil ini.
+            </p>
+            <label id="labelInputModalIC" class="block text-xs font-bold text-gray-500 uppercase mb-1">No. IC (Tanpa sengkang atau ikut rekod)</label>
+            <input type="password" id="inputKataLaluanIC" onkeydown="if(event.key==='Enter') semakDanBukaSijil()" placeholder="Masukkan No. IC..." class="w-full border border-gray-300 p-3 rounded-xl text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500 mb-2">
+            <p id="ralatIC" class="hidden text-xs text-red-600 font-bold mb-3">❌ No. IC tidak sepadan dengan rekod sijil ini.</p>
+            <div class="flex justify-end gap-2 mt-4">
+                <button onclick="tutupModalIC()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-xl text-sm">Batal</button>
+                <button onclick="semakDanBukaSijil()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow">Sahkan & Buka</button>
             </div>
         </div>
     </div>
 
-  <script>
-// ⚠️ MASUKKAN URL WEB APP ANDA DI SINI
+    <!-- MODAL BUTIRAN PROJEK & SENARAI PENUH AHLI -->
+    <div id="modalButiran" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
+        <div class="bg-white p-6 rounded-2xl w-full max-w-2xl shadow-2xl relative max-h-[90vh] overflow-y-auto">
+            <button onclick="tutupModalButiran()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 font-bold text-2xl">&times;</button>
+            <div class="border-b pb-3 mb-4">
+                <span id="detTahun" class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-1 rounded-full"></span>
+                <span id="detJabatan" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full ml-1"></span>
+                <h2 id="detProduk" class="text-xl font-extrabold text-gray-800 mt-2 uppercase">-</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm mb-4">
+                <div class="bg-gray-50 p-3 rounded-xl border"><span class="text-[10px] font-bold text-gray-400 block">KETUA PROJEK</span><span id="detKetua" class="font-bold text-gray-800">-</span></div>
+                <div class="bg-gray-50 p-3 rounded-xl border"><span class="text-[10px] font-bold text-gray-400 block">NO. PENDAFTARAN</span><span id="detDaftar" class="font-mono font-bold text-gray-800">-</span></div>
+                <div class="bg-gray-50 p-3 rounded-xl border"><span class="text-[10px] font-bold text-gray-400 block">JENIS HARTA INTELEK</span><span id="detJenis" class="font-bold text-gray-800">-</span></div>
+                <div class="bg-gray-50 p-3 rounded-xl border"><span class="text-[10px] font-bold text-gray-400 block">STATUS DOKUMEN</span><span class="font-bold text-emerald-600">DISAHKAN ✅</span></div>
+            </div>
+            <div class="mb-5">
+                <h3 class="text-xs font-bold text-gray-500 uppercase mb-2">Senarai Penuh Ahli Kumpulan</h3>
+                <div id="detAhli" class="flex flex-wrap gap-1.5 bg-amber-50 p-3 rounded-xl border border-amber-100"></div>
+            </div>
+            <div id="detButangSijil" class="flex flex-wrap justify-end gap-2 pt-3 border-t"></div>
+        </div>
+    </div>
+
+    <!-- MODAL MUAT NAIK / TUKAR SIJIL -->
+    <div id="modalUpload" class="hidden fixed inset-0 bg-black bg-opacity-60 flex justify-center items-center z-50 p-4">
+        <div class="bg-white p-6 rounded-2xl w-full max-w-md shadow-2xl relative">
+            <button onclick="tutupModalUpload()" class="absolute top-4 right-4 text-gray-400 hover:text-red-500 font-bold text-2xl">&times;</button>
+            <h2 class="text-xl font-bold mb-4 text-emerald-700 border-b pb-2">📤 Muat Naik / Tukar Sijil</h2>
+            <p class="text-sm text-gray-600 mb-4" id="labelUploadProjek">Projek / Jabatan: <br><span id="uploadNamaProduk" class="font-bold text-gray-800 uppercase"></span></p>
+            <input type="hidden" id="uploadBil">
+            <input type="hidden" id="uploadJenis">
+            <input type="hidden" id="uploadUrlLama" value="">
+            <input type="hidden" id="uploadNamaFailKhusus" value="">
+            <label class="block text-sm font-semibold text-gray-700 mb-1">Pilih Fail (PDF / Imej)</label>
+            <input type="file" id="failSijil" accept=".pdf,image/png,image/jpeg" class="w-full border p-2 rounded-xl focus:ring-2 focus:ring-emerald-400 bg-gray-50">
+            <p class="text-xs text-red-500 mt-1 font-semibold">* Maksimum saiz fail: 5MB</p>
+            <div id="statusUpload" class="hidden mt-4 text-sm font-bold text-center p-3 rounded-xl border"></div>
+            <div class="flex justify-end mt-6 gap-3 pt-4 border-t">
+                <button onclick="tutupModalUpload()" class="bg-gray-200 hover:bg-gray-300 text-gray-800 font-semibold px-4 py-2 rounded-xl text-sm">Batal</button>
+                <button id="btnSimpanUpload" onclick="prosesUpload()" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-xl shadow-md text-sm transition">Muat Naik</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec';
+
         let rekodDisahkan = [];
-        let rekodSijilPenyelaras = []; 
-        let senaraiPenyelaras = []; 
-        
+        let rekodSijilPenyelaras = [];
+        let senaraiPenyelaras = [];
         let stafPenyelarasSemasa = [];
         let indexPenyelaras = 0;
 
         let halamanSemasa = 1;
         const rekodSetiapHalaman = 10;
-        let dataTapisSemasa = []; 
+        let dataTapisSemasa = [];
+        let modPaparan = 'jadual';
 
-        const userNama = sessionStorage.getItem("namaPengguna") || "";
-        const userJabatan = sessionStorage.getItem("jabatan") || "";
-        const userPeranan = sessionStorage.getItem("peranan") || "";
+        // Simpan maklumat sijil aktif untuk pengesahan IC (Penyelaras & Projek KPI)
+        let sijilPenyelarasAktif = null;
+        let sijilAktifUntukIC = null; // { url: string, ic: string, label: string }
+        let tindakanICPending = 'download';
+
+        const userNama = sessionStorage.getItem("namaPengguna") || "-";
+        const userJabatan = sessionStorage.getItem("jabatan") || "-";
+        const userPeranan = sessionStorage.getItem("peranan") || "-";
         const userIC = sessionStorage.getItem("no_ic") || "-";
-        
-        const isUploader = ["ADMIN", "KUPIK","PENYELARAS INOVASI (C-RIE)", "PENYELARAS INOVASI"].includes(userPeranan.toUpperCase());
+
+        const isUploader = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS INOVASI"].includes(userPeranan.toUpperCase());
         const isPenyelarasJabatan = userPeranan.toUpperCase() === "PENYELARAS JABATAN";
-        const isStaf = userPeranan.toUpperCase() === "STAF" || userPeranan.toUpperCase() === "STAFF";
+        const isStaf = ["STAF", "STAFF"].includes(userPeranan.toUpperCase());
         const isPenyelia = userPeranan.toUpperCase() === "PENYELIA PROJEK PELAJAR";
 
+        // Papar info header pengguna
+        document.getElementById("headerPeranan").innerText = userPeranan;
+        document.getElementById("headerJabatan").innerText = userJabatan;
+
+        function logKeluar() {
+            if (confirm("Adakah anda pasti mahu log keluar?")) {
+                sessionStorage.clear();
+                window.location.href = "login.html";
+            }
+        }
+
+        // Inisialisasi bahagian Penyelaras
         if (isUploader || isPenyelarasJabatan || isStaf || isPenyelia) {
             document.getElementById("bahagianPenyelaras").classList.remove("hidden");
-            
             if (isPenyelarasJabatan || isStaf || isPenyelia) {
-                // Sembunyikan kotak IC sepenuhnya jika yang login adalah STAF atau PENYELIA PROJEK PELAJAR
                 if (isStaf || isPenyelia) {
                     document.getElementById("kotakICPenyelaras").classList.add("hidden");
                 } else {
                     document.getElementById("paparICPenyelaras").innerText = userIC;
                 }
-
                 document.getElementById("paparNamaPenyelaras").innerText = userNama;
                 document.getElementById("paparJabatanPenyelaras").innerText = userJabatan;
-                document.getElementById("paparPerananPenyelaras").innerText = userPeranan; 
-                
+                document.getElementById("paparPerananPenyelaras").innerText = userPeranan;
                 document.getElementById("infoPenyelarasSemasa").classList.remove("hidden");
                 document.getElementById("kawasanPenyelarasSahaja").classList.remove("hidden");
                 document.getElementById("kawasanPenyelarasSahaja").classList.add("flex");
@@ -188,45 +400,56 @@
         }
 
         async function muatAwal() {
-            if(isUploader || isPenyelarasJabatan || isStaf || isPenyelia) {
-               await muatSenaraiPenyelaras();
-               await muatSijilPenyelaras();
-            }
+            await Promise.all([
+                muatSenaraiPenyelaras(),
+                muatSijilPenyelaras()
+            ]);
             await muatDataSijil();
         }
 
         async function muatSenaraiPenyelaras() {
             try {
-                const fetchUrl = SCRIPT_URL.includes('?') ? `${SCRIPT_URL}&action=ambilSemuaPengguna` : `${SCRIPT_URL}?action=ambilSemuaPengguna`;
+                const fetchUrl = `${SCRIPT_URL}?action=ambilSemuaPengguna`;
                 const response = await fetch(fetchUrl);
                 const result = await response.json();
                 if (result.status === "BERJAYA") {
-                    senaraiPenyelaras = result.data.filter(u => {
-                        let perananSemasa = u.PERANAN || u.peranan || u.Peranan || u[4] || ""; 
-                        return String(perananSemasa).toUpperCase().includes("PENYELARAS JABATAN");
+                    senaraiPenyelaras = (result.data || []).filter(u => {
+                        let p = u.PERANAN || u.peranan || u.Peranan || u[4] || "";
+                        return String(p).toUpperCase().includes("PENYELARAS JABATAN");
                     });
                 }
             } catch (e) { console.log("Gagal muat senarai penyelaras."); }
         }
 
+        async function muatSijilPenyelaras() {
+            try {
+                const fetchUrl = `${SCRIPT_URL}?action=ambilSijilPenyelaras`;
+                const response = await fetch(fetchUrl);
+                const result = await response.json();
+                if (result.status === "BERJAYA") {
+                    rekodSijilPenyelaras = result.data || [];
+                    document.getElementById("kpiJumlahPenyelaras").innerText = rekodSijilPenyelaras.length;
+                    paparStatistikPenyelaras();
+                }
+            } catch (e) { console.log("Tiada data sijil penyelaras lagi."); }
+        }
+
         async function muatDataSijil() {
             const tbody = document.getElementById('isiJadual');
             try {
-                const fetchUrl = SCRIPT_URL.includes('?') ? `${SCRIPT_URL}&action=ambilKPI` : `${SCRIPT_URL}?action=ambilKPI`;
+                const fetchUrl = `${SCRIPT_URL}?action=ambilKPI`;
                 const response = await fetch(fetchUrl);
                 const result = await response.json();
 
                 if (result.status === "BERJAYA") {
                     let senaraiSemuaDisahkan = (result.data || []).filter(r => String(r[13] || "").trim().toUpperCase() === "DISAHKAN");
-                    
-                    // Susun rekod mengikut tahun terkini (2026, 2025, dst)
+
                     senaraiSemuaDisahkan.sort((a, b) => {
                         let tahunA = parseInt(String(a[10]).trim()) || 0;
                         let tahunB = parseInt(String(b[10]).trim()) || 0;
                         return tahunB - tahunA;
                     });
 
-                    // Benarkan peranan ini melihat semua data dan menapis jabatan yang berbeza
                     if (isUploader || isPenyelarasJabatan || isStaf || isPenyelia) {
                         rekodDisahkan = senaraiSemuaDisahkan;
                     } else {
@@ -236,437 +459,376 @@
                     binaFilterTahunDanJabatan(rekodDisahkan);
                     tapisData();
                 } else {
-                    tbody.innerHTML = `<tr><td colspan="7" class="p-6 text-center text-red-600 font-bold">❌ Mesej: ${result.mesej}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-red-600 font-bold">❌ Mesej: ${result.mesej}</td></tr>`;
                 }
             } catch (error) {
-                tbody.innerHTML = `<tr><td colspan="7" class="p-8 text-center text-red-600">⚠️ Ralat Rangkaian / Web App</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-red-600">⚠️ Ralat Rangkaian / Web App</td></tr>`;
             }
         }
 
         function binaFilterTahunDanJabatan(data) {
-            const inputTahun = document.getElementById('filterTahun');
-            const dataListTahun = document.getElementById('senaraiTahun'); 
+            const dataListTahun = document.getElementById('senaraiTahun');
             const dropJabatan = document.getElementById('filterJabatan');
-            
-            const nilaiTahunSemasa = inputTahun.value;
-            const pilJabatanSemasa = dropJabatan.value;
+            const dropJabatanP = document.getElementById('filterJabatanPenyelaras');
 
-            const tahunUnik = [...new Set(data.map(r => String(r[10]).trim()).filter(t => t !== "" && t !== "null"))].sort((a,b) => b-a);
-            
+            const tahunUnik = [...new Set(data.map(r => String(r[10]).trim()).filter(t => t !== "" && t !== "null"))].sort((a, b) => b - a);
             if (dataListTahun) {
-                dataListTahun.innerHTML = ''; 
+                dataListTahun.innerHTML = '';
                 tahunUnik.forEach(t => {
-                    const option = document.createElement('option');
-                    option.value = t;
-                    dataListTahun.appendChild(option);
+                    const opt = document.createElement('option');
+                    opt.value = t;
+                    dataListTahun.appendChild(opt);
                 });
             }
 
-            const jabatanUnik = [...new Set(data.map(r => String(r[6]).trim()).filter(j => j !== "" && j !== "null"))].sort();
+            const jabatanUnik = [...new Set([
+                ...data.map(r => String(r[6]).trim()),
+                ...rekodSijilPenyelaras.map(s => String(s.jabatan || s.JABATAN || "").trim())
+            ].filter(j => j !== "" && j !== "null"))].sort();
 
-            // Beri kelonggaran memilih jabatan bagi peranan ini
+            const pilSemasa = dropJabatan.value;
             if (isUploader || isPenyelarasJabatan || isStaf || isPenyelia) {
-                dropJabatan.innerHTML = '<option value="Semua">Semua Jabatan</option>';
-                jabatanUnik.forEach(j => {
-                    dropJabatan.innerHTML += `<option value="${j}">${j}</option>`;
-                });
+                let htmlOpt = '<option value="Semua">Semua Jabatan</option>';
+                jabatanUnik.forEach(j => { htmlOpt += `<option value="${j}">${j}</option>`; });
+                dropJabatan.innerHTML = htmlOpt;
+                if (dropJabatanP) dropJabatanP.innerHTML = htmlOpt;
+
                 dropJabatan.disabled = false;
-                dropJabatan.classList.remove('bg-gray-200', 'cursor-not-allowed', 'text-gray-500');
-                
-                // Fokus pada jabatan semasa pengguna jika bukan isUploader, tetapi pada masa sama membolehkan pertukaran
-                if (!isUploader && (pilJabatanSemasa === "Semua" || pilJabatanSemasa === "")) {
+                if (!isUploader && (pilSemasa === "Semua" || pilSemasa === "") && jabatanUnik.includes(userJabatan)) {
                     dropJabatan.value = userJabatan;
-                } else if (jabatanUnik.includes(pilJabatanSemasa) || pilJabatanSemasa === "Semua") {
-                    dropJabatan.value = pilJabatanSemasa;
+                    if (dropJabatanP) dropJabatanP.value = userJabatan;
                 }
             } else {
                 dropJabatan.innerHTML = `<option value="${userJabatan}">${userJabatan}</option>`;
-                dropJabatan.disabled = true; 
-                dropJabatan.classList.add('bg-gray-200', 'cursor-not-allowed', 'text-gray-500');
+                dropJabatan.disabled = true;
+                if (dropJabatanP) dropJabatanP.innerHTML = `<option value="${userJabatan}">${userJabatan}</option>`;
             }
         }
 
-        async function muatSijilPenyelaras() {
-            try {
-                const fetchUrl = SCRIPT_URL.includes('?') ? `${SCRIPT_URL}&action=ambilSijilPenyelaras` : `${SCRIPT_URL}?action=ambilSijilPenyelaras`;
-                const response = await fetch(fetchUrl);
-                const result = await response.json();
-                if(result.status === "BERJAYA") {
-                    rekodSijilPenyelaras = result.data || [];
-                }
-            } catch(e) { console.log("Tiada data sijil penyelaras lagi."); }
+        function selarasFilterPenyelaras() {
+            const thnP = document.getElementById('filterTahunPenyelaras').value.trim();
+            const jabP = document.getElementById('filterJabatanPenyelaras').value;
+            document.getElementById('filterTahun').value = thnP;
+            document.getElementById('filterJabatan').value = jabP;
+            tapisData();
+        }
+
+        function paparStatistikPenyelaras() {
+            const grid = document.getElementById("gridStatPenyelaras");
+            const nota = document.getElementById("statPenyelarasNota");
+            const pilTahun = document.getElementById('filterTahun').value.trim();
+
+            let tapisSijil = rekodSijilPenyelaras;
+            if (pilTahun !== "") {
+                tapisSijil = tapisSijil.filter(s => String(s.tahun || s.TAHUN || "").trim() === pilTahun);
+                nota.innerText = `Tahun ${pilTahun}`;
+            } else {
+                nota.innerText = "Semua Tahun";
+            }
+
+            const kiraan = {};
+            tapisSijil.forEach(s => {
+                let j = String(s.jabatan || s.JABATAN || "LAIN-LAIN").trim().toUpperCase();
+                kiraan[j] = (kiraan[j] || 0) + 1;
+            });
+
+            const senaraiJab = Object.keys(kiraan).sort();
+            if (senaraiJab.length === 0) {
+                grid.innerHTML = `<div class="col-span-full text-xs text-gray-500 bg-white p-3 rounded-lg border">Tiada sijil penyelaras direkodkan bagi tapisan ini.</div>`;
+                return;
+            }
+
+            grid.innerHTML = senaraiJab.map(j => `
+                <button onclick="pilihJabatanDariStat('${j}')" class="bg-white hover:bg-emerald-50 border border-emerald-200 rounded-xl p-2.5 text-left transition shadow-sm">
+                    <div class="text-[10px] font-bold text-gray-500 truncate">${j}</div>
+                    <div class="text-lg font-black text-emerald-700">${kiraan[j]} <span class="text-[10px] font-semibold text-gray-400">sijil</span></div>
+                </button>
+            `).join('');
+        }
+
+        function pilihJabatanDariStat(jab) {
+            document.getElementById('filterJabatan').value = jab;
+            document.getElementById('filterJabatanPenyelaras').value = jab;
+            tapisData();
         }
 
         function tapisData() {
-            const tbody = document.getElementById('isiJadual');
             const pilTahun = document.getElementById('filterTahun').value.trim();
             const pilJabatan = document.getElementById('filterJabatan').value;
-            
-            if (isPenyelarasJabatan || isStaf || isPenyelia) {
-                const btnPenyelaras = document.getElementById("btnDownloadPenyelaras");
-                const txtMesej = document.getElementById("mesejSijilPenyelaras");
-                
-                if (pilTahun !== "") {
-                    // KEMASKINI: Tapisan mantap untuk atasi isu case-sensitive
-                    stafPenyelarasSemasa = senaraiPenyelaras.filter(u => {
-                        let jabLama = u.JABATAN || u.jabatan || u.Jabatan || u[3] || ""; 
-                        let thnLama = u.TAHUN || u.tahun || u.Tahun || u[8] || ""; 
-                        return String(jabLama).trim().toUpperCase() === pilJabatan.trim().toUpperCase() && String(thnLama).trim() === pilTahun;
-                    });
+            const carian = document.getElementById('filterCarian').value.trim().toUpperCase();
 
-                    indexPenyelaras = 0; 
+            // Selaraskan input penyelaras
+            const elThnP = document.getElementById('filterTahunPenyelaras');
+            const elJabP = document.getElementById('filterJabatanPenyelaras');
+            if (elThnP && elThnP.value !== pilTahun) elThnP.value = pilTahun;
+            if (elJabP && elJabP.value !== pilJabatan) elJabP.value = pilJabatan;
+
+            // Kemaskini Statistik Penyelaras
+            paparStatistikPenyelaras();
+
+            // Semak status pencapaian KPI jabatan bagi tahun dipilih
+            const badgeKPI = document.getElementById("badgeStatusKPIJabatan");
+            const adaKPIJabatan = rekodDisahkan.some(r =>
+                (pilTahun === "" || String(r[10]).trim() === pilTahun) &&
+                (pilJabatan === "Semua" || String(r[6]).trim().toUpperCase() === pilJabatan.toUpperCase())
+            );
+            if (badgeKPI) {
+                if (pilJabatan === "Semua") {
+                    badgeKPI.innerText = "KPI Keseluruhan: DISAHKAN";
+                } else if (adaKPIJabatan) {
+                    badgeKPI.innerText = `✅ ${pilJabatan} Mencapai KPI (${pilTahun || 'Semua'})`;
+                } else {
+                    badgeKPI.innerText = `⚠️ ${pilJabatan} Tiada Rekod Disahkan`;
+                }
+            }
+
+            // Logik Penyelaras (Umum / Staf / Penyelia)
+            if (isPenyelarasJabatan || isStaf || isPenyelia) {
+                if (pilTahun !== "") {
+                    stafPenyelarasSemasa = senaraiPenyelaras.filter(u => {
+                        let jabLama = u.JABATAN || u.jabatan || u.Jabatan || u[3] || "";
+                        let thnLama = u.TAHUN || u.tahun || u.Tahun || u[8] || "";
+                        let padanJab = (pilJabatan === "Semua") || (String(jabLama).trim().toUpperCase() === pilJabatan.trim().toUpperCase());
+                        return padanJab && String(thnLama).trim() === pilTahun;
+                    });
+                    indexPenyelaras = 0;
 
                     if (stafPenyelarasSemasa.length > 0) {
-                        kemaskiniPaparanPenyelarasUmum(); // Panggil fungsi pamer data
+                        kemaskiniPaparanPenyelarasUmum();
                     } else {
-                        // Jika carian Tahun tiada rekod Penyelaras
-                        document.getElementById("paparNamaPenyelaras").innerText = (isStaf || isPenyelia) ? "-" : userNama;
-                        document.getElementById("paparJabatanPenyelaras").innerText = pilJabatan === "Semua" ? userJabatan : pilJabatan;
-                        if (!(isStaf || isPenyelia)) document.getElementById("paparICPenyelaras").innerText = userIC;
-                        document.getElementById("paparPerananPenyelaras").innerText = "Tiada Penyelaras Direkodkan";
-                        
-                        document.getElementById("butangNextPenyelaras").classList.add("hidden");
-                        if(btnPenyelaras) btnPenyelaras.classList.add("hidden");
-                        if(txtMesej) txtMesej.innerHTML = `⚠️ Tiada rekod Penyelaras bagi Tahun <b>${pilTahun}</b> di jabatan ini.`;
+                        const sijilFallback = rekodSijilPenyelaras.filter(r =>
+                            String(r.tahun || "").trim() === pilTahun &&
+                            (pilJabatan === "Semua" || String(r.jabatan || "").trim().toUpperCase() === pilJabatan.toUpperCase())
+                        );
+                        if (sijilFallback.length > 0) {
+                            stafPenyelarasSemasa = sijilFallback.map(s => ({
+                                ic: s.ic,
+                                nama: s.nama || "PENYELARAS JABATAN",
+                                jabatan: s.jabatan,
+                                peranan: "PENYELARAS JABATAN",
+                                tahun: s.tahun
+                            }));
+                            kemaskiniPaparanPenyelarasUmum();
+                        } else {
+                            document.getElementById("paparNamaPenyelaras").innerText = (isStaf || isPenyelia) ? "-" : userNama;
+                            document.getElementById("paparJabatanPenyelaras").innerText = pilJabatan === "Semua" ? userJabatan : pilJabatan;
+                            document.getElementById("paparPerananPenyelaras").innerText = "Tiada Penyelaras Direkodkan";
+                            document.getElementById("butangNextPenyelaras").classList.add("hidden");
+                            document.getElementById("btnDownloadPenyelaras").classList.add("hidden");
+                            document.getElementById("btnLihatPenyelaras").classList.add("hidden");
+                            document.getElementById("mesejSijilPenyelaras").innerHTML = `⚠️ Tiada rekod Sijil Penyelaras bagi Tahun <b>${pilTahun}</b>.`;
+                        }
                     }
                 } else {
-                    if(btnPenyelaras) btnPenyelaras.classList.add("hidden");
-                    if(txtMesej) txtMesej.innerHTML = "* Sila taip <b>TAHUN</b> di kotak carian atas untuk menyemak sijil penghargaan.";
-                    
-                    document.getElementById("paparNamaPenyelaras").innerText = userNama;
-                    document.getElementById("paparJabatanPenyelaras").innerText = userJabatan;
-                    document.getElementById("paparPerananPenyelaras").innerText = userPeranan;
-                    if (!(isStaf || isPenyelia)) document.getElementById("paparICPenyelaras").innerText = userIC;
+                    document.getElementById("btnDownloadPenyelaras").classList.add("hidden");
+                    document.getElementById("btnLihatPenyelaras").classList.add("hidden");
                     document.getElementById("butangNextPenyelaras").classList.add("hidden");
+                    document.getElementById("mesejSijilPenyelaras").innerHTML = "* Sila pilih <b>TAHUN</b> di kotak carian atas untuk menyemak sijil penghargaan.";
                 }
-            }
-            else if (isUploader) {
-                const infoKotak = document.getElementById("infoPenyelarasSemasa"); 
-                if(pilTahun !== "" && pilJabatan !== "Semua") {
+            } else if (isUploader) {
+                const infoKotak = document.getElementById("infoPenyelarasSemasa");
+                if (pilTahun !== "" && pilJabatan !== "Semua") {
                     stafPenyelarasSemasa = senaraiPenyelaras.filter(u => {
-                        let jab = u.JABATAN || u.jabatan || u.Jabatan || u[3] || ""; 
-                        let thn = u.TAHUN || u.tahun || u.Tahun || u[8] || ""; // KEMASKINI: Wajib tambah tangkapan tahun
-                        
-                        // KEMASKINI: Wajib padankan jabatan DAN tahun
+                        let jab = u.JABATAN || u.jabatan || u.Jabatan || u[3] || "";
+                        let thn = u.TAHUN || u.tahun || u.Tahun || u[8] || "";
                         return String(jab).trim().toUpperCase() === pilJabatan.trim().toUpperCase() && String(thn).trim() === pilTahun;
                     });
-                    
-                    indexPenyelaras = 0; 
-                    infoKotak.classList.remove("hidden"); 
+                    indexPenyelaras = 0;
+                    infoKotak.classList.remove("hidden");
                     kemaskiniPaparanPenyelarasAdmin(pilTahun, pilJabatan);
-                    
                 } else {
-                    document.getElementById("statusSijilPenyelarasAdmin").innerHTML = "⏳ Sila taip <b>Tahun</b> dan pilih <b>Jabatan</b> secara spesifik (Bukan 'Semua').";
+                    document.getElementById("statusSijilPenyelarasAdmin").innerHTML = "⏳ Sila pilih <b>Tahun</b> dan <b>Jabatan</b> secara spesifik (Bukan 'Semua').";
                     document.getElementById("btnUploadPenyelaras").classList.add("hidden");
                     document.getElementById("btnDownloadPenyelarasAdmin").classList.add("hidden");
-                    infoKotak.classList.add("hidden"); 
+                    document.getElementById("btnDeletePenyelarasAdmin").classList.add("hidden");
+                    infoKotak.classList.add("hidden");
                     document.getElementById("butangNextPenyelaras").classList.add("hidden");
                 }
             }
 
+            // Tapisan Jadual Projek (Tahun, Jabatan, & Carian Pantas termasuk Ahli Kumpulan)
             let dataDitapis = rekodDisahkan;
             if (pilTahun !== "") {
                 dataDitapis = dataDitapis.filter(r => String(r[10]).includes(pilTahun));
             }
             if (pilJabatan !== "Semua" && !document.getElementById('filterJabatan').disabled) {
-                dataDitapis = dataDitapis.filter(r => String(r[6]).trim() === pilJabatan);
+                dataDitapis = dataDitapis.filter(r => String(r[6]).trim().toUpperCase() === pilJabatan.toUpperCase());
+            }
+            if (carian !== "") {
+                dataDitapis = dataDitapis.filter(r => {
+                    const produk = String(r[1] || "").toUpperCase();
+                    const ketua = String(r[2] || "").toUpperCase();
+                    const ahli = String(r[5] || "").toUpperCase();
+                    const daftar = String(r[9] || "").toUpperCase();
+                    return produk.includes(carian) || ketua.includes(carian) || ahli.includes(carian) || daftar.includes(carian);
+                });
             }
 
             dataTapisSemasa = dataDitapis;
-            halamanSemasa = 1; 
-            if (typeof paparJadualPaginasi === "function") paparJadualPaginasi(); // Langkah selamat jika fungsi tiada
-            
-            // --- LOGIK BAHARU (TAMBAH BAIK): Sembunyikan Bahagian Penyelaras Jika Tiada Tahun ATAU Tiada Rekod Projek ---
-            if (isPenyelarasJabatan || isStaf || isPenyelia) {
-                const bahagianPenyelaras = document.getElementById("bahagianPenyelaras");
-                if (pilTahun === "" || dataTapisSemasa.length === 0) {
-                    bahagianPenyelaras.classList.add("hidden");
-                } else {
-                    bahagianPenyelaras.classList.remove("hidden");
-                }
-            }
+            halamanSemasa = 1;
+
+            // Kemaskini Kad KPI Masa Nyata
+            const jumlahSijilAda = dataTapisSemasa.filter(r => String(r[14] || "").trim().includes("http")).length;
+            const jabUnikTapis = new Set(dataTapisSemasa.map(r => String(r[6] || "").trim().toUpperCase()).filter(Boolean));
+            document.getElementById("kpiJumlahProjek").innerText = dataTapisSemasa.length;
+            document.getElementById("kpiJumlahSijil").innerText = jumlahSijilAda;
+            document.getElementById("kpiJumlahJabatan").innerText = jabUnikTapis.size;
+            document.getElementById("infoJumlahPaparan").innerText = `${dataTapisSemasa.length} rekod dijumpai`;
+
+            paparJadualPaginasi();
         }
 
-        // ⚠️ FUNGSI BARU: Kemaskini paparan Penyelaras secara dinamik bila ada lebih dari 1
-function kemaskiniPaparanPenyelarasUmum() {
-    if (stafPenyelarasSemasa.length === 0) return;
+        function kemaskiniPaparanPenyelarasUmum() {
+            if (stafPenyelarasSemasa.length === 0) return;
+            const profil = stafPenyelarasSemasa[indexPenyelaras];
 
-    const profil = stafPenyelarasSemasa[indexPenyelaras];
-    
-    // SELARASKAN PEMBACAAN DATA: Pastikan kunci (keys) & indeks adalah sama antara Umum & Admin
-    let icLama    = String(profil.NO_IC || profil.no_ic || profil.IC || profil.ic || profil.idPengguna || profil[0] || "-").trim(); 
-    let paparNama = profil.NAMA || profil.nama || profil.Nama || profil[1] || ""; 
-    let paparJab  = profil.JABATAN || profil.jabatan || profil.Jabatan || profil[3] || profil[2] || ""; 
-    let paparPer  = profil.PERANAN || profil.peranan || profil.Peranan || profil[4] || ""; 
-    let paparStat = profil.STATUS || profil.status || profil.Status || profil[6] || profil[5] || ""; 
+            let icLama = String(profil.NO_IC || profil.no_ic || profil.IC || profil.ic || profil.idPengguna || profil[0] || "-").trim();
+            let paparNama = profil.NAMA || profil.nama || profil.Nama || profil[1] || "-";
+            let paparJab = profil.JABATAN || profil.jabatan || profil.Jabatan || profil[3] || profil[2] || "-";
+            let paparPer = profil.PERANAN || profil.peranan || profil.Peranan || profil[4] || "PENYELARAS JABATAN";
 
-    document.getElementById("paparNamaPenyelaras").innerText = paparNama;
-    document.getElementById("paparJabatanPenyelaras").innerText = paparJab;
-    document.getElementById("paparPerananPenyelaras").innerText = paparStat ? `${paparPer} (${paparStat})` : paparPer;
-    
-    // IC update khusus untuk Penyelaras
-    if (!(isStaf || isPenyelia) && document.getElementById("paparICPenyelaras")) {
-        document.getElementById("paparICPenyelaras").innerText = icLama;
-    }
+            document.getElementById("paparNamaPenyelaras").innerText = paparNama;
+            document.getElementById("paparJabatanPenyelaras").innerText = paparJab;
+            document.getElementById("paparPerananPenyelaras").innerText = paparPer;
+            if (!(isStaf || isPenyelia)) {
+                document.getElementById("paparICPenyelaras").innerText = icLama;
+            }
 
-    // Uruskan butang Next/Previous
-    const btnNext = document.getElementById("butangNextPenyelaras");
-    const indikator = document.getElementById("indikatorPenyelaras");
-    
-    if (stafPenyelarasSemasa.length > 1) {
-        btnNext.classList.remove("hidden");
-        indikator.innerText = `Penyelaras ${indexPenyelaras + 1} dari ${stafPenyelarasSemasa.length}`;
-    } else {
-        btnNext.classList.add("hidden");
-    }
+            const btnNext = document.getElementById("butangNextPenyelaras");
+            if (stafPenyelarasSemasa.length > 1) {
+                btnNext.classList.remove("hidden");
+                document.getElementById("indikatorPenyelaras").innerText = `Penyelaras ${indexPenyelaras + 1} / ${stafPenyelarasSemasa.length}`;
+            } else {
+                btnNext.classList.add("hidden");
+            }
 
-    // Cari Sijil menggunakan IC Penyelaras yang sedang dipaparkan dengan pembersihan .trim()
-    const pilTahun = document.getElementById('filterTahun').value.trim();
-    const btnPenyelaras = document.getElementById("btnDownloadPenyelaras");
-    const btnLihat = document.getElementById("btnLihatPenyelaras"); // 👁️ DEFINISI BUTANG LIHAT
-    const txtMesej = document.getElementById("mesejSijilPenyelaras");
+            const pilTahun = document.getElementById('filterTahun').value.trim();
+            const sijilDitemui = rekodSijilPenyelaras.find(r =>
+                String(r.tahun || r.TAHUN || "").trim() === pilTahun &&
+                String(r.jabatan || r.JABATAN || "").trim().toUpperCase() === paparJab.toUpperCase() &&
+                String(r.ic || r.IC || "").trim() === icLama
+            );
 
-    const sijilDitemui = rekodSijilPenyelaras.find(r => {
-        let rTahun = String(r.tahun || r.TAHUN || "").trim();
-        let rJabatan = String(r.jabatan || r.JABATAN || "").trim().toUpperCase();
-        let rIC = String(r.ic || r.IC || "").trim();
-        
-        return rTahun === pilTahun && 
-               rJabatan === paparJab.toUpperCase() &&
-               rIC === icLama;
-    });
-    
-    if(btnPenyelaras && txtMesej) {
-        if (sijilDitemui && sijilDitemui.url) {
-            // Urus pautan untuk butang Download
-            btnPenyelaras.href = sijilDitemui.url;
-            btnPenyelaras.classList.remove("hidden");
+            sijilPenyelarasAktif = sijilDitemui ? { url: sijilDitemui.url, ic: icLama } : null;
 
-            // 👁️ Urus pautan untuk butang Lihat Sijil
-            if (btnLihat) {
-                btnLihat.href = sijilDitemui.url;
+            const btnDownload = document.getElementById("btnDownloadPenyelaras");
+            const btnLihat = document.getElementById("btnLihatPenyelaras");
+            const txtMesej = document.getElementById("mesejSijilPenyelaras");
+
+            if (sijilDitemui && sijilDitemui.url) {
+                btnDownload.classList.remove("hidden");
                 btnLihat.classList.remove("hidden");
-            }
-
-            txtMesej.innerHTML = `Sijil penghargaan bagi Tahun <b>${pilTahun}</b> telah sedia untuk dilihat atau dimuat turun.`;
-        } else {
-            // Sembunyikan butang Download
-            btnPenyelaras.classList.add("hidden");
-
-            // 👁️ Sembunyikan butang Lihat Sijil
-            if (btnLihat) {
+                txtMesej.innerHTML = `✅ Sijil Penyelaras bagi <b>${paparNama} (${pilTahun})</b> sedia. <span class="text-amber-700 font-bold">(Perlu kata laluan NO IC untuk buka)</span>`;
+            } else {
+                btnDownload.classList.add("hidden");
                 btnLihat.classList.add("hidden");
-            }
-
-            txtMesej.innerHTML = `⚠️ Sijil Penyelaras untuk <b>${paparNama}</b> belum dimuat naik oleh Admin.`;
-        }
-    }
-}
-
-// FUNGSI BARU: Untuk pusing array Penyelaras jika diklik
-function paparPenyelarasSeterusnya() {
-    if (stafPenyelarasSemasa.length > 1) {
-        indexPenyelaras++;
-        // Reset ke 0 jika dah sampai hujung array
-        if (indexPenyelaras >= stafPenyelarasSemasa.length) {
-            indexPenyelaras = 0; 
-        }
-        kemaskiniPaparanPenyelarasUmum(); // Panggil semula fungsi paparan
-    }
-}
-function paparJadualPaginasi() {
-    const tbody = document.getElementById('isiJadual');
-    tbody.innerHTML = "";
-
-    if(dataTapisSemasa.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" class="p-10 text-center text-gray-500 font-medium">Tiada rekod dijumpai untuk carian ini.</td></tr>`;
-        kemaskiniButangPaginasi(0);
-        return;
-    }
-
-    // Tentukan indeks bermula dan akhir mengikut halaman semasa
-    const indeksMula = (halamanSemasa - 1) * rekodSetiapHalaman;
-    const indeksAkhir = indeksMula + rekodSetiapHalaman;
-    const dataHalamanIni = dataTapisSemasa.slice(indeksMula, indeksAkhir);
-
-    dataHalamanIni.forEach(row => {
-        const tr = document.createElement('tr');
-        tr.className = "border-b hover:bg-amber-50 transition";
-        
-        const sBil = String(row[0] || "");
-        const sProduk = String(row[1] || "").trim();
-        const sKetua = String(row[2] || "-").trim();
-        const sJabatan = String(row[6] || "-").trim();
-        const sJenis = String(row[8] || "-").trim();
-        const sDaftar = String(row[9] || "-").trim();
-        const sTahun = String(row[10] || "-").trim();
-        const urlSijilDrive = String(row[14] || "").trim();
-
-        let butangTindakan = `<div class="flex flex-col gap-1.5 justify-center items-center w-full">`;
-        let adaSijil = (urlSijilDrive !== "" && urlSijilDrive.includes("http"));
-
-        if (adaSijil) {
-            // 👁️ PENAMBAHAN: Butang Lihat Sijil (Dibuka di tab baharu)
-            butangTindakan += `<a href="${urlSijilDrive}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded font-bold shadow text-xs text-center w-full">👁️ Lihat Sijil</a>`;
-            // KEKALKAN: Butang Download sedia ada
-            butangTindakan += `<a href="${urlSijilDrive}" target="_blank" class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-1.5 rounded font-bold shadow text-xs text-center w-full">📥 Download</a>`;
-        } else if (!isUploader) {
-            butangTindakan += `<button disabled class="bg-gray-300 text-gray-500 px-4 py-1.5 rounded font-bold shadow-sm text-xs cursor-not-allowed w-full">⏳ Tiada Sijil</button>`;
-        }
-
-        if (isUploader) {
-            // OPTION 1: Muat Naik / Tukar Sijil Manual
-            let textUpload = adaSijil ? "🔄 Tukar Sijil" : "📤 Muat Naik";
-            let colorUpload = adaSijil ? "bg-emerald-600 hover:bg-emerald-700" : "bg-emerald-600 hover:bg-emerald-700"; // Anda boleh kekalkan atau tukar warna bg-blue-500 jika mahu
-            butangTindakan += `<button onclick="bukaModalUpload('${sBil}', '${sProduk.replace(/'/g, "\\'")}', 'KPI', '${urlSijilDrive}')" class="${colorUpload} text-white px-4 py-1.5 rounded font-bold shadow text-xs text-center w-full">${textUpload}</button>`;
-            
-            // OPTION 2: Jana Automatik menggunakan Template Google Slides (Hanya muncul jika belum ada sijil)
-            if (!adaSijil) {
-                butangTindakan += `<button onclick="prosesJanaSijilAutomatik('${sBil}', '${sProduk.replace(/'/g, "\\'")}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1.5 rounded font-bold shadow text-xs text-center w-full">✨ Jana Sijil</button>`;
+                txtMesej.innerHTML = `⚠️ Sijil Penyelaras untuk <b>${paparNama}</b> belum dimuat naik oleh Admin.`;
             }
         }
 
-        butangTindakan += `</div>`;
-
-        tr.innerHTML = `
-            <td class="p-4 font-bold text-gray-600">${sTahun}</td>
-            <td class="p-4 font-bold text-amber-700">${sProduk}</td>
-            <td class="p-4 font-medium text-gray-800">${sKetua}</td>
-            <td class="p-4 font-bold text-gray-600">${sJabatan}</td>
-            <td class="p-4 text-gray-600">${sJenis}</td>
-            <td class="p-4 font-mono text-gray-500">${sDaftar}</td>
-            <td class="p-4">${butangTindakan}</td>
-        `;
-        tbody.appendChild(tr);
-    });
-
-    kemaskiniButangPaginasi(dataTapisSemasa.length);
-}
-// Fungsi baharu untuk menghantar arahan jana sijil automatik menggunakan API Fetch (POST)
-async function prosesJanaSijilAutomatik(idBil, namaProduk) {
-    if (!confirm(`Adakah anda pasti ingin menjana sijil automatik bagi produk: "${namaProduk}"?`)) return;
-    
-    // Tunjuk cursor "Loading"
-    document.body.style.cursor = "wait"; 
-    console.log("Sistem sedang menjana sijil untuk: " + namaProduk);
-    
-    // Sediakan data mengikut struktur router backend (action & payload)
-    const dataDihantar = {
-        action: "janaSijilAutomatikKPIStaf",
-        payload: {
-            idBil: idBil
+        // Ambil No. IC Ketua Kumpulan dari Lajur E (indeks 4) dalam Google Spreadsheet KPI
+        // (dengan fallback ke Lajur R / indeks 17 jika Lajur E ialah emel)
+        function dapatkanICKetuaDariRow(row) {
+            return String(row[17] || "").replace(/^'/, "").trim();
         }
-    };
-    
-    try {
-        // Hantar arahan ke Web App menggunakan method POST
-        const respons = await fetch(SCRIPT_URL, {
-            method: 'POST',
-            // Penggunaan text/plain penting untuk Google Web App bagi mengelakkan ralat CORS (Preflight)
-            headers: {
-                'Content-Type': 'text/plain;charset=utf-8', 
-            },
-            body: JSON.stringify(dataDihantar)
-        });
 
-        // Terima dan parse respons JSON dari backend
-        const res = await respons.json();
-        
-        // Kembalikan cursor kepada normal
-        document.body.style.cursor = "default"; 
-        
-        if (res.status === "BERJAYA") {
-            alert("✅ " + res.mesej);
-            
-            // Kemaskini data jadual tempatan supaya butang Download muncul
-            for (let i = 0; i < dataTapisSemasa.length; i++) {
-                if (String(dataTapisSemasa[i][0]) === String(idBil)) {
-                    dataTapisSemasa[i][14] = res.url; // Masukkan URL sijil baru di Lajur 14
-                    break;
-                }
+        // Kawalan Modal Kata Laluan NO IC untuk Sijil Penyelaras
+        function mintaPengesahanIC(jenisTindakan) {
+            if (!sijilPenyelarasAktif || !sijilPenyelarasAktif.url) {
+                alert("Sijil tidak ditemui.");
+                return;
             }
-            
-            // Render semula jadual
-            if (typeof paparJadualPaginasi === "function") {
-                paparJadualPaginasi(); 
+            if (isUploader) {
+                window.open(sijilPenyelarasAktif.url, '_blank');
+                return;
             }
-        } else {
-            alert("❌ Ralat: " + (res.mesej || "Gagal dijana oleh pelayan."));
+            tindakanICPending = jenisTindakan;
+            sijilAktifUntukIC = {
+                url: sijilPenyelarasAktif.url,
+                ic: sijilPenyelarasAktif.ic
+            };
+            document.getElementById("teksArahanModalIC").innerHTML =
+                "Sila masukkan <b>No. Kad Pengenalan (NO IC)</b> Penyelaras bagi sijil ini untuk meneruskan muat turun/paparan.";
+            document.getElementById("labelInputModalIC").innerText = "No. IC Penyelaras (Tanpa sengkang atau ikut rekod)";
+            document.getElementById("inputKataLaluanIC").value = "";
+            document.getElementById("ralatIC").classList.add("hidden");
+            document.getElementById("modalSahkanIC").classList.remove("hidden");
+            document.getElementById("inputKataLaluanIC").focus();
         }
-        
-    } catch (ralat) {
-        document.body.style.cursor = "default"; // Kembalikan cursor normal
-        alert("⚠️ Gagal menghubungi pelayan. Sila semak sambungan internet anda. Butiran: " + ralat.message);
-    }
-}
 
-        // --- FUNGSI KAWALAN BUTANG PAGINATION ---
-        function kemaskiniButangPaginasi(jumlahRekod) {
-            let kawasanPaginasi = document.getElementById("kawasanPaginasi");
-            
-            // Cipta kawasan div pagination jika belum wujud
-            if (!kawasanPaginasi) {
-                const tableLuar = document.getElementById("isiJadual").closest("table");
-                kawasanPaginasi = document.createElement("div");
-                kawasanPaginasi.id = "kawasanPaginasi";
-                kawasanPaginasi.className = "flex justify-end items-center gap-2 mt-4 p-4";
-                tableLuar.parentNode.insertBefore(kawasanPaginasi, tableLuar.nextSibling);
-            }
-
-            if (jumlahRekod === 0) {
-                kawasanPaginasi.innerHTML = "";
+        // Kawalan Modal Kata Laluan NO IC Ketua Kumpulan untuk Sijil Projek (Telah Disahkan)
+        function mintaPengesahanICProjek(idxGlobal, jenisTindakan) {
+            const row = dataTapisSemasa[idxGlobal];
+            if (!row) return;
+            const urlSijil = String(row[14] || "").trim();
+            if (!urlSijil || !urlSijil.includes("http")) {
+                alert("Sijil belum dimuat naik.");
                 return;
             }
 
-            const jumlahHalaman = Math.ceil(jumlahRekod / rekodSetiapHalaman);
-            
-            // Semak status disable butang
-            const btnPrevDisabled = halamanSemasa === 1 ? "disabled opacity-50 cursor-not-allowed" : "hover:bg-amber-100 cursor-pointer";
-            const btnNextDisabled = halamanSemasa === jumlahHalaman ? "disabled opacity-50 cursor-not-allowed" : "hover:bg-amber-100 cursor-pointer";
+            // ADMIN, KUPIK, PENYELARAS INOVASI (C-RIE) boleh terus akses tanpa kata laluan
+            if (isUploader) {
+                window.open(urlSijil, '_blank');
+                return;
+            }
 
-            kawasanPaginasi.innerHTML = `
-                <span class="text-sm text-gray-600 font-medium mr-4">Halaman ${halamanSemasa} daripada ${jumlahHalaman} (${jumlahRekod} rekod)</span>
-                <button onclick="halamanSebelum()" class="px-3 py-1.5 border border-amber-600 text-amber-700 rounded font-bold text-sm transition-colors ${btnPrevDisabled}" ${halamanSemasa === 1 ? 'disabled' : ''}>⬅ Sebelum</button>
-                <button onclick="halamanSeterusnya()" class="px-3 py-1.5 border border-amber-600 text-amber-700 rounded font-bold text-sm transition-colors ${btnNextDisabled}" ${halamanSemasa === jumlahHalaman ? 'disabled' : ''}>Seterusnya ➡</button>
-            `;
+            const icKetua = dapatkanICKetuaDariRow(row);
+            const namaProduk = String(row[1] || "-").trim();
+
+            tindakanICPending = jenisTindakan;
+            sijilAktifUntukIC = {
+                url: urlSijil,
+                ic: icKetua
+            };
+
+            document.getElementById("teksArahanModalIC").innerHTML =
+                `Sila masukkan <b>NO. IC Ketua Kumpulan</b> bagi projek <b>"${namaProduk}"</b> untuk ${jenisTindakan === 'lihat' ? 'melihat' : 'memuat turun'} sijil.`;
+            document.getElementById("labelInputModalIC").innerText = "NO. IC Ketua Kumpulan (Tanpa sengkang atau ikut rekod)";
+            document.getElementById("inputKataLaluanIC").value = "";
+            document.getElementById("ralatIC").innerText = "❌ NO. IC Ketua Kumpulan tidak sepadan dengan rekod projek ini.";
+            document.getElementById("ralatIC").classList.add("hidden");
+            document.getElementById("modalSahkanIC").classList.remove("hidden");
+            document.getElementById("inputKataLaluanIC").focus();
         }
 
-        function halamanSebelum() {
-            if (halamanSemasa > 1) {
-                halamanSemasa--;
-                paparJadualPaginasi();
+        function tutupModalIC() {
+            document.getElementById("modalSahkanIC").classList.add("hidden");
+            sijilAktifUntukIC = null;
+        }
+
+        function semakDanBukaSijil() {
+            const inputIC = document.getElementById("inputKataLaluanIC").value.replace(/[^0-9a-zA-Z]/g, "").trim();
+            const icRekod = String(sijilAktifUntukIC?.ic || "").replace(/[^0-9a-zA-Z]/g, "").trim();
+
+            if (icRekod === "") {
+                document.getElementById("ralatIC").innerText = "⚠️ Rekod NO. IC Ketua Kumpulan tiada dalam pangkalan data. Sila hubungi Admin.";
+                document.getElementById("ralatIC").classList.remove("hidden");
+                return;
+            }
+
+            if (inputIC !== "" && inputIC === icRekod) {
+                const urlBuka = sijilAktifUntukIC.url;
+                tutupModalIC();
+                window.open(urlBuka, '_blank');
+            } else {
+                document.getElementById("ralatIC").innerText = "❌ NO. IC tidak sepadan dengan rekod sijil ini.";
+                document.getElementById("ralatIC").classList.remove("hidden");
             }
         }
 
-        function halamanSeterusnya() {
-            const jumlahHalaman = Math.ceil(dataTapisSemasa.length / rekodSetiapHalaman);
-            if (halamanSemasa < jumlahHalaman) {
-                halamanSemasa++;
-                paparJadualPaginasi();
-            }
-        }
-
-	// FUNGSI BARU: Mengemaskini kotak hijau apabila butang Next ditekan
         function kemaskiniPaparanPenyelarasAdmin(pilTahun, pilJabatan) {
-            let icPenyelarasPapar = "-"; 
-            
-            if(stafPenyelarasSemasa.length > 0) {
+            let icPenyelarasPapar = "-";
+            if (stafPenyelarasSemasa.length > 0) {
                 let staf = stafPenyelarasSemasa[indexPenyelaras];
-                
-                // SELARASKAN PEMBACAAN DATA: Gunakan fallback rantaian yang sama seperti fungsi Umum
                 icPenyelarasPapar = String(staf.NO_IC || staf.no_ic || staf.IC || staf.ic || staf.idPengguna || staf[0] || "-").trim();
-                let namaPapar     = staf.NAMA || staf.nama || staf.Nama || staf[1] || "-";
-                let jabatanPapar  = staf.JABATAN || staf.jabatan || staf.Jabatan || staf[3] || staf[2] || "-";
-                let perananPapar  = staf.PERANAN || staf.peranan || staf.Peranan || staf[4] || "-";
-
                 document.getElementById("paparICPenyelaras").innerText = icPenyelarasPapar;
-                document.getElementById("paparNamaPenyelaras").innerText = namaPapar;
-                document.getElementById("paparJabatanPenyelaras").innerText = jabatanPapar;
-                document.getElementById("paparPerananPenyelaras").innerText = perananPapar;
+                document.getElementById("paparNamaPenyelaras").innerText = staf.NAMA || staf.nama || staf.Nama || staf[1] || "-";
+                document.getElementById("paparJabatanPenyelaras").innerText = staf.JABATAN || staf.jabatan || staf.Jabatan || staf[3] || "-";
+                document.getElementById("paparPerananPenyelaras").innerText = staf.PERANAN || staf.peranan || staf.Peranan || staf[4] || "-";
 
                 if (stafPenyelarasSemasa.length > 1) {
                     document.getElementById("butangNextPenyelaras").classList.remove("hidden");
-                    document.getElementById("indikatorPenyelaras").innerText = `(Penyelaras ${indexPenyelaras + 1} / ${stafPenyelarasSemasa.length})`;
+                    document.getElementById("indikatorPenyelaras").innerText = `Penyelaras ${indexPenyelaras + 1} / ${stafPenyelarasSemasa.length}`;
                 } else {
                     document.getElementById("butangNextPenyelaras").classList.add("hidden");
                 }
@@ -678,152 +840,308 @@ async function prosesJanaSijilAutomatik(idBil, namaProduk) {
                 document.getElementById("butangNextPenyelaras").classList.add("hidden");
             }
 
-            // Kemaskini Status Butang Upload & Jana Sijil
             const statusSijil = document.getElementById("statusSijilPenyelarasAdmin");
             const btnUploadP = document.getElementById("btnUploadPenyelaras");
             const btnViewP = document.getElementById("btnDownloadPenyelarasAdmin");
-            const btnDeleteP = document.getElementById("btnDeletePenyelarasAdmin"); 
-            const btnJanaP = document.getElementById("btnJanaSijil"); 
-            
-            if(btnDeleteP) {
-                btnDeleteP.innerHTML = "🗑️ Padam";
-                btnDeleteP.disabled = false;
-            }
+            const btnDeleteP = document.getElementById("btnDeletePenyelarasAdmin");
+            const btnJanaP = document.getElementById("btnJanaSijil");
 
-            // Cari padanan sijil berdasarkan Tahun, Jabatan, dan ketepatan NO IC (.trim())
-            const sijilDitemui = rekodSijilPenyelaras.find(r => {
-                let rTahun = String(r.tahun || r.TAHUN || "").trim();
-                let rJabatan = String(r.jabatan || r.JABATAN || "").trim().toUpperCase();
-                let rIC = String(r.ic || r.IC || "").trim();
+            const sijilDitemui = rekodSijilPenyelaras.find(r =>
+                String(r.tahun || r.TAHUN || "").trim() === String(pilTahun).trim() &&
+                String(r.jabatan || r.JABATAN || "").trim().toUpperCase() === String(pilJabatan).toUpperCase() &&
+                String(r.ic || r.IC || "").trim() === icPenyelarasPapar
+            );
 
-                return rTahun === String(pilTahun).trim() && 
-                       rJabatan === String(pilJabatan).toUpperCase() &&
-                       rIC === icPenyelarasPapar;
-            });
-            
-            if(btnUploadP) btnUploadP.classList.remove("hidden");
-            if(btnJanaP) btnJanaP.classList.remove("hidden"); 
+            btnUploadP.classList.remove("hidden");
+            btnJanaP.classList.remove("hidden");
 
             if (sijilDitemui && sijilDitemui.url) {
-                if(statusSijil) statusSijil.innerHTML = `✅ Sijil bagi <b>Penyelaras ini (${pilTahun})</b> telah sedia ada.`;
-                if(btnUploadP) btnUploadP.innerHTML = "🔄 Upload Ganti Sijil";
-                if(btnViewP) {
-                    btnViewP.href = sijilDitemui.url; 
-                    btnViewP.classList.remove("hidden");
-                }
-                if(btnDeleteP) btnDeleteP.classList.remove("hidden"); 
+                statusSijil.innerHTML = `✅ Sijil bagi <b>Penyelaras ini (${pilTahun})</b> telah sedia ada.`;
+                btnUploadP.innerHTML = "🔄 Tukar Sijil";
+                btnUploadP.setAttribute("onclick", `bukaUploadPenyelaras('${sijilDitemui.url}')`);
+                btnViewP.href = sijilDitemui.url;
+                btnViewP.classList.remove("hidden");
+                btnDeleteP.classList.remove("hidden");
             } else {
-                if(statusSijil) statusSijil.innerHTML = `⚠️ Sijil bagi <b>Penyelaras ini (${pilTahun})</b> BELUM ada. Sila Jana atau Upload.`;
-                if(btnUploadP) btnUploadP.innerHTML = "📤 Upload Sijil Manual";
-                if(btnViewP) btnViewP.classList.add("hidden");
-                if(btnDeleteP) btnDeleteP.classList.add("hidden"); 
+                statusSijil.innerHTML = `⚠️ Sijil bagi <b>Penyelaras ini (${pilTahun})</b> BELUM ada. Sila Jana atau Upload.`;
+                btnUploadP.innerHTML = "📤 Upload Sijil Manual";
+                btnUploadP.setAttribute("onclick", "bukaUploadPenyelaras('')");
+                btnViewP.classList.add("hidden");
+                btnDeleteP.classList.add("hidden");
             }
         }
 
-        // FUNGSI BARU: Tekan Butang Next (Dikemaskini untuk menyokong kemaskini serentak)
         function paparPenyelarasSeterusnya() {
-            if (stafPenyelarasSemasa.length === 0) return;
-            
-            indexPenyelaras++;
-            if (indexPenyelaras >= stafPenyelarasSemasa.length) {
-                indexPenyelaras = 0; // Kembali ke orang pertama
+            if (stafPenyelarasSemasa.length <= 1) return;
+            indexPenyelaras = (indexPenyelaras + 1) % stafPenyelarasSemasa.length;
+            if (isUploader) {
+                kemaskiniPaparanPenyelarasAdmin(document.getElementById('filterTahun').value, document.getElementById('filterJabatan').value);
+            } else {
+                kemaskiniPaparanPenyelarasUmum();
             }
-            
-            const pilTahun = document.getElementById('filterTahun').value;
-            // Gunakan fallback sekiranya id filterJabatan berbeza mengikut peranan HTML anda
-            const elemJabatan = document.getElementById('filterJabatan') || document.getElementById('filterJabatanUtama');
-            const pilJabatan = elemJabatan ? elemJabatan.value : "";
-            
-            // Panggil kedua-dua kemaskini paparan supaya data Umum & Admin sentiasa selari dengan IC terkini
-            kemaskiniPaparanPenyelarasUmum();
-            kemaskiniPaparanPenyelarasAdmin(pilTahun, pilJabatan);
         }
-			// FUNGSI BARU: Tekan Butang Padam Sijil
-			function padamSijilPenyelaras() {
-			const pilTahun = document.getElementById('filterTahun').value;
-			const pilJabatan = document.getElementById('filterJabatan').value;
-			const icPenyelaras = document.getElementById('paparICPenyelaras').innerText;
-    
-			if(!confirm(`Adakah anda pasti mahu memadam sijil bagi Penyelaras ini (${pilTahun})?\nTindakan ini akan memadam rekod di Google Sheet.`)) {
-			return;
-			}
 
-			const btnDelete = document.getElementById("btnDeletePenyelarasAdmin");
-			const asalText = btnDelete.innerHTML;
-			btnDelete.innerHTML = "⏳ Memadam...";
-			btnDelete.disabled = true;
+        function tukarModPaparan(mod) {
+            modPaparan = mod;
+            const bJadual = document.getElementById('bekasJadual');
+            const bKad = document.getElementById('bekasKad');
+            const btnJ = document.getElementById('btnModJadual');
+            const btnK = document.getElementById('btnModKad');
 
-			const payload = {
-			action: "padamSijilPenyelaras",
-			tahun: pilTahun,
-			jabatan: pilJabatan,
-			icPenyelaras: icPenyelaras
-		};
+            if (mod === 'jadual') {
+                bJadual.classList.remove('hidden');
+                bKad.classList.add('hidden');
+                btnJ.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-amber-500 text-white shadow-sm transition";
+                btnK.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-600 hover:bg-gray-200 transition";
+            } else {
+                bJadual.classList.add('hidden');
+                bKad.classList.remove('hidden');
+                btnK.className = "flex-1 py-1.5 text-xs font-bold rounded-lg bg-amber-500 text-white shadow-sm transition";
+                btnJ.className = "flex-1 py-1.5 text-xs font-bold rounded-lg text-gray-600 hover:bg-gray-200 transition";
+            }
+            paparJadualPaginasi();
+        }
 
-			fetch(SCRIPT_URL, {
-			method: 'POST',
-			headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-			body: JSON.stringify(payload)
-			})
-			.then(res => res.json())
-			.then(data => {
-			if (data.status === "BERJAYA") {
-            alert("✅ Sijil berjaya dipadam!");
-			// 🌟 [TAMBAH 2 BARIS INI] Hidupkan semula butang selepas berjaya padam
+        function binaBadgeAhli(teksAhli, maxPapar = 3) {
+            const raw = String(teksAhli || "").trim();
+            if (!raw || raw === "-") return `<span class="text-xs text-gray-400 italic">Tiada ahli</span>`;
+            const list = raw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean);
+            const papar = list.slice(0, maxPapar).map(n => `<span class="badge-ahli">${n}</span>`).join('');
+            const baki = list.length > maxPapar ? `<span class="badge-ahli bg-gray-100 text-gray-600 border-gray-300">+${list.length - maxPapar} lagi</span>` : '';
+            return papar + baki;
+        }
+
+        function paparJadualPaginasi() {
+            const tbody = document.getElementById('isiJadual');
+            const bekasKad = document.getElementById('bekasKad');
+            tbody.innerHTML = "";
+            bekasKad.innerHTML = "";
+
+            if (dataTapisSemasa.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-10 text-center text-gray-500 font-medium">Tiada rekod dijumpai untuk carian ini.</td></tr>`;
+                bekasKad.innerHTML = `<div class="col-span-full p-10 text-center text-gray-500 font-medium">Tiada rekod dijumpai untuk carian ini.</div>`;
+                kemaskiniButangPaginasi(0);
+                return;
+            }
+
+            const indeksMula = (halamanSemasa - 1) * rekodSetiapHalaman;
+            const dataHalamanIni = dataTapisSemasa.slice(indeksMula, indeksMula + rekodSetiapHalaman);
+
+            dataHalamanIni.forEach((row, idx) => {
+                const sBil = String(row[0] || "");
+                const sProduk = String(row[1] || "").trim();
+                const sKetua = String(row[2] || "-").trim();
+                const sAhli = String(row[5] || "-").trim();
+                const sJabatan = String(row[6] || "-").trim();
+                const sJenis = String(row[8] || "-").trim();
+                const sDaftar = String(row[9] || "-").trim();
+                const sTahun = String(row[10] || "-").trim();
+                const urlSijilDrive = String(row[14] || "").trim();
+                const adaSijil = (urlSijilDrive !== "" && urlSijilDrive.includes("http"));
+                const idxGlobal = indeksMula + idx;
+
+                let butangTindakan = `<div class="flex flex-col gap-1.5 w-full">`;
+                if (adaSijil) {
+                    if (isUploader) {
+                        butangTindakan += `<a href="${urlSijilDrive}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">👁️ Lihat Sijil</a>`;
+                        butangTindakan += `<a href="${urlSijilDrive}" target="_blank" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">📥 Download</a>`;
+                    } else {
+                        butangTindakan += `<button onclick="mintaPengesahanICProjek(${idxGlobal}, 'lihat')" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">👁️ Lihat Sijil</button>`;
+                        butangTindakan += `<button onclick="mintaPengesahanICProjek(${idxGlobal}, 'download')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">📥 Download</button>`;
+                    }
+                } else if (!isUploader) {
+                    butangTindakan += `<button disabled class="bg-gray-200 text-gray-500 px-3 py-1.5 rounded-lg font-bold text-xs cursor-not-allowed">⏳ Tiada Sijil</button>`;
+                }
+
+                if (isUploader) {
+                    let textUpload = adaSijil ? "🔄 Tukar Sijil" : "📤 Muat Naik";
+                    butangTindakan += `<button onclick="bukaModalUpload('${sBil}', '${sProduk.replace(/'/g, "\\'")}', 'KPI', '${urlSijilDrive}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">${textUpload}</button>`;
+                    if (!adaSijil) {
+                        butangTindakan += `<button onclick="prosesJanaSijilAutomatik('${sBil}', '${sProduk.replace(/'/g, "\\'")}')" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg font-bold shadow text-xs text-center">✨ Jana Sijil</button>`;
+                    }
+                }
+                butangTindakan += `</div>`;
+
+                // Baris Jadual
+                const tr = document.createElement('tr');
+                tr.className = "border-b hover:bg-amber-50/70 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-extrabold text-gray-600">${sTahun}</td>
+                    <td class="p-4">
+                        <button onclick="bukaModalButiran(${idxGlobal})" class="text-left font-bold text-amber-700 hover:underline leading-snug">${sProduk}</button>
+                        <div class="text-[11px] text-gray-400 mt-1">Klik untuk butiran penuh</div>
+                    </td>
+                    <td class="p-4">
+                        <div class="font-bold text-gray-800 mb-1">👤 ${sKetua}</div>
+                        <div class="flex flex-wrap">${binaBadgeAhli(sAhli, 3)}</div>
+                    </td>
+                    <td class="p-4 font-bold text-emerald-700">${sJabatan}</td>
+                    <td class="p-4">
+                        <div class="text-xs font-semibold text-gray-700">${sJenis}</div>
+                        <div class="text-xs font-mono text-gray-500 mt-0.5">${sDaftar}</div>
+                    </td>
+                    <td class="p-4">${butangTindakan}</td>
+                `;
+                tbody.appendChild(tr);
+
+                // Kad (Mod Mobile/Kad)
+                const kad = document.createElement('div');
+                kad.className = "bg-white rounded-2xl border border-gray-200 p-4 shadow-sm hover:shadow-md transition flex flex-col justify-between gap-3";
+                kad.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start gap-2 mb-2">
+                            <span class="text-xs font-bold bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">${sTahun}</span>
+                            <span class="text-xs font-bold bg-emerald-100 text-emerald-800 px-2.5 py-0.5 rounded-full">${sJabatan}</span>
+                        </div>
+                        <button onclick="bukaModalButiran(${idxGlobal})" class="text-left font-extrabold text-gray-800 hover:text-amber-600 text-base leading-tight mb-2">${sProduk}</button>
+                        <div class="text-xs text-gray-600 mb-2"><b>Ketua:</b> ${sKetua}</div>
+                        <div class="flex flex-wrap mb-2">${binaBadgeAhli(sAhli, 4)}</div>
+                        <div class="text-[11px] text-gray-500 font-mono bg-gray-50 p-2 rounded-lg border">${sJenis} • ${sDaftar}</div>
+                    </div>
+                    <div class="pt-2 border-t">${butangTindakan}</div>
+                `;
+                bekasKad.appendChild(kad);
+            });
+
+            kemaskiniButangPaginasi(dataTapisSemasa.length);
+        }
+
+        function bukaModalButiran(idx) {
+            const row = dataTapisSemasa[idx];
+            if (!row) return;
+            document.getElementById("detTahun").innerText = String(row[10] || "-");
+            document.getElementById("detJabatan").innerText = String(row[6] || "-");
+            document.getElementById("detProduk").innerText = String(row[1] || "-");
+            document.getElementById("detKetua").innerText = String(row[2] || "-");
+            document.getElementById("detDaftar").innerText = String(row[9] || "-");
+            document.getElementById("detJenis").innerText = String(row[8] || "-");
+
+            const ahliRaw = String(row[5] || "").trim();
+            const ahliList = ahliRaw ? ahliRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean) : [];
+            document.getElementById("detAhli").innerHTML = ahliList.length
+                ? ahliList.map(n => `<span class="badge-ahli text-xs py-1 px-3">${n}</span>`).join('')
+                : `<span class="text-xs text-gray-500 italic">Tiada ahli kumpulan direkodkan.</span>`;
+
+            const urlSijilDrive = String(row[14] || "").trim();
+            const btnBox = document.getElementById("detButangSijil");
+            if (urlSijilDrive && urlSijilDrive.includes("http")) {
+                if (isUploader) {
+                    btnBox.innerHTML = `
+                        <a href="${urlSijilDrive}" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-bold text-sm shadow">👁️ Lihat Sijil</a>
+                        <a href="${urlSijilDrive}" target="_blank" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl font-bold text-sm shadow">📥 Muat Turun</a>
+                    `;
+                } else {
+                    btnBox.innerHTML = `
+                        <button onclick="mintaPengesahanICProjek(${idx}, 'lihat')" class="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-xl font-bold text-sm shadow">👁️ Lihat Sijil</button>
+                        <button onclick="mintaPengesahanICProjek(${idx}, 'download')" class="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-xl font-bold text-sm shadow">📥 Muat Turun</button>
+                    `;
+                }
+            } else {
+                btnBox.innerHTML = `<span class="text-xs text-gray-500 font-semibold">⏳ Sijil belum dimuat naik.</span>`;
+            }
+            document.getElementById("modalButiran").classList.remove("hidden");
+        }
+
+        function tutupModalButiran() {
+            document.getElementById("modalButiran").classList.add("hidden");
+        }
+
+        function kemaskiniButangPaginasi(jumlahRekod) {
+            const kawasan = document.getElementById("kawasanPaginasi");
+            if (jumlahRekod === 0) { kawasan.innerHTML = ""; return; }
+            const jumlahHalaman = Math.ceil(jumlahRekod / rekodSetiapHalaman);
+            const prevDis = halamanSemasa === 1 ? "opacity-50 cursor-not-allowed" : "hover:bg-amber-100";
+            const nextDis = halamanSemasa === jumlahHalaman ? "opacity-50 cursor-not-allowed" : "hover:bg-amber-100";
+
+            kawasan.innerHTML = `
+                <span class="text-sm text-gray-600 font-medium">Halaman <b>${halamanSemasa}</b> daripada <b>${jumlahHalaman}</b> (${jumlahRekod} rekod)</span>
+                <div class="flex gap-2">
+                    <button onclick="halamanSebelum()" class="px-4 py-1.5 border border-amber-600 text-amber-700 rounded-xl font-bold text-sm transition ${prevDis}" ${halamanSemasa === 1 ? 'disabled' : ''}>⬅ Sebelum</button>
+                    <button onclick="halamanSeterusnya()" class="px-4 py-1.5 border border-amber-600 text-amber-700 rounded-xl font-bold text-sm transition ${nextDis}" ${halamanSemasa === jumlahHalaman ? 'disabled' : ''}>Seterusnya ➡</button>
+                </div>
+            `;
+        }
+
+        function halamanSebelum() {
+            if (halamanSemasa > 1) { halamanSemasa--; paparJadualPaginasi(); }
+        }
+
+        function halamanSeterusnya() {
+            const jumlahHalaman = Math.ceil(dataTapisSemasa.length / rekodSetiapHalaman);
+            if (halamanSemasa < jumlahHalaman) { halamanSemasa++; paparJadualPaginasi(); }
+        }
+
+        async function prosesJanaSijilAutomatik(idBil, namaProduk) {
+            if (!confirm(`Adakah anda pasti ingin menjana sijil automatik bagi produk: "${namaProduk}"?`)) return;
+            document.body.style.cursor = "wait";
+            try {
+                const respons = await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: JSON.stringify({ action: "janaSijilAutomatikKPIStaf", payload: { idBil: idBil } })
+                });
+                const res = await respons.json();
+                document.body.style.cursor = "default";
+                if (res.status === "BERJAYA") {
+                    alert("✅ " + res.mesej);
+                    muatDataSijil();
+                } else {
+                    alert("❌ Ralat: " + (res.mesej || "Gagal dijana."));
+                }
+            } catch (ralat) {
+                document.body.style.cursor = "default";
+                alert("⚠️ Gagal menghubungi pelayan: " + ralat.message);
+            }
+        }
+
+        function padamSijilPenyelaras() {
+            const pilTahun = document.getElementById('filterTahun').value;
+            const pilJabatan = document.getElementById('filterJabatan').value;
+            const icPenyelaras = document.getElementById('paparICPenyelaras').innerText;
+
+            if (!confirm(`Adakah anda pasti mahu memadam sijil bagi Penyelaras ini (${pilTahun})?`)) return;
+
+            const btnDelete = document.getElementById("btnDeletePenyelarasAdmin");
+            btnDelete.innerHTML = "⏳ Memadam...";
+            btnDelete.disabled = true;
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: "padamSijilPenyelaras", tahun: pilTahun, jabatan: pilJabatan, icPenyelaras: icPenyelaras })
+            })
+            .then(res => res.json())
+            .then(data => {
                 btnDelete.innerHTML = "🗑️ Padam";
                 btnDelete.disabled = false;
-            // Muat semula data dari server dan update UI
-            muatSijilPenyelaras().then(() => {
-                tapisData(); 
+                if (data.status === "BERJAYA") {
+                    alert("✅ Sijil berjaya dipadam!");
+                    muatSijilPenyelaras().then(() => tapisData());
+                } else {
+                    alert("❌ Ralat memadam sijil: " + data.mesej);
+                }
+            })
+            .catch(() => {
+                alert("⚠️ Ralat Rangkaian.");
+                btnDelete.innerHTML = "🗑️ Padam";
+                btnDelete.disabled = false;
             });
-        } 	else {
-            alert("❌ Ralat memadam sijil: " + data.mesej);
-            btnDelete.innerHTML = asalText;
-            btnDelete.disabled = false;
-			}
-		})
-			.catch(err => {
-			alert("⚠️ Ralat Rangkaian. Gagal menghubungi server.");
-			btnDelete.innerHTML = asalText;
-			btnDelete.disabled = false;
-			});
-		}
+        }
 
-	// PENTING: Tambahkan parameter urlLamaSediaAda supaya butang Ganti boleh pass URL lama
         function bukaUploadPenyelaras(urlLamaSediaAda = "") {
             const thn = document.getElementById('filterTahun').value;
             const jab = document.getElementById('filterJabatan').value;
-            
-            // Ambil IC dan Nama dari elemen paparan web
-            const ic = document.getElementById('paparICPenyelaras').innerText.trim(); 
-            const nama = document.getElementById('paparNamaPenyelaras').innerText.trim(); // Pastikan ID ini wujud di HTML anda
-            
-            // 1. Format Nama Fail: IC_JABATAN_NAMA
-            const formatNamaFail = ic + "_" + jab + "_" + nama;
-            
-            // 2. ID Unik untuk carian rekod di Google Sheet (Tahun_Jabatan_IC)
-            const idUnik = thn + "_" + jab + "_" + ic; 
-            
-            // Hantar ke modal: idUnik, format nama fail, jenis, dan url lama
-            bukaModalUpload(idUnik, formatNamaFail, 'PENYELARAS', urlLamaSediaAda);
+            const ic = document.getElementById('paparICPenyelaras').innerText.trim();
+            const nama = document.getElementById('paparNamaPenyelaras').innerText.trim();
+            bukaModalUpload(`${thn}_${jab}_${ic}`, `${ic}_${jab}_${nama}`, 'PENYELARAS', urlLamaSediaAda);
         }
 
-        function bukaModalUpload(idAtauBil, namaFailKhas, jenisDokumen, urlLama = "") { 
+        function bukaModalUpload(idAtauBil, namaFailKhas, jenisDokumen, urlLama = "") {
             document.getElementById('uploadBil').value = idAtauBil;
-            document.getElementById('uploadJenis').value = jenisDokumen; 
-            
-            // Paparkan nama fail di skrin supaya pengguna tahu
+            document.getElementById('uploadJenis').value = jenisDokumen;
             document.getElementById('uploadNamaProduk').innerText = "Sijil: " + namaFailKhas;
-            
-            // 👇 MASUKKAN DATA LAMA & NAMA FAIL KE HIDDEN INPUT 👇
             document.getElementById('uploadUrlLama').value = urlLama;
-            
-            // Sila pastikan anda ada <input type="hidden" id="uploadNamaFailKhusus"> di dalam HTML Modal anda
-            let inputNamaKhusus = document.getElementById('uploadNamaFailKhusus');
-            if(inputNamaKhusus) {
-                inputNamaKhusus.value = namaFailKhas; 
-            }
-
+            document.getElementById('uploadNamaFailKhusus').value = namaFailKhas;
             document.getElementById('failSijil').value = '';
             document.getElementById('statusUpload').classList.add('hidden');
             document.getElementById('modalUpload').classList.remove('hidden');
@@ -836,46 +1154,32 @@ async function prosesJanaSijilAutomatik(idBil, namaProduk) {
         function prosesUpload() {
             const fileInput = document.getElementById('failSijil');
             const bilAtauId = document.getElementById('uploadBil').value;
-            const jenisDoc = document.getElementById('uploadJenis').value; 
-            
-            if (!fileInput.files.length) {
-                alert("Sila pilih fail sijil terlebih dahulu!");
-                return;
-            }
+            const jenisDoc = document.getElementById('uploadJenis').value;
 
+            if (!fileInput.files.length) { alert("Sila pilih fail sijil terlebih dahulu!"); return; }
             const file = fileInput.files[0];
-	   // 5 * 1024 * 1024 bersamaan dengan 5MB
-           if (file.size > 5 * 1024 * 1024) { 
-           alert("Ralat: Saiz fail melebihi 5MB. Sila mampatkan fail anda.");
-           return;
-           }
+            if (file.size > 5 * 1024 * 1024) { alert("Ralat: Saiz fail melebihi 5MB."); return; }
 
             const btnSimpan = document.getElementById('btnSimpanUpload');
             const status = document.getElementById('statusUpload');
-            
             btnSimpan.disabled = true;
             btnSimpan.innerText = "Memuat naik... ⏳";
-            status.className = "mt-4 text-sm font-bold text-center p-3 rounded border bg-blue-50 text-blue-800 border-blue-200";
-            status.innerText = "⏳ Sedang memuat naik ke Google Drive... Sila tunggu.";
+            status.className = "mt-4 text-sm font-bold text-center p-3 rounded-xl border bg-blue-50 text-blue-800 border-blue-200";
+            status.innerText = "⏳ Sedang memuat naik ke Google Drive...";
             status.classList.remove('hidden');
 
             const reader = new FileReader();
             reader.onload = function(e) {
-                const rawLog = reader.result; 
-
-                const actionCode = (jenisDoc === 'PENYELARAS') ? "uploadSijilPenyelaras" : "uploadSijilKPI";
-
                 const payload = {
-                    action: actionCode,
-                    id: bilAtauId, 
+                    action: (jenisDoc === 'PENYELARAS') ? "uploadSijilPenyelaras" : "uploadSijilKPI",
+                    id: bilAtauId,
                     namaFail: "Sijil_" + bilAtauId + "_" + file.name,
                     mimeType: file.type,
-                    failBase64: rawLog,
-					// 👇 TAMBAH BARIS INI 👇
-					urlSijilLama: document.getElementById('uploadUrlLama').value
+                    failBase64: e.target.result,
+                    urlSijilLama: document.getElementById('uploadUrlLama').value
                 };
 
-                if(jenisDoc === 'PENYELARAS') {
+                if (jenisDoc === 'PENYELARAS') {
                     payload.tahun = document.getElementById('filterTahun').value;
                     payload.jabatan = document.getElementById('filterJabatan').value;
                     payload.namaPenyelaras = document.getElementById('paparNamaPenyelaras').innerText;
@@ -891,32 +1195,28 @@ async function prosesJanaSijilAutomatik(idBil, namaProduk) {
                 .then(res => res.json())
                 .then(data => {
                     if (data.status === "BERJAYA") {
-                        status.className = "mt-4 text-sm font-bold text-center p-3 rounded border bg-green-50 text-green-800 border-green-200";
+                        status.className = "mt-4 text-sm font-bold text-center p-3 rounded-xl border bg-green-50 text-green-800 border-green-200";
                         status.innerText = "✅ Sijil berjaya dimuat naik & direkodkan!";
                         setTimeout(() => {
-    			tutupModalUpload();
-  			  if(jenisDoc === 'PENYELARAS') {
-    			    // Guna .then() untuk tunggu data baru siap dimuat turun dari server
-      				  // Kemudian panggil tapisData() supaya butang "Ganti Sijil" & "Lihat Sijil" muncul
-       				 muatSijilPenyelaras().then(() => {
-        			    tapisData();
-        			}); 
-    				} else {
-    			    muatDataSijil(); // Fungsi ini sudah sedia memanggil tapisData() di dalamnya
-    				}
-   				 btnSimpan.disabled = false;
-    				btnSimpan.innerText = "Muat Naik Sekarang";
-				}, 2000);
+                            tutupModalUpload();
+                            if (jenisDoc === 'PENYELARAS') {
+                                muatSijilPenyelaras().then(() => tapisData());
+                            } else {
+                                muatDataSijil();
+                            }
+                            btnSimpan.disabled = false;
+                            btnSimpan.innerText = "Muat Naik";
+                        }, 1500);
                     } else {
-                        status.className = "mt-4 text-sm font-bold text-center p-3 rounded border bg-red-50 text-red-800 border-red-200";
+                        status.className = "mt-4 text-sm font-bold text-center p-3 rounded-xl border bg-red-50 text-red-800 border-red-200";
                         status.innerText = "❌ Ralat Server: " + data.mesej;
                         btnSimpan.disabled = false;
                         btnSimpan.innerText = "Cuba Lagi";
                     }
                 })
-                .catch(err => {
-                    status.className = "mt-4 text-sm font-bold text-center p-3 rounded border bg-red-50 text-red-800 border-red-200";
-                    status.innerText = "⚠️ Ralat Rangkaian. Gagal menghubungi server.";
+                .catch(() => {
+                    status.className = "mt-4 text-sm font-bold text-center p-3 rounded-xl border bg-red-50 text-red-800 border-red-200";
+                    status.innerText = "⚠️ Ralat Rangkaian.";
                     btnSimpan.disabled = false;
                     btnSimpan.innerText = "Cuba Lagi";
                 });
@@ -928,3 +1228,4 @@ async function prosesJanaSijilAutomatik(idBil, namaProduk) {
     </script>
 </body>
 </html>
+```[cite: 17]
