@@ -1068,14 +1068,69 @@ function paparkanJadualPenyelidikan(senarai) {
         return;
     }
 
+    // Keutamaan susunan status: MENUNGGU PENGESAHAN -> BAIKI SEMULA -> DISAHKAN -> DITOLAK
+    const keutamaanStatus = {
+        "MENUNGGU PENGESAHAN": 1,
+        "MENUNGGU": 1,
+        "BAIKI SEMULA": 2,
+        "BAIKISEMULA": 2,
+        "DISAHKAN": 3,
+        "DITOLAK": 4
+    };
+
+    const dapatkanKeutamaanStatus = (rekod) => {
+        const status = String(rekod.statusPengesahan || rekod.STATUSPENGESAHAN || rekod.status || "MENUNGGU PENGESAHAN").trim().toUpperCase();
+        return keutamaanStatus[status] || 5;
+    };
+
+    // Fungsi pembantu untuk mendapatkan link sijil secara konsisten (untuk susunan & paparan)
+    const dapatkanLinkSijil = (row) => {
+        let linkSijil = String(row.linkSijil || row.link_sijil || row["LINK SIJIL"] || row["link sijil"] || row.linksijil || row.sijil || row.LINK_SIJIL || "").trim();
+        
+        if (linkSijil === "-" || linkSijil.toLowerCase() === "null" || linkSijil.toLowerCase() === "undefined") {
+            linkSijil = ""; 
+        }
+
+        if (linkSijil === "") {
+            for (let key in row) {
+                if (key.toLowerCase().includes("sijil")) {
+                    let nilaiKunci = String(row[key] || "").trim();
+                    if (nilaiKunci && nilaiKunci !== "-" && nilaiKunci.toLowerCase() !== "null" && nilaiKunci.toLowerCase() !== "undefined") {
+                        linkSijil = nilaiKunci;
+                        break; 
+                    }
+                }
+            }
+        }
+        return linkSijil;
+    };
+
     const senaraiDisusun = [...senarai].sort((a, b) => {
+        // 1. Susun mengikut tahun terkini dahulu (2026, 2025, ...)
         const tahunA = Number(a.tahun || a.TAHUN) || 0;
         const tahunB = Number(b.tahun || b.TAHUN) || 0;
-
         if (tahunB !== tahunA) {
             return tahunB - tahunA; 
         }
+
+        // 2. Dalam tahun yang sama, susun mengikut urutan status
+        const statusA = dapatkanKeutamaanStatus(a);
+        const statusB = dapatkanKeutamaanStatus(b);
+        if (statusA !== statusB) {
+            return statusA - statusB;
+        }
+
+        // 3. Jika tahun sama dan status ialah DISAHKAN (keutamaan = 3),
+        //    utamakan link sijil yang belum wujud (0) sebelum yang sudah wujud (1)
+        if (statusA === 3 && statusB === 3) {
+            const adaSijilA = dapatkanLinkSijil(a) !== "" ? 1 : 0;
+            const adaSijilB = dapatkanLinkSijil(b) !== "" ? 1 : 0;
+            if (adaSijilA !== adaSijilB) {
+                return adaSijilA - adaSijilB;
+            }
+        }
         
+        // 4. Jika tahun, status (dan status sijil) sama, susun mengikut nombor BIL/ID terkini dahulu
         const bilA = Number(a.bil || a.BIL || a.id) || 0;
         const bilB = Number(b.bil || b.BIL || b.id) || 0;
         return bilB - bilA;
@@ -1112,23 +1167,7 @@ function paparkanJadualPenyelidikan(senarai) {
         let rekodID = row.bil || row.BIL || row.id || (indeksMula + index + 1);
         let noBilPaparan = indeksMula + index + 1; 
 
-        let linkSijil = String(row.linkSijil || row.link_sijil || row["LINK SIJIL"] || row["link sijil"] || row.linksijil || row.sijil || row.LINK_SIJIL || "").trim();
-        
-        if (linkSijil === "-" || linkSijil.toLowerCase() === "null" || linkSijil.toLowerCase() === "undefined") {
-            linkSijil = ""; 
-        }
-
-        if (linkSijil === "") {
-            for (let key in row) {
-                if (key.toLowerCase().includes("sijil")) {
-                    let nilaiKunci = String(row[key] || "").trim();
-                    if (nilaiKunci && nilaiKunci !== "-" && nilaiKunci.toLowerCase() !== "null" && nilaiKunci.toLowerCase() !== "undefined") {
-                        linkSijil = nilaiKunci;
-                        break; 
-                    }
-                }
-            }
-        }
+        let linkSijil = dapatkanLinkSijil(row);
 
         let tahunRec = row.tahun || row.TAHUN || "TIADA";
         let jabatanRec = row.jabatan || row.JABATAN || "TIADA";
@@ -1301,6 +1340,7 @@ function paparkanJadualPenyelidikan(senarai) {
     if (typeof kemaskiniPagination === "function") kemaskiniPagination(jumlahMukaSurat);
     if (typeof applyColumnVisibility === "function") applyColumnVisibility();
 }
+
 function kemaskiniPagination(jumlahMukaSurat) {
     document.getElementById('currentMukaSurat').innerText = mukaSuratSemasa || 1;
     document.getElementById('totalMukaSurat').innerText = jumlahMukaSurat || 1;
