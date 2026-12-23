@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kebenaran Menjalankan Penyelidikan | C-RIE</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+        .card-hover { transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1); }
+        .card-hover:hover { transform: translateY(-4px); box-shadow: 0 14px 28px -10px rgba(15, 23, 42, 0.14); }
+        .badge-aktif { box-shadow: 0 0 0 2px #4f46e5; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- HEADER -->
+    <header class="bg-white shadow-sm border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-[92rem] mx-auto px-4 py-4 flex flex-col lg:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-100 text-indigo-700 w-12 h-12 rounded-xl flex items-center justify-center text-xl shadow-inner">
+                    <i class="fa-solid fa-file-circle-check"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl md:text-2xl font-black tracking-tight text-blue-950 uppercase">Kebenaran Menjalankan Penyelidikan</h1>
+                    <p class="text-xs md:text-sm text-slate-500">Rekod Kelulusan &amp; Pemantauan Tajuk Penyelidikan Diluluskan</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center items-center gap-3">
+                <!-- INFO PENGGUNA LOGIN -->
+                <div id="infoPengguna" class="hidden items-center gap-3 text-right border-r-2 border-slate-200 pr-4 mr-1">
+                    <div class="hidden sm:block">
+                        <p id="paparNama" class="text-sm font-bold text-slate-800 uppercase leading-tight">NAMA PENGGUNA</p>
+                        <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider mt-0.5">
+                            <span id="paparPeranan">PERANAN</span> • <span id="paparJabatan">JABATAN</span>
+                        </p>
+                    </div>
+                    <div class="bg-blue-100 text-blue-700 w-10 h-10 rounded-full flex items-center justify-center font-bold border border-blue-200">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                </div>
+
+                <button onclick="bukaModalTambah()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-plus-circle"></i> Rekod Baharu
+                </button>
+				<button onclick="bukaModalLaporan()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 rounded-xl font-bold shadow-md transition text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-pdf"></i> Muat Turun Laporan
+                </button>
+                <a href="paparan.html" class="bg-white text-slate-700 border border-slate-300 px-5 py-2.5 rounded-xl font-bold shadow-sm hover:bg-slate-50 transition text-sm flex items-center gap-2">
+                    <i class="fa-solid fa-house"></i> Utama
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-[92rem] mx-auto px-4 py-8 flex-grow w-full space-y-6">
+
+        <!-- BAR TAPISAN & CARIAN -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-center">
+            <div class="relative w-full md:w-2/5">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400"></i>
+                <input type="text" id="carianTeks" oninput="terapkanTapisan()" placeholder="Cari pemohon, universiti, bidang, tajuk atau no. rujukan..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+
+            <div class="flex flex-wrap gap-3 w-full md:w-auto justify-end">
+                <div class="relative flex items-center">
+    <i class="fa-regular fa-calendar absolute left-3.5 text-slate-400 pointer-events-none text-xs"></i>
+    <input type="text" id="filterTahun" list="senaraiCadanganTahun" oninput="terapkanTapisan()" placeholder="Cari tahun..." maxlength="4" inputmode="numeric" class="pl-9 pr-8 py-3 w-36 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none transition">
+    <datalist id="senaraiCadanganTahun"></datalist>
+    <button type="button" id="btnPadamTahun" onclick="kosongkanFilterTahun()" class="hidden absolute right-2.5 text-slate-400 hover:text-red-500 text-base font-bold leading-none" title="Kosongkan tahun">&times;</button>
+</div>
+                <select id="filterBidang" onchange="terapkanTapisan()" class="px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer max-w-[240px]">
+                    <option value="">Semua Bidang Pengajian</option>
+                </select>
+                <button onclick="resetTapisan()" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-rotate-left"></i> Reset
+                </button>
+                <button onclick="muatData()" class="px-4 py-3 bg-blue-50 hover:bg-blue-100 text-blue-700 rounded-xl text-sm font-bold transition flex items-center gap-2">
+                    <i class="fa-solid fa-arrows-rotate"></i> Muat Semula
+                </button>
+            </div>
+        </div>
+
+        <!-- KAD STATISTIK DINAMIK & CARTA PAI BIDANG PENGAJIAN MENGIKUT TAHUN -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- 4 KAD STATISTIK INTERAKTIF -->
+            <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div onclick="resetTapisan()" class="cursor-pointer bg-gradient-to-br from-indigo-600 to-blue-700 text-white p-6 rounded-2xl shadow-md card-hover flex flex-col justify-between relative overflow-hidden">
+                    <i class="fa-solid fa-book-open absolute -right-3 -bottom-3 text-7xl text-white/10"></i>
+                    <div class="flex justify-between items-start">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-100">Jumlah Tajuk Diluluskan</p>
+                        <span class="bg-white/20 p-2 rounded-xl"><i class="fa-solid fa-file-circle-check text-sm"></i></span>
+                    </div>
+                    <div class="mt-4">
+                        <h2 id="statJumlahTajuk" class="text-4xl font-black tracking-tight">0</h2>
+                        <p id="statLabelTapisan" class="text-[11px] text-indigo-100 font-medium mt-1">Keseluruhan tahun &amp; bidang</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-emerald-500 card-hover flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Universiti / Institusi</p>
+                        <span class="bg-emerald-50 text-emerald-600 p-2 rounded-xl"><i class="fa-solid fa-building-columns text-sm"></i></span>
+                    </div>
+                    <div class="mt-4">
+                        <h2 id="statJumlahUni" class="text-4xl font-black text-slate-900">0</h2>
+                        <p class="text-[11px] text-emerald-600 font-semibold mt-1">Institusi unik berdaftar</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-amber-500 card-hover flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Bidang Pengajian Aktif</p>
+                        <span class="bg-amber-50 text-amber-600 p-2 rounded-xl"><i class="fa-solid fa-layer-group text-sm"></i></span>
+                    </div>
+                    <div class="mt-4">
+                        <h2 id="statJumlahBidang" class="text-4xl font-black text-slate-900">0</h2>
+                        <p class="text-[11px] text-amber-600 font-semibold mt-1">Kategori bidang direkodkan</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 border-t-4 border-t-rose-500 card-hover flex flex-col justify-between">
+                    <div class="flex justify-between items-start">
+                        <p class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Tahun Direkodkan</p>
+                        <span class="bg-rose-50 text-rose-600 p-2 rounded-xl"><i class="fa-solid fa-calendar-check text-sm"></i></span>
+                    </div>
+                    <div class="mt-4">
+                        <h2 id="statJumlahTahun" class="text-4xl font-black text-slate-900">0</h2>
+                        <p id="statBidangDominan" class="text-[11px] text-rose-600 font-semibold mt-1 truncate" title="-">Dominan: -</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CARTA PAI INTERAKTIF BIDANG PENGAJIAN MENGIKUT TAHUN -->
+            <div class="lg:col-span-7 bg-white p-6 rounded-2xl shadow-sm border border-slate-200 flex flex-col card-hover">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 mb-4">
+                    <div>
+                        <h3 class="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2">
+                            <span class="bg-indigo-100 text-indigo-600 p-1.5 rounded-lg"><i class="fa-solid fa-chart-pie"></i></span>
+                            Taburan Bidang Pengajian <span id="tajukCartaTahun" class="text-indigo-600">(Semua Tahun)</span>
+                        </h3>
+                        <p class="text-[11px] text-slate-400 mt-0.5">Klik bahagian carta pai atau lagenda di sebelah untuk menapis jadual secara automatik.</p>
+                    </div>
+                    <span id="badgeBidangAktif" class="hidden text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+                        <span id="teksBidangAktif"></span>
+                        <button onclick="kosongkanFilterBidang()" class="hover:text-red-600 ml-1" title="Buang tapisan bidang">&times;</button>
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center flex-grow">
+                    <div class="md:col-span-6 relative h-64 w-full flex items-center justify-center">
+                        <canvas id="cartaPaiBidang"></canvas>
+                        <div id="infoTengahPai" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                            <span id="angkaTengahPai" class="text-3xl font-black text-slate-800">0</span>
+                            <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Rekod</span>
+                        </div>
+                    </div>
+                    <div class="md:col-span-6 max-h-64 overflow-y-auto pr-1 space-y-1.5" id="lagendaBidang">
+                        <p class="text-xs text-slate-400 italic text-center py-8">Tiada data untuk dipaparkan.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- JADUAL REKOD (TANPA LAJUR NO TELEFON) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="p-5 border-b border-slate-100 bg-slate-50/70 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2">
+                    <i class="fa-solid fa-table-list text-indigo-600"></i> Senarai Rekod Kelulusan Kebenaran Penyelidikan
+                </h3>
+                <span class="text-[11px] text-slate-500 font-medium bg-amber-50 border border-amber-200 text-amber-800 px-3 py-1 rounded-full">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> No. Telefon disembunyikan bagi tujuan keselamatan
+                </span>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse min-w-[1150px] text-xs">
+                    <thead>
+                        <tr class="bg-slate-800 text-slate-100 uppercase tracking-wider text-[11px]">
+                            <th class="p-3.5 text-center w-12">Bil</th>
+                            <th class="p-3.5 text-center w-20">Tahun</th>
+                            <th class="p-3.5 min-w-[190px]">Nama Pemohon</th>
+                            <th class="p-3.5 min-w-[180px]">Tempat Pengajian</th>
+                            <th class="p-3.5 min-w-[160px]">Bidang Pengajian</th>
+                            <th class="p-3.5 min-w-[260px]">Nama Tajuk Penyelidikan</th>
+                            <th class="p-3.5 min-w-[170px]">Pegawai Meluluskan</th>
+                            <th class="p-3.5 text-center min-w-[140px]">No. Rujukan</th>
+                            <th class="p-3.5 text-center w-28">Tarikh Diluluskan</th>
+                            <th class="p-3.5 text-center w-36">Tindakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="isiJadual" class="divide-y divide-slate-100 bg-white">
+                        <tr>
+                            <td colspan="10" class="p-10 text-center text-slate-500 font-medium">
+                                <i class="fa-solid fa-spinner fa-spin mr-2 text-indigo-600"></i> Memuat turun rekod kelulusan...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="p-4 border-t border-slate-200 bg-slate-50 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+                <span id="infoPaginasi" class="text-slate-600 font-medium">Menampilkan 0 hingga 0 daripada 0 rekod</span>
+                <div class="flex items-center gap-2">
+                    <button id="btnPrev" onclick="tukarHalaman(-1)" class="px-4 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">&larr; Sebelumnya</button>
+                    <span id="labelHalaman" class="px-3 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-800">1 / 1</span>
+                    <button id="btnNext" onclick="tukarHalaman(1)" class="px-4 py-2 bg-white border border-slate-300 rounded-lg font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed">Seterusnya &rarr;</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL TAMBAH / KEMASKINI REKOD -->
+    <div id="modalRekod" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-indigo-700 to-blue-800 p-5 text-white flex justify-between items-center">
+                <h3 id="tajukModalRekod" class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-file-signature"></i> Tambah Rekod Kelulusan Baharu
+                </h3>
+                <button onclick="tutupModalRekod()" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <form id="borangRekod" onsubmit="simpanRekod(event)" class="p-6 space-y-4 text-sm">
+                <input type="hidden" id="rekodId">
+                <input type="hidden" id="modRekod" value="TAMBAH">
+
+                <!-- BAHAGIAN PENGESAHAN KATA LALUAN (NO TELEFON) TERSEMBUNYI SEMASA MOD BARU -->
+                <div id="kotakKataLaluanEdit" class="hidden bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                    <label class="block text-xs font-bold text-amber-900 uppercase mb-1">
+                        <i class="fa-solid fa-lock mr-1"></i> Kata Laluan Pengesahan (No. Telefon Pemohon Asal) <span class="text-red-500">*</span>
+                    </label>
+                    <input type="text" id="inputKataLaluanNoTel" inputmode="numeric" placeholder="Contoh: 0121232323" class="w-full px-3.5 py-2.5 bg-white border border-amber-300 rounded-lg text-sm font-mono focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tahun Diluluskan <span class="text-red-500">*</span></label>
+                        <input type="number" id="inTahun" required min="2000" max="2100" placeholder="Contoh: 2026" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tarikh Diluluskan (DD/MM/YYYY) <span class="text-red-500">*</span></label>
+                        <input type="date" id="inTarikhPicker" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pemohon <span class="text-red-500">*</span></label>
+                        <input type="text" id="inNamaPemohon" required placeholder="NAMA PENUH PEMOHON" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Tempat Pengajian (Nama Universiti) <span class="text-red-500">*</span></label>
+                        <input type="text" id="inTempatPengajian" required placeholder="CONTOH: UNIVERSITI PENDIDIKAN SULTAN IDRIS (UPSI)" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label id="labelNoTelefon" class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Telefon Pemohon <span class="text-red-500">*</span></label>
+                        <input type="text" id="inNoTelefon" inputmode="numeric" pattern="[0-9]+" placeholder="Contoh: 0121232323" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <p class="text-[11px] text-slate-500 mt-1">Nilai 0 di hadapan dikekalkan &amp; dijadikan kata laluan kemaskini.</p>
+                    </div>
+
+                    <!-- COMBO BOX BIDANG PENGAJIAN + LAIN-LAIN -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Bidang Pengajian <span class="text-red-500">*</span></label>
+                        <select id="inBidangSelect" onchange="semakPilihanBidang()" required class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none cursor-pointer">
+                            <option value="">-- SILA PILIH BIDANG PENGAJIAN --</option>
+                            <option value="KEJURUTERAAN AWAM">KEJURUTERAAN AWAM</option>
+                            <option value="KEJURUTERAAN ELEKTIK">KEJURUTERAAN ELEKTIK</option>
+                            <option value="KEJURUTERAAN MEKANIKAL">KEJURUTERAAN MEKANIKAL</option>
+                            <option value="KEJURUTERAAN PETRO KIMIA">KEJURUTERAAN PETRO KIMIA</option>
+                            <option value="KEJURUTERAAN PERKAPALAN">KEJURUTERAAN PERKAPALAN</option>
+                            <option value="AGROTEKNOLOGI DAN BIO-INDUSTRI">AGROTEKNOLOGI DAN BIO-INDUSTRI</option>
+                            <option value="REKABENTUK DAN KOMUNIKASI VISUAL & MULTIMEDIA">REKABENTUK DAN KOMUNIKASI VISUAL &amp; MULTIMEDIA</option>
+                            <option value="PELANCONGAN DAN HOSPITALITI">PELANCONGAN DAN HOSPITALITI</option>
+                            <option value="TEKNOLOGI MAKANAN">TEKNOLOGI MAKANAN</option>
+                            <option value="PERDAGANGAN">PERDAGANGAN</option>
+                            <option value="PENGAJIAN ISLAM">PENGAJIAN ISLAM</option>
+                            <option value="PENDIDIKAN">PENDIDIKAN</option>
+                            <option value="KEJURUTERAAN MARIN">KEJURUTERAAN MARIN</option>
+                            <option value="TEKNOLOGI MAKLUMAT/KOMPUTER">TEKNOLOGI MAKLUMAT/KOMPUTER</option>
+                            <option value="KEJURUTERAAN PENYENGGARAN PESAWAT">KEJURUTERAAN PENYENGGARAN PESAWAT</option>
+                            <option value="LAIN-LAIN">LAIN-LAIN (NYATAKAN)</option>
+                        </select>
+                        <div id="bekasBidangLain" class="hidden mt-2">
+                            <input type="text" id="inBidangLain" placeholder="TULIS NAMA BIDANG PENGAJIAN" class="w-full px-3.5 py-2.5 bg-amber-50 border border-amber-300 rounded-xl uppercase focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                        </div>
+                    </div>
+
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Tajuk Penyelidikan <span class="text-red-500">*</span></label>
+                        <textarea id="inTajuk" rows="3" required placeholder="MASUKKAN TAJUK PENUH PENYELIDIKAN" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">Nama Pegawai Yang Meluluskan <span class="text-red-500">*</span></label>
+                        <input type="text" id="inPegawai" required placeholder="NAMA PEGAWAI PELULUS" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl uppercase focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Rujukan (Kelulusan) <span class="text-red-500">*</span></label>
+                        <input type="text" id="inNoRujukan" required placeholder="CONTOH: PUO/CRIE/2026/001" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl uppercase font-mono focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-4 border-t border-slate-200">
+                    <button type="button" onclick="tutupModalRekod()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition">Batal</button>
+                    <button type="submit" id="btnSimpanRekod" class="px-6 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Rekod
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL PENGESAHAN KATA LALUAN (NO TELEFON) SEBELUM BUKA BORANG KEMASKINI -->
+    <div id="modalSahkanKataLaluan" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-gradient-to-r from-amber-500 to-orange-600 p-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i class="fa-solid fa-lock"></i> Pengesahan Kemaskini Rekod
+                </h3>
+                <button onclick="tutupModalSahkan()" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <form onsubmit="prosesSahkanKataLaluan(event)" class="p-6 space-y-4 text-sm">
+                <input type="hidden" id="sahkanRekodId">
+                <p class="text-slate-600 text-xs leading-relaxed">
+                    Sila masukkan <strong>No. Telefon pemohon asal</strong> sebagai kata laluan untuk membuka paparan <strong>Kemaskini Rekod Kelulusan</strong>.
+                </p>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-1">No. Telefon (Kata Laluan) <span class="text-red-500">*</span></label>
+                    <input type="text" id="inputSahkanNoTel" required inputmode="numeric" placeholder="Contoh: 0121232323" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl font-mono focus:bg-white focus:ring-2 focus:ring-amber-500 outline-none">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="tutupModalSahkan()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition">Batal</button>
+                    <button type="submit" id="btnSahkanNoTel" class="px-5 py-2 bg-amber-500 hover:bg-amber-600 text-white rounded-xl font-bold shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-unlock-keyhole"></i> Sahkan &amp; Buka
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+	
+	<!-- MODAL MUAT TURUN LAPORAN (DINAMIK & INTERAKTIF) -->
+    <div id="modalLaporan" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden my-auto">
+            <div class="bg-gradient-to-r from-emerald-700 to-teal-800 p-5 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-file-export"></i> Jana &amp; Muat Turun Laporan
+                </h3>
+                <button onclick="tutupModalLaporan()" class="text-white/80 hover:text-white text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <div class="p-6 space-y-5 text-sm">
+                <!-- INFO SKOP DATA -->
+                <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
+                    <div>
+                        <p class="text-xs font-bold text-emerald-900 uppercase">Skop Data Laporan</p>
+                        <p id="laporanInfoSkop" class="text-xs text-emerald-700 mt-0.5">Mengikut tapisan semasa jadual</p>
+                    </div>
+                    <span class="bg-white text-emerald-800 border border-emerald-300 px-3 py-1 rounded-full text-xs font-extrabold">
+                        <span id="laporanBilRekod">0</span> Rekod
+                    </span>
+                </div>
+
+                <!-- ORIENTASI KERTAS -->
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase mb-2">Orientasi Paparan Laporan (A4)</label>
+                    <div class="grid grid-cols-2 gap-3">
+                        <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-center gap-3 hover:border-emerald-500 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                            <input type="radio" name="orientasiLaporan" value="landscape" checked class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                            <div>
+                                <p class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                    <i class="fa-solid fa-panorama text-emerald-600"></i> Landscape (Melintang)
+                                </p>
+                                <p class="text-[11px] text-slate-500">Disyorkan untuk banyak lajur</p>
+                            </div>
+                        </label>
+                        <label class="cursor-pointer border-2 border-slate-200 rounded-xl p-3 flex items-center gap-3 hover:border-emerald-500 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50">
+                            <input type="radio" name="orientasiLaporan" value="portrait" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500">
+                            <div>
+                                <p class="font-bold text-slate-800 text-xs flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-lines text-emerald-600"></i> Portrait (Menegak)
+                                </p>
+                                <p class="text-[11px] text-slate-500">Sesuai untuk lajur terhad</p>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- PILIHAN LAJUR (NO. TELEFON DIKECUALIKAN) -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">
+                            Pilih Lajur Untuk Dimasukkan <span class="text-slate-400 font-normal">(No. Telefon dikecualikan)</span>
+                        </label>
+                        <div class="flex gap-2 text-[11px]">
+                            <button type="button" onclick="pilihSemuaLajur(true)" class="text-emerald-700 hover:underline font-bold">Pilih Semua</button>
+                            <span class="text-slate-300">|</span>
+                            <button type="button" onclick="pilihSemuaLajur(false)" class="text-slate-500 hover:underline font-bold">Nyahpilih Semua</button>
+                        </div>
+                    </div>
+
+                    <div id="senaraiCheckboxLajur" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-4 rounded-xl border border-slate-200">
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="bil" checked> Bilangan (Bil)
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="tahun" checked> Tahun Diluluskan
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="namaPemohon" checked> Nama Pemohon
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="tempatPengajian" checked> Tempat Pengajian
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="bidangPengajian" checked> Bidang Pengajian
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="tajukPenyelidikan" checked> Nama Tajuk Penyelidikan
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="pegawaiMeluluskan" checked> Pegawai Meluluskan
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="noRujukan" checked> No. Rujukan
+                        </label>
+                        <label class="flex items-center gap-2.5 text-xs font-semibold text-slate-700 cursor-pointer">
+                            <input type="checkbox" class="cb-lajur w-4 h-4 rounded text-emerald-600" value="tarikhDiluluskan" checked> Tarikh Diluluskan
+                        </label>
+                    </div>
+                </div>
+
+                <!-- NOTA CETAKAN -->
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 text-[11px] text-blue-800 flex items-start gap-2">
+                    <i class="fa-solid fa-circle-info mt-0.5 text-blue-600"></i>
+                    <p>
+                        Paparan laporan akan dibuka dalam tetingkap pratonton cetakan/PDF. Nama lajur akan <strong>berulang pada setiap muka surat baharu</strong> dan setiap rekod <strong>tidak akan terpotong</strong> di antara muka surat.
+                    </p>
+                </div>
+
+                <div class="flex justify-end gap-3 pt-2 border-t border-slate-200">
+                    <button type="button" onclick="tutupModalLaporan()" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition">Batal</button>
+                    <button type="button" onclick="janaLaporanPDF()" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold shadow-md transition flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Jana &amp; Muat Turun PDF
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec';
+
+        const PERANAN_PADAM = [
+            "ADMIN",
+            "PENYELARAS PENYELIDIKAN (C-RIE)",
+            "KUPIK",
+            "PENYELARAS INOVASI (C-RIE)"
+        ];
+
+        const SENARAI_BIDANG_TETAP = [
+            "KEJURUTERAAN AWAM",
+            "KEJURUTERAAN ELEKTIK",
+            "KEJURUTERAAN MEKANIKAL",
+            "KEJURUTERAAN PETRO KIMIA",
+            "KEJURUTERAAN PERKAPALAN",
+            "AGROTEKNOLOGI DAN BIO-INDUSTRI",
+            "REKABENTUK DAN KOMUNIKASI VISUAL & MULTIMEDIA",
+            "PELANCONGAN DAN HOSPITALITI",
+            "TEKNOLOGI MAKANAN",
+            "PERDAGANGAN",
+            "PENGAJIAN ISLAM",
+            "PENDIDIKAN",
+            "KEJURUTERAAN MARIN",
+            "TEKNOLOGI MAKLUMAT/KOMPUTER",
+            "KEJURUTERAAN PENYENGGARAN PESAWAT"
+        ];
+
+        const WARNA_CARTA = [
+            "#4f46e5", "#10b981", "#f59e0b", "#ef4444", "#06b6d4",
+            "#8b5cf6", "#ec4899", "#14b8a6", "#f97316", "#6366f1",
+            "#84cc16", "#0ea5e9", "#d946ef", "#64748b", "#eab308", "#2563eb"
+        ];
+
+        const userNama = sessionStorage.getItem("namaPengguna") || "Pengguna";
+        const userPeranan = (sessionStorage.getItem("peranan") || "").trim().toUpperCase();
+        const userJabatan = sessionStorage.getItem("jabatan") || "TIADA";
+        const bolehPadam = PERANAN_PADAM.includes(userPeranan);
+
+        let senaraiAsal = [];
+        let senaraiDitapis = [];
+        let cartaPaiObj = null;
+        let halamanSemasa = 1;
+        const rekodPerHalaman = 10;
+
+        function dapatkanSingkatanJabatan(teks) {
+            if (!teks) return "-";
+            const match = String(teks).match(/\(([^)]+)\)/);
+            return match ? match[1].trim().toUpperCase() : String(teks).trim().toUpperCase();
+        }
+
+        function escapeHTML(str) {
+            return String(str ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function formatKeDDMMYYYY(isoDate) {
+            if (!isoDate || !isoDate.includes("-")) return isoDate;
+            const [y, m, d] = isoDate.split("-");
+            return `${d}/${m}/${y}`;
+        }
+
+        function formatKeISO(ddmmyyyy) {
+            if (!ddmmyyyy || !ddmmyyyy.includes("/")) return "";
+            const [d, m, y] = ddmmyyyy.split("/");
+            if (!d || !m || !y) return "";
+            return `${y.padStart(4, "0")}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+        }
+
+        // --- KAWALAN COMBO BOX BIDANG PENGAJIAN ---
+        function semakPilihanBidang() {
+            const sel = document.getElementById("inBidangSelect").value;
+            const bekas = document.getElementById("bekasBidangLain");
+            const inputLain = document.getElementById("inBidangLain");
+            if (sel === "LAIN-LAIN") {
+                bekas.classList.remove("hidden");
+                inputLain.required = true;
+                inputLain.focus();
+            } else {
+                bekas.classList.add("hidden");
+                inputLain.required = false;
+                inputLain.value = "";
+            }
+        }
+
+        function dapatkanNilaiBidang() {
+            const sel = document.getElementById("inBidangSelect").value.trim().toUpperCase();
+            if (sel === "LAIN-LAIN") {
+                return document.getElementById("inBidangLain").value.trim().toUpperCase();
+            }
+            return sel;
+        }
+
+        window.onload = () => {
+            const infoPengguna = document.getElementById("infoPengguna");
+            if (infoPengguna) {
+                infoPengguna.classList.remove("hidden");
+                infoPengguna.style.display = "flex";
+            }
+            document.getElementById("paparNama").innerText = userNama;
+            document.getElementById("paparPeranan").innerText = userPeranan || "TIADA";
+            document.getElementById("paparJabatan").innerText = dapatkanSingkatanJabatan(userJabatan);
+
+            muatData();
+        };
+
+        async function muatData() {
+            const tbody = document.getElementById("isiJadual");
+            tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-indigo-600 font-semibold"><i class="fa-solid fa-spinner fa-spin mr-2"></i> Memuat turun data...</td></tr>`;
+
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=ambilKebenaranPenyelidikan`);
+                const hasil = await res.json();
+
+                if (hasil.status === "BERJAYA") {
+                    senaraiAsal = Array.isArray(hasil.data) ? hasil.data : [];
+                    isiPilihanPenapis();
+                    terapkanTapisan();
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-red-500 font-semibold">Gagal memuat turun rekod: ${escapeHTML(hasil.mesej || "")}</td></tr>`;
+                }
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-red-500 font-semibold">Ralat sambungan ke Google Apps Script.</td></tr>`;
+            }
+        }
+
+        function isiPilihanPenapis() {
+            const datalistTahun = document.getElementById("senaraiCadanganTahun");
+            const senaraiTahun = [...new Set(senaraiAsal.map(r => String(r.tahun || "").trim()).filter(Boolean))].sort((a, b) => b.localeCompare(a));
+
+            datalistTahun.innerHTML = senaraiTahun.map(t => `<option value="${escapeHTML(t)}"></option>`).join("");
+
+            const selBidang = document.getElementById("filterBidang");
+            const nilaiBidang = selBidang.value;
+            const senaraiBidang = [...new Set(senaraiAsal.map(r => String(r.bidangPengajian || "").trim().toUpperCase()).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
+            selBidang.innerHTML = `<option value="">Semua Bidang Pengajian</option>` +
+                senaraiBidang.map(b => `<option value="${escapeHTML(b)}">${escapeHTML(b)}</option>`).join("");
+            if (senaraiBidang.includes(nilaiBidang)) selBidang.value = nilaiBidang;
+        }
+
+        function kosongkanFilterTahun() {
+            const inputTahun = document.getElementById("filterTahun");
+            inputTahun.value = "";
+            terapkanTapisan();
+            inputTahun.focus();
+        }
+
+        function resetTapisan() {
+            document.getElementById("carianTeks").value = "";
+            document.getElementById("filterTahun").value = "";
+            document.getElementById("filterBidang").value = "";
+            terapkanTapisan();
+        }
+
+        function kosongkanFilterBidang() {
+            document.getElementById("filterBidang").value = "";
+            terapkanTapisan();
+        }
+
+        function pilihBidangDariCarta(namaBidang) {
+            const sel = document.getElementById("filterBidang");
+            sel.value = (sel.value === namaBidang) ? "" : namaBidang;
+            terapkanTapisan();
+        }
+
+        function terapkanTapisan() {
+            const q = document.getElementById("carianTeks").value.trim().toUpperCase();
+            const fTahun = document.getElementById("filterTahun").value.trim();
+            const fBidang = document.getElementById("filterBidang").value.trim().toUpperCase();
+
+            // Papar/sorok butang '×' pada kotak carian tahun
+            const btnPadamTahun = document.getElementById("btnPadamTahun");
+            if (btnPadamTahun) {
+                btnPadamTahun.classList.toggle("hidden", fTahun === "");
+            }
+
+            senaraiDitapis = senaraiAsal.filter(r => {
+                const padanTahun = !fTahun || String(r.tahun || "").trim().includes(fTahun);
+                const padanBidang = !fBidang || String(r.bidangPengajian || "").trim().toUpperCase() === fBidang;
+                const teks = `${r.namaPemohon} ${r.tempatPengajian} ${r.bidangPengajian} ${r.tajukPenyelidikan} ${r.pegawaiMeluluskan} ${r.noRujukan}`.toUpperCase();
+                const padanCari = !q || teks.includes(q);
+                return padanTahun && padanBidang && padanCari;
+            });
+
+            halamanSemasa = 1;
+            kemaskiniStatistikDanCartaPai(fTahun, fBidang);
+            paparJadual();
+        }
+
+        function kemaskiniStatistikDanCartaPai(fTahun, fBidang) {
+            document.getElementById("statJumlahTajuk").innerText = senaraiDitapis.length;
+            document.getElementById("angkaTengahPai").innerText = senaraiDitapis.length;
+
+            let labelTapisan = "Keseluruhan tahun & bidang";
+            if (fTahun && fBidang) labelTapisan = `Tahun ${fTahun} • Bidang terpilih`;
+            else if (fTahun) labelTapisan = `Bagi tahun ${fTahun}`;
+            else if (fBidang) labelTapisan = `Tapisan bidang aktif`;
+            document.getElementById("statLabelTapisan").innerText = labelTapisan;
+            document.getElementById("tajukCartaTahun").innerText = fTahun ? `(${fTahun})` : "(Semua Tahun)";
+
+            const badgeAktif = document.getElementById("badgeBidangAktif");
+            if (fBidang) {
+                document.getElementById("teksBidangAktif").innerText = fBidang;
+                badgeAktif.classList.remove("hidden");
+            } else {
+                badgeAktif.classList.add("hidden");
+            }
+
+            const uniUnik = new Set(senaraiDitapis.map(r => String(r.tempatPengajian || "").trim().toUpperCase()).filter(Boolean));
+            document.getElementById("statJumlahUni").innerText = uniUnik.size;
+
+            const tahunUnik = new Set(senaraiDitapis.map(r => String(r.tahun || "").trim()).filter(Boolean));
+            document.getElementById("statJumlahTahun").innerText = tahunUnik.size;
+
+            // Kiraan bidang berdasarkan tahun & carian semasa (supaya carta pai kekal menunjukkan semua bidang tahun tersebut untuk dipilih)
+            const q = document.getElementById("carianTeks").value.trim().toUpperCase();
+            const dataUntukCarta = senaraiAsal.filter(r => {
+    const padanTahun = !fTahun || String(r.tahun || "").trim().includes(fTahun);
+    const teks = `${r.namaPemohon} ${r.tempatPengajian} ${r.bidangPengajian} ${r.tajukPenyelidikan} ${r.pegawaiMeluluskan} ${r.noRujukan}`.toUpperCase();
+    const padanCari = !q || teks.includes(q);
+    return padanTahun && padanCari;
+});
+
+            const kiraanBidang = {};
+            dataUntukCarta.forEach(r => {
+                const b = String(r.bidangPengajian || "TIDAK DINYATAKAN").trim().toUpperCase();
+                kiraanBidang[b] = (kiraanBidang[b] || 0) + 1;
+            });
+
+            const susunan = Object.entries(kiraanBidang).sort((a, b) => b[1] - a[1]);
+            const labelBidang = susunan.map(item => item[0]);
+            const nilaiBidang = susunan.map(item => item[1]);
+            const warnaPaparan = labelBidang.map((_, idx) => WARNA_CARTA[idx % WARNA_CARTA.length]);
+
+            document.getElementById("statJumlahBidang").innerText = labelBidang.length;
+            const dominanEl = document.getElementById("statBidangDominan");
+            if (susunan.length > 0) {
+                dominanEl.innerText = `Dominan: ${susunan[0][0]}`;
+                dominanEl.title = `Bidang dominan: ${susunan[0][0]} (${susunan[0][1]} rekod)`;
+            } else {
+                dominanEl.innerText = "Dominan: -";
+                dominanEl.title = "-";
+            }
+
+            // Papar Lagenda Interaktif
+            const lagenda = document.getElementById("lagendaBidang");
+            const jumlahSemuaCarta = dataUntukCarta.length || 1;
+            if (susunan.length === 0) {
+                lagenda.innerHTML = `<p class="text-xs text-slate-400 italic text-center py-8">Tiada data bidang untuk tahun ini.</p>`;
+            } else {
+                lagenda.innerHTML = susunan.map(([nama, bil], idx) => {
+                    const peratus = ((bil / jumlahSemuaCarta) * 100).toFixed(1);
+                    const warna = warnaPaparan[idx];
+                    const aktifClass = (fBidang === nama) ? "bg-indigo-50 badge-aktif" : "bg-slate-50 hover:bg-slate-100";
+                    return `
+                        <button type="button" onclick="pilihBidangDariCarta('${escapeHTML(nama)}')" class="w-full text-left px-3 py-2 rounded-xl transition flex items-center justify-between gap-2 ${aktifClass}">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${warna}"></span>
+                                <span class="text-[11px] font-bold text-slate-700 truncate" title="${escapeHTML(nama)}">${escapeHTML(nama)}</span>
+                            </div>
+                            <span class="text-[11px] font-extrabold text-slate-800 shrink-0">${bil} <span class="font-medium text-slate-400">(${peratus}%)</span></span>
+                        </button>
+                    `;
+                }).join("");
+            }
+
+            if (cartaPaiObj) cartaPaiObj.destroy();
+
+            cartaPaiObj = new Chart(document.getElementById("cartaPaiBidang"), {
+                type: "doughnut",
+                data: {
+                    labels: labelBidang,
+                    datasets: [{
+                        data: nilaiBidang,
+                        backgroundColor: warnaPaparan,
+                        borderWidth: 2,
+                        borderColor: "#ffffff",
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: "62%",
+                    onClick: (evt, elems) => {
+                        if (elems.length > 0) {
+                            const indeks = elems[0].index;
+                            pilihBidangDariCarta(labelBidang[indeks]);
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: ctx => {
+                                    const peratus = ((ctx.parsed / jumlahSemuaCarta) * 100).toFixed(1);
+                                    return ` ${ctx.parsed} rekod (${peratus}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        function paparJadual() {
+            const tbody = document.getElementById("isiJadual");
+            const total = senaraiDitapis.length;
+            const totalHalaman = Math.ceil(total / rekodPerHalaman) || 1;
+            if (halamanSemasa > totalHalaman) halamanSemasa = totalHalaman;
+
+            if (total === 0) {
+                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-400 italic">Tiada rekod kelulusan dijumpai.</td></tr>`;
+                document.getElementById("infoPaginasi").innerText = "Menampilkan 0 hingga 0 daripada 0 rekod";
+                document.getElementById("labelHalaman").innerText = "1 / 1";
+                document.getElementById("btnPrev").disabled = true;
+                document.getElementById("btnNext").disabled = true;
+                return;
+            }
+
+            const mula = (halamanSemasa - 1) * rekodPerHalaman;
+            const potong = senaraiDitapis.slice(mula, mula + rekodPerHalaman);
+
+            tbody.innerHTML = potong.map((r, i) => {
+                const butangPadam = bolehPadam
+                    ? `<button onclick="padamRekod('${escapeHTML(r.id)}', '${escapeHTML(r.namaPemohon)}')" class="bg-red-50 hover:bg-red-600 text-red-600 hover:text-white border border-red-200 px-2.5 py-1.5 rounded-lg font-bold transition text-[11px] inline-flex items-center gap-1" title="Padam Rekod">
+                            <i class="fa-solid fa-trash-can"></i> Padam
+                       </button>`
+                    : "";
+
+                return `
+                    <tr class="hover:bg-indigo-50/40 transition">
+                        <td class="p-3.5 text-center font-bold text-slate-400 align-top">${mula + i + 1}</td>
+                        <td class="p-3.5 text-center align-top">
+                            <span class="inline-block bg-indigo-50 text-indigo-700 border border-indigo-200 px-2.5 py-1 rounded-lg font-bold">${escapeHTML(r.tahun)}</span>
+                        </td>
+                        <td class="p-3.5 font-bold text-slate-800 uppercase align-top">${escapeHTML(r.namaPemohon)}</td>
+                        <td class="p-3.5 text-slate-700 uppercase align-top">${escapeHTML(r.tempatPengajian)}</td>
+                        <td class="p-3.5 text-slate-700 uppercase align-top">${escapeHTML(r.bidangPengajian)}</td>
+                        <td class="p-3.5 font-semibold text-slate-800 uppercase align-top leading-relaxed">${escapeHTML(r.tajukPenyelidikan)}</td>
+                        <td class="p-3.5 text-slate-700 uppercase align-top">${escapeHTML(r.pegawaiMeluluskan)}</td>
+                        <td class="p-3.5 text-center align-top">
+                            <span class="font-mono text-[11px] bg-blue-50 text-blue-700 border border-blue-200 px-2 py-1 rounded-md inline-block">${escapeHTML(r.noRujukan)}</span>
+                        </td>
+                        <td class="p-3.5 text-center font-semibold text-slate-700 align-top whitespace-nowrap">${escapeHTML(r.tarikhDiluluskan)}</td>
+                        <td class="p-3.5 text-center align-top">
+                            <div class="flex flex-col sm:flex-row justify-center gap-1.5">
+                                <button onclick="bukaModalKemaskini('${escapeHTML(r.id)}')" class="bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white border border-amber-200 px-2.5 py-1.5 rounded-lg font-bold transition text-[11px] inline-flex items-center gap-1" title="Kemaskini Rekod">
+                                    <i class="fa-solid fa-pen-to-square"></i> Kemaskini
+                                </button>
+                                ${butangPadam}
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            const hingga = Math.min(mula + rekodPerHalaman, total);
+            document.getElementById("infoPaginasi").innerText = `Menampilkan ${mula + 1} hingga ${hingga} daripada ${total} rekod`;
+            document.getElementById("labelHalaman").innerText = `${halamanSemasa} / ${totalHalaman}`;
+            document.getElementById("btnPrev").disabled = halamanSemasa === 1;
+            document.getElementById("btnNext").disabled = halamanSemasa === totalHalaman;
+        }
+
+        function tukarHalaman(arah) {
+            halamanSemasa += arah;
+            paparJadual();
+        }
+
+        // --- MODAL TAMBAH ---
+        function bukaModalTambah() {
+            document.getElementById("borangRekod").reset();
+            document.getElementById("modRekod").value = "TAMBAH";
+            document.getElementById("rekodId").value = "";
+            document.getElementById("tajukModalRekod").innerHTML = `<i class="fa-solid fa-file-signature"></i> Tambah Rekod Kelulusan Baharu`;
+            document.getElementById("kotakKataLaluanEdit").classList.add("hidden");
+            document.getElementById("inputKataLaluanNoTel").required = false;
+            document.getElementById("inNoTelefon").required = true;
+            document.getElementById("labelNoTelefon").innerHTML = `No. Telefon Pemohon <span class="text-red-500">*</span>`;
+            document.getElementById("bekasBidangLain").classList.add("hidden");
+            document.getElementById("inBidangLain").required = false;
+            document.getElementById("inTahun").value = new Date().getFullYear();
+            document.getElementById("modalRekod").classList.remove("hidden");
+        }
+
+        let kataLaluanSemasa = "";
+
+        // --- LANGKAH 1: BUKA MODAL PENGESAHAN KATA LALUAN ---
+        function bukaModalKemaskini(id) {
+            const r = senaraiAsal.find(item => item.id === id);
+            if (!r) return;
+
+            document.getElementById("sahkanRekodId").value = r.id;
+            document.getElementById("inputSahkanNoTel").value = "";
+            document.getElementById("modalSahkanKataLaluan").classList.remove("hidden");
+            setTimeout(() => document.getElementById("inputSahkanNoTel").focus(), 100);
+        }
+
+        function tutupModalSahkan() {
+            document.getElementById("modalSahkanKataLaluan").classList.add("hidden");
+        }
+
+        // --- LANGKAH 2: SEMAK KATA LALUAN DI PELAYAN SEBELUM BUKA BORANG ---
+        async function prosesSahkanKataLaluan(e) {
+            e.preventDefault();
+            const id = document.getElementById("sahkanRekodId").value.trim();
+            const noTelInput = document.getElementById("inputSahkanNoTel").value.trim();
+            const btn = document.getElementById("btnSahkanNoTel");
+            const teksAsal = btn.innerHTML;
+
+            if (!id || !noTelInput) return;
+
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyemak...`;
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "sahkanNoTelKebenaranPenyelidikan",
+                        id: id,
+                        kataLaluanNoTel: noTelInput
+                    })
+                });
+                const hasil = await res.json();
+
+                if (hasil.status === "BERJAYA") {
+                    kataLaluanSemasa = noTelInput;
+                    tutupModalSahkan();
+                    paparBorangKemaskini(id, noTelInput);
+                } else {
+                    alert("❌ " + (hasil.mesej || "No. Telefon tidak sepadan dengan rekod asal."));
+                }
+            } catch (err) {
+                alert("⚠️ Ralat rangkaian semasa mengesahkan kata laluan.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = teksAsal;
+            }
+        }
+
+        // --- LANGKAH 3: BUKA BORANG KEMASKINI REKOD KELULUSAN ---
+        function paparBorangKemaskini(id, noTelDisahkan) {
+            const r = senaraiAsal.find(item => item.id === id);
+            if (!r) return;
+
+            document.getElementById("borangRekod").reset();
+            document.getElementById("modRekod").value = "KEMASKINI";
+            document.getElementById("rekodId").value = r.id;
+            document.getElementById("tajukModalRekod").innerHTML = `<i class="fa-solid fa-pen-to-square"></i> Kemaskini Rekod Kelulusan`;
+
+            document.getElementById("kotakKataLaluanEdit").classList.add("hidden");
+            document.getElementById("inputKataLaluanNoTel").value = noTelDisahkan;
+            document.getElementById("inputKataLaluanNoTel").required = false;
+
+            document.getElementById("inTahun").value = r.tahun || "";
+            document.getElementById("inNamaPemohon").value = r.namaPemohon || "";
+            document.getElementById("inTempatPengajian").value = r.tempatPengajian || "";
+            document.getElementById("inNoTelefon").value = noTelDisahkan;
+            document.getElementById("inNoTelefon").required = false;
+            document.getElementById("labelNoTelefon").innerHTML = `No. Telefon Pemohon <span class="text-slate-400 font-normal">(Boleh dikemaskini jika berubah)</span>`;
+
+            // Tetapkan nilai Combo Box Bidang Pengajian
+            const bidangAsal = String(r.bidangPengajian || "").trim().toUpperCase();
+            if (SENARAI_BIDANG_TETAP.includes(bidangAsal)) {
+                document.getElementById("inBidangSelect").value = bidangAsal;
+                document.getElementById("bekasBidangLain").classList.add("hidden");
+                document.getElementById("inBidangLain").required = false;
+                document.getElementById("inBidangLain").value = "";
+            } else if (bidangAsal !== "") {
+                document.getElementById("inBidangSelect").value = "LAIN-LAIN";
+                document.getElementById("bekasBidangLain").classList.remove("hidden");
+                document.getElementById("inBidangLain").required = true;
+                document.getElementById("inBidangLain").value = bidangAsal;
+            } else {
+                document.getElementById("inBidangSelect").value = "";
+                document.getElementById("bekasBidangLain").classList.add("hidden");
+                document.getElementById("inBidangLain").required = false;
+            }
+
+            document.getElementById("inTajuk").value = r.tajukPenyelidikan || "";
+            document.getElementById("inPegawai").value = r.pegawaiMeluluskan || "";
+            document.getElementById("inNoRujukan").value = r.noRujukan || "";
+            document.getElementById("inTarikhPicker").value = formatKeISO(r.tarikhDiluluskan);
+
+            document.getElementById("modalRekod").classList.remove("hidden");
+        }
+
+        function tutupModalRekod() {
+            document.getElementById("modalRekod").classList.add("hidden");
+        }
+
+        async function simpanRekod(e) {
+            e.preventDefault();
+            const bidangDipilih = dapatkanNilaiBidang();
+            if (!bidangDipilih) {
+                alert("⚠️ Sila pilih atau nyatakan Bidang Pengajian.");
+                return;
+            }
+
+            const btn = document.getElementById("btnSimpanRekod");
+            const teksAsal = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
+
+            const mod = document.getElementById("modRekod").value;
+            const tarikhFormatted = formatKeDDMMYYYY(document.getElementById("inTarikhPicker").value);
+
+            const payload = mod === "TAMBAH"
+                ? {
+                    action: "tambahKebenaranPenyelidikan",
+                    tahun: document.getElementById("inTahun").value.trim(),
+                    namaPemohon: document.getElementById("inNamaPemohon").value.trim(),
+                    tempatPengajian: document.getElementById("inTempatPengajian").value.trim(),
+                    noTelefon: document.getElementById("inNoTelefon").value.trim(),
+                    bidangPengajian: bidangDipilih,
+                    tajukPenyelidikan: document.getElementById("inTajuk").value.trim(),
+                    pegawaiMeluluskan: document.getElementById("inPegawai").value.trim(),
+                    noRujukan: document.getElementById("inNoRujukan").value.trim(),
+                    tarikhDiluluskan: tarikhFormatted
+                }
+                : {
+                    action: "kemaskiniKebenaranPenyelidikan",
+                    id: document.getElementById("rekodId").value.trim(),
+                    kataLaluanNoTel: document.getElementById("inputKataLaluanNoTel").value.trim(),
+                    noTelefonBaru: document.getElementById("inNoTelefon").value.trim(),
+                    tahun: document.getElementById("inTahun").value.trim(),
+                    namaPemohon: document.getElementById("inNamaPemohon").value.trim(),
+                    tempatPengajian: document.getElementById("inTempatPengajian").value.trim(),
+                    bidangPengajian: bidangDipilih,
+                    tajukPenyelidikan: document.getElementById("inTajuk").value.trim(),
+                    pegawaiMeluluskan: document.getElementById("inPegawai").value.trim(),
+                    noRujukan: document.getElementById("inNoRujukan").value.trim(),
+                    tarikhDiluluskan: tarikhFormatted
+                };
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                const hasil = await res.json();
+
+                if (hasil.status === "BERJAYA") {
+                    alert("✅ " + hasil.mesej);
+                    tutupModalRekod();
+                    muatData();
+                } else {
+                    alert("❌ " + (hasil.mesej || "Operasi gagal."));
+                }
+            } catch (err) {
+                alert("⚠️ Ralat rangkaian semasa berhubung dengan pelayan.");
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = teksAsal;
+            }
+        }
+
+        // --- PADAM REKOD (HANYA PERANAN DIBENARKAN) ---
+        async function padamRekod(id, namaPemohon) {
+            if (!bolehPadam) {
+                alert("Akses ditolak! Anda tidak mempunyai kebenaran untuk memadam rekod.");
+                return;
+            }
+
+            if (!confirm(`Adakah anda pasti mahu memadam rekod bagi "${namaPemohon}" secara kekal?`)) {
+                return;
+            }
+
+            try {
+                const res = await fetch(SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify({
+                        action: "padamKebenaranPenyelidikan",
+                        id: id,
+                        peranan: userPeranan
+                    })
+                });
+                const hasil = await res.json();
+
+                if (hasil.status === "BERJAYA") {
+                    alert("✅ Rekod berjaya dipadam.");
+                    muatData();
+                } else {
+                    alert("❌ " + (hasil.mesej || "Gagal memadam rekod."));
+                }
+            } catch (err) {
+                alert("⚠️ Ralat rangkaian semasa memadam rekod.");
+            }
+        }
+		
+		// ==========================================
+        // MODUL JANA & MUAT TURUN LAPORAN (PDF / CETAK)
+        // ==========================================
+        const DEFINISI_LAJUR_LAPORAN = {
+            bil: { label: "Bil", align: "center", width: "4%" },
+            tahun: { label: "Tahun", align: "center", width: "6%" },
+            namaPemohon: { label: "Nama Pemohon", align: "left", width: "14%" },
+            tempatPengajian: { label: "Tempat Pengajian", align: "left", width: "13%" },
+            bidangPengajian: { label: "Bidang Pengajian", align: "left", width: "12%" },
+            tajukPenyelidikan: { label: "Nama Tajuk Penyelidikan", align: "left", width: "22%" },
+            pegawaiMeluluskan: { label: "Pegawai Meluluskan", align: "left", width: "12%" },
+            noRujukan: { label: "No. Rujukan", align: "center", width: "9%" },
+            tarikhDiluluskan: { label: "Tarikh Diluluskan", align: "center", width: "8%" }
+        };
+
+        function bukaModalLaporan() {
+            const fTahun = document.getElementById("filterTahun").value.trim();
+            const fBidang = document.getElementById("filterBidang").value.trim();
+            const q = document.getElementById("carianTeks").value.trim();
+
+            let teksSkop = "Semua tahun, bidang & rekod";
+            const bahagian = [];
+            if (fTahun) bahagian.push(`Tahun: ${fTahun}`);
+            if (fBidang) bahagian.push(`Bidang: ${fBidang}`);
+            if (q) bahagian.push(`Carian: "${q}"`);
+            if (bahagian.length > 0) teksSkop = bahagian.join(" | ");
+
+            document.getElementById("laporanInfoSkop").innerText = teksSkop;
+            document.getElementById("laporanBilRekod").innerText = senaraiDitapis.length;
+            document.getElementById("modalLaporan").classList.remove("hidden");
+        }
+
+        function tutupModalLaporan() {
+            document.getElementById("modalLaporan").classList.add("hidden");
+        }
+
+        function pilihSemuaLajur(status) {
+            document.querySelectorAll(".cb-lajur").forEach(cb => cb.checked = status);
+        }
+
+        function janaLaporanPDF() {
+            if (senaraiDitapis.length === 0) {
+                alert("⚠️ Tiada rekod untuk dijana ke dalam laporan.");
+                return;
+            }
+
+            const lajurDipilih = Array.from(document.querySelectorAll(".cb-lajur:checked"))
+                .map(cb => cb.value)
+                .filter(k => DEFINISI_LAJUR_LAPORAN[k]); // Pastikan NO TELEFON tidak pernah boleh masuk
+
+            if (lajurDipilih.length === 0) {
+                alert("⚠️ Sila pilih sekurang-kurangnya satu lajur untuk laporan.");
+                return;
+            }
+
+            const orientasi = document.querySelector('input[name="orientasiLaporan"]:checked')?.value || "landscape";
+            const fTahun = document.getElementById("filterTahun").value.trim() || "Semua Tahun";
+            const fBidang = document.getElementById("filterBidang").value.trim() || "Semua Bidang";
+            const tarikhJana = new Date().toLocaleString("ms-MY", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit"
+            });
+
+            // Bina header jadual
+            const theadHTML = lajurDipilih.map(k => {
+                const def = DEFINISI_LAJUR_LAPORAN[k];
+                return `<th style="text-align:${def.align};">${escapeHTML(def.label)}</th>`;
+            }).join("");
+
+            // Bina baris rekod (tiada NO TELEFON)
+            const tbodyHTML = senaraiDitapis.map((r, idx) => {
+                const selHTML = lajurDipilih.map(k => {
+                    const def = DEFINISI_LAJUR_LAPORAN[k];
+                    let nilai = "";
+                    if (k === "bil") nilai = idx + 1;
+                    else nilai = r[k] || "-";
+                    const gayaExtra = (k === "noRujukan") ? "font-family:monospace; font-size:9px;" : "";
+                    const gayaTebal = (k === "namaPemohon" || k === "tajukPenyelidikan") ? "font-weight:600;" : "";
+                    return `<td style="text-align:${def.align}; ${gayaExtra} ${gayaTebal}">${escapeHTML(nilai)}</td>`;
+                }).join("");
+                return `<tr>${selHTML}</tr>`;
+            }).join("");
+
+            const win = window.open("", "_blank");
+            if (!win) {
+                alert("⚠️ Sila benarkan popup (Allow Pop-ups) pada pelayar untuk menjana laporan PDF.");
+                return;
+            }
+
+            const htmlLaporan = `<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <title>Laporan Kebenaran Menjalankan Penyelidikan - C-RIE</title>
+    <style>
+        @page {
+            size: A4 ${orientasi};
+            margin: 12mm 10mm 14mm 10mm;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, Helvetica, sans-serif;
+            color: #0f172a;
+            margin: 0;
+            padding: 0;
+            font-size: ${orientasi === 'landscape' ? '10px' : '9px'};
+            line-height: 1.35;
+        }
+        .bar-tindakan {
+            background: #0f172a;
+            color: #fff;
+            padding: 10px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .bar-tindakan button {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .bar-tindakan button.tutup {
+            background: #475569;
+            margin-left: 8px;
+        }
+        .kandungan {
+            padding: 12px;
+        }
+        .kepala-laporan {
+            border-bottom: 2.5px solid #1e3a8a;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+        .kepala-laporan h1 {
+            margin: 0;
+            font-size: 15px;
+            color: #1e3a8a;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+        .kepala-laporan p {
+            margin: 2px 0 0 0;
+            font-size: 10px;
+            color: #475569;
+        }
+        .meta-info {
+            text-align: right;
+            font-size: 9px;
+            color: #334155;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: auto;
+        }
+        /* Ulang nama lajur pada setiap muka surat baharu */
+        thead {
+            display: table-header-group;
+        }
+        tfoot {
+            display: table-footer-group;
+        }
+        /* Elakkan rekod terpotong di antara muka surat */
+        tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        th {
+            background-color: #1e3a8a !important;
+            color: #ffffff !important;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: ${orientasi === 'landscape' ? '9px' : '8px'};
+            padding: 7px 6px;
+            border: 1px solid #1e3a8a;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        td {
+            padding: 6px 6px;
+            border: 1px solid #cbd5e1;
+            vertical-align: top;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+        tbody tr:nth-child(even) {
+            background-color: #f8fafc !important;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+        .footer-laporan {
+            margin-top: 12px;
+            font-size: 9px;
+            color: #64748b;
+            display: flex;
+            justify-content: space-between;
+            border-top: 1px solid #cbd5e1;
+            padding-top: 6px;
+        }
+        @media print {
+            .bar-tindakan { display: none !important; }
+            .kandungan { padding: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bar-tindakan">
+        <div><strong>Pratonton Laporan (${orientasi.toUpperCase()})</strong> &bull; ${senaraiDitapis.length} Rekod</div>
+        <div>
+            <button onclick="window.print()">Cetak / Simpan PDF</button>
+            <button class="tutup" onclick="window.close()">Tutup</button>
+        </div>
+    </div>
+
+    <div class="kandungan">
+        <div class="kepala-laporan">
+            <div>
+                <h1>Laporan Kebenaran Menjalankan Penyelidikan</h1>
+                <p>Centre of Research &amp; Innovation Excellence (C-RIE) &bull; Politeknik Ungku Omar</p>
+            </div>
+            <div class="meta-info">
+                <div><strong>Tahun:</strong> ${escapeHTML(fTahun)}</div>
+                <div><strong>Bidang:</strong> ${escapeHTML(fBidang)}</div>
+                <div><strong>Dijana:</strong> ${escapeHTML(tarikhJana)}</div>
+            </div>
+        </div>
+
+        <table>
+            <thead>
+                <tr>${theadHTML}</tr>
+            </thead>
+            <tbody>
+                ${tbodyHTML}
+            </tbody>
+        </table>
+
+        <div class="footer-laporan">
+            <span>Jumlah Keseluruhan Rekod: <strong>${senaraiDitapis.length}</strong></span>
+            <span>* No. Telefon pemohon dikecualikan daripada laporan bagi tujuan keselamatan data.</span>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            setTimeout(function() { window.print(); }, 400);
+        };
+    <\/script>
+</body>
+</html>`;
+
+            win.document.open();
+            win.document.write(htmlLaporan);
+            win.document.close();
+            tutupModalLaporan();
+        }
+    </script>
+</body>
+</html>

@@ -9,12 +9,12 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
         body { font-family: 'Inter', sans-serif; }
         
-        /* Animasi Latar Belakang Hero */
+        /* Latar Belakang Hero Profesional */
         .bg-hero {
-            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
         }
 
         /* Animasi Kilauan Halus untuk Kad Aduan & Cadangan */
@@ -31,422 +31,538 @@
             border: 2px solid #2563eb;
             animation: pulseRing 2.2s infinite;
         }
+
+        /* Scrollbar halus untuk sidebar */
+        .custom-scroll::-webkit-scrollbar { width: 5px; }
+        .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.7); }
+
+        /* Transisi Sidebar Desktop */
+        #sidebarModul {
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        #kandunganUtama {
+            transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
     </style>
 </head>
-<body class="bg-slate-50 flex flex-col min-h-screen">
+<body class="bg-slate-50 text-slate-800 flex flex-col min-h-screen overflow-x-hidden">
 
-<nav class="bg-white shadow-md sticky top-0 z-50">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-b-4 border-yellow-400">
-        <div class="flex justify-between h-20 items-center">
-            
-            <div class="flex-shrink-0 flex items-center gap-3">
-                <div class="bg-blue-900 text-white w-12 h-12 flex items-center justify-center rounded-xl font-black text-xl shadow-inner">
-                    <i class="fa-solid fa-atom"></i>
-                </div>
-                <span class="font-black text-xl sm:text-2xl tracking-widest text-blue-950 uppercase">DASHBOARD C-RIE</span>
+<!-- ========================================== -->
+<!-- BACKDROP SIDEBAR (TELEFON / TABLET SAHAJA) -->
+<!-- ========================================== -->
+<div id="sidebarBackdrop" onclick="tutupSidebarMobile()" class="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px] z-[55] hidden lg:hidden transition-opacity"></div>
+
+<!-- ========================================== -->
+<!-- SIDEBAR KIRI MODUL (BOLEH ON / OFF)        -->
+<!-- ========================================== -->
+<aside id="sidebarModul" class="fixed top-0 left-0 h-full w-72 bg-slate-900 text-slate-100 z-[60] shadow-2xl flex flex-col transform -translate-x-full">
+    
+    <!-- Header Sidebar & Logo -->
+    <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-2 bg-slate-950/60">
+        <div class="flex items-center gap-2.5 min-w-0">
+            <div class="bg-white rounded-lg px-2 py-1 shadow-sm flex-shrink-0">
+                <img src="Logo/Poli_Logo.png" alt="Logo PUO" class="h-6 w-auto object-contain">
             </div>
-            
-            <div class="flex items-center space-x-2 md:space-x-5"> 
+            <div class="min-w-0">
+                <p class="text-xs font-black tracking-wider text-white uppercase truncate">C-RIE PUO</p>
+                <p class="text-[10px] text-yellow-400 font-semibold truncate">Menu Navigasi Modul</p>
+            </div>
+        </div>
+        <button type="button" onclick="togolSidebar()" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-red-600 text-slate-300 hover:text-white flex items-center justify-center transition focus:outline-none" title="Tutup Panel Modul">
+            <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+    </div>
+
+    <!-- Carian Pantas Modul Dalam Sidebar -->
+    <div class="p-3 border-b border-slate-800">
+        <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+            <input type="text" id="cariModulSidebar" oninput="tapisSidebarModul(this.value)" placeholder="Cari modul pantas..." class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-400 rounded-lg pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-yellow-400">
+        </div>
+    </div>
+
+    <!-- Senarai Pautan Modul Mengikut Kategori -->
+    <nav id="senaraiNavSidebar" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-4 text-xs">
+        
+        <!-- Kategori 1 -->
+        <div class="sidebar-group">
+            <p class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Utama &amp; KPI</p>
+            <div class="space-y-1">
+                <a href="utama.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-chart-line w-4 text-center text-blue-400"></i><span class="truncate">Statistik</span></a>
+                <a href="e-daftar.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-file-signature w-4 text-center text-teal-400"></i><span class="truncate">E-Daftar Penyelidikan / Inovasi</span></a>
+                <a href="dashboard-kpi.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-lightbulb w-4 text-center text-orange-400"></i><span class="truncate">KPI Inovasi</span></a>
+                <a href="dashboard-penyelidikan.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-chart-column w-4 text-center text-violet-400"></i><span class="truncate">KPI Penerbitan (Jurnal)</span></a>
+                <a href="dashboard.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-award w-4 text-center text-pink-400"></i><span class="truncate">Pencapaian Inovasi</span></a>
+            </div>
+        </div>
+
+        <!-- Kategori 2 -->
+        <div class="sidebar-group">
+            <p class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Penerbitan &amp; Penyelidikan</p>
+            <div class="space-y-1">
+                <a href="penerbitan.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-book-journal-whills w-4 text-center text-yellow-400"></i><span class="truncate">Penerbitan</span></a>
+                <a href="pencapaian_pelajar.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-graduation-cap w-4 text-center text-indigo-400"></i><span class="truncate">Projek Pelajar</span></a>
+                <a href="kebenaran-penyelidikan.html" data-module-title="Kebenaran Menjalankan Penyelidikan" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-file-circle-check w-4 text-center text-indigo-300"></i><span class="truncate">Kebenaran Penyelidikan</span></a>
+                <a href="geran.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-hand-holding-dollar w-4 text-center text-sky-400"></i><span class="truncate">Geran</span></a>
+                <a href="komersilan.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-money-bill-trend-up w-4 text-center text-lime-400"></i><span class="truncate">Komersialan</span></a>
+                <a href="harta-intelek.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-shield-halved w-4 text-center text-fuchsia-400"></i><span class="truncate">Harta Intelek</span></a>
+            </div>
+        </div>
+
+        <!-- Kategori 3 -->
+        <div class="sidebar-group">
+            <p class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Program &amp; Hebahan</p>
+            <div class="space-y-1">
+                <a href="senarai-pertandingan.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-trophy w-4 text-center text-purple-400"></i><span class="truncate">Hebahan Pertandingan</span></a>
+                <a href="info-seminar.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-users-viewfinder w-4 text-center text-cyan-400"></i><span class="truncate">Hebahan Seminar</span></a>
+                <a href="menu utama.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-globe w-4 text-center text-teal-400"></i><span class="truncate">IEEP</span></a>
+                <a href="kik.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-people-group w-4 text-center text-amber-400"></i><span class="truncate">KIK</span></a>
+                <a href="pameran-inovasi.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-display w-4 text-center text-rose-400"></i><span class="truncate">Pameran Inovasi</span></a>
+                <a href="aktiviti.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-calendar-days w-4 text-center text-rose-300"></i><span class="truncate">Aktiviti-Aktiviti C-RIE</span></a>
+            </div>
+        </div>
+
+        <!-- Kategori 4 -->
+        <div class="sidebar-group">
+            <p class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-slate-400">Pengurusan &amp; Sokongan</p>
+            <div class="space-y-1">
+                <a href="permohonan_memo.html" data-module-title="Permohonan No. Rujukan" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-envelope-open-text w-4 text-center text-blue-300"></i><span class="truncate">Permohonan No. Rujukan</span></a>
+                <a href="pengurusan-data.html" id="btnPengurusanSidebar" class="hidden sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg bg-red-600/20 text-red-300 hover:bg-red-600 hover:text-white transition"><i class="fa-solid fa-unlock-keyhole w-4 text-center"></i><span class="truncate font-bold">Pengurusan (Khas)</span></a>
+                <a href="#modalSenaraiPenyelaras" data-open-modal="senaraiPenyelaras" data-module-title="Senarai Penyelaras" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-address-book w-4 text-center text-indigo-400"></i><span class="truncate">Senarai Penyelaras</span></a>
+                <a href="tempahan.html" class="sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-scroll w-4 text-center text-emerald-400"></i><span class="truncate">Tempahan Stand Banting</span></a>
+                <a href="aduan.html" data-module-title="Aduan & Cadangan" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-comments w-4 text-center text-sky-300"></i><span class="truncate">Aduan &amp; Cadangan</span></a>
+                <a href="carta-organisasi.html" class="sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-sitemap w-4 text-center text-amber-300"></i><span class="truncate">Carta Organisasi</span></a>
+                <a href="manual.html" class="login-required sidebar-link flex items-center gap-2.5 px-2.5 py-2 rounded-lg hover:bg-blue-600/20 hover:text-yellow-300 transition"><i class="fa-solid fa-book-open-reader w-4 text-center text-slate-300"></i><span class="truncate">Manual Pengguna</span></a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Footer Sidebar -->
+    <div class="p-3 border-t border-slate-800 bg-slate-950/60 text-[10px] text-slate-400 text-center">
+        Portal Rasmi C-RIE &bull; PUO &copy; 2026
+    </div>
+</aside>
+
+<!-- ========================================== -->
+<!-- KANDUNGAN UTAMA (BERANJAK BILA SIDEBAR ON) -->
+<!-- ========================================== -->
+<div id="kandunganUtama" class="flex-1 flex flex-col min-h-screen w-full">
+
+    <!-- NAVBAR ATAS -->
+    <nav class="bg-white/95 backdrop-blur shadow-sm sticky top-0 z-50 border-b-4 border-yellow-400">
+        <div class="max-w-[92rem] mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 sm:h-20 items-center gap-2">
                 
-                <a href="tentang-crie.html" class="text-blue-700 hover:text-blue-900 font-bold px-2 py-2 rounded-md text-sm md:text-base transition-colors flex items-center gap-2">
-                    <i class="fa-solid fa-circle-info"></i> <span class="hidden sm:inline">TENTANG C-RIE</span>
-                </a>
-                
-                <div id="infoPengguna" class="hidden items-center gap-3 text-right border-l-2 border-gray-200 pl-4">
-                    <div class="hidden sm:block">
-                        <p id="paparNama" class="text-sm font-bold text-gray-800 uppercase">NAMA PENGGUNA</p>
-                        <p class="text-xs text-blue-600 font-semibold uppercase tracking-wider">
-                            <span id="paparPeranan">PERANAN</span> • <span id="paparJabatan">JABATAN</span>
-                        </p>
-                    </div>
-                    <div class="bg-blue-100 text-blue-700 w-10 h-10 rounded-full flex items-center justify-center font-bold border border-blue-200">
-                        <i class="fa-solid fa-user"></i>
-                    </div>
+                <!-- Kiri: Butang Togol Sidebar + Logo Rasmi + Tajuk -->
+                <div class="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
+                    <button type="button" id="btnTogolSidebar" onclick="togolSidebar()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-blue-900 text-slate-700 hover:text-white border border-slate-200 flex items-center justify-center transition-all shadow-sm flex-shrink-0 focus:outline-none" title="Buka / Tutup Menu Modul (ON/OFF)">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+
+                    <a href="paparan.html" class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                        <div class="hidden sm:flex bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 shadow-sm items-center flex-shrink-0">
+                            <img src="Logo/Poli_Logo.png" alt="Logo Politeknik Ungku Omar" class="h-8 md:h-9 w-auto object-contain">
+                        </div>
+                        <div class="min-w-0 border-l-0 sm:border-l-2 sm:border-slate-200 sm:pl-3">
+                            <span class="block font-black text-sm sm:text-lg md:text-xl tracking-wider text-blue-950 uppercase leading-tight truncate">DASHBOARD C-RIE</span>
+                            <span class="hidden md:block text-[10px] font-bold text-slate-500 tracking-widest uppercase">Politeknik Ungku Omar</span>
+                        </div>
+                    </a>
                 </div>
                 
-                <button id="btnLogKeluar" onclick="logKeluar()" class="hidden bg-red-100 text-red-700 hover:bg-red-600 hover:text-white font-bold px-4 py-2 rounded-xl text-sm md:text-base transition-all duration-300 items-center gap-2 border border-red-200 hover:border-transparent">
-                    <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden sm:inline">LOG KELUAR</span>
-                </button>
-
-                <a href="daftar-penyelaras.html" id="btnDaftarPenyelaras" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 md:px-5 md:py-2.5 rounded-xl text-sm md:text-base transition-all duration-300 flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-user-plus"></i> <span class="hidden md:inline">DAFTAR PENYELARAS</span>
-                </a>
-
-                <a href="paparan.html" id="btnLogMasuk" class="login-required bg-blue-600 hover:bg-blue-700 text-white font-bold px-4 py-2 md:px-5 md:py-2.5 rounded-xl text-sm md:text-base transition-all duration-300 flex items-center gap-2 shadow-md hover:shadow-lg transform hover:-translate-y-0.5">
-                    <i class="fa-solid fa-right-to-bracket"></i> LOG IN
-                </a>
-                
-                <div class="relative">
-                    <button id="btnTetapanSesi" onclick="bukaTetapanSesi()" style="display: none;" class="flex items-center gap-2 bg-blue-800 hover:bg-blue-700 text-white text-xs md:text-sm font-semibold py-2 px-3 rounded-lg border border-blue-600 shadow-md transition-all focus:outline-none">
-                        <i class="fa-solid fa-calendar-days text-sm"></i>
-                        <span class="hidden md:inline">Sesi Semasa</span>
-                    </button>
+                <!-- Kanan: Pautan, Info Pengguna & Butang Tindakan -->
+                <div class="flex items-center gap-1.5 sm:gap-2.5 md:gap-3 flex-shrink-0"> 
                     
-                    <div id="modalSesi" style="display: none;" class="fixed inset-0 bg-black/60 z-[9999] flex items-center justify-center p-4 !ml-0 backdrop-blur-sm">
-                        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all relative z-[10000]">
-                            <div class="bg-blue-950 p-4 text-white flex justify-between items-center relative z-20">
-                                <h3 class="font-bold flex items-center gap-2">
-                                    <i class="fa-solid fa-gears"></i> Konfigurasi Sesi & Tahun
-                                </h3>
-                                <button type="button" onclick="tutupModalSesi()" class="hover:text-red-400 transition focus:outline-none">
-                                    <i class="fa-solid fa-xmark text-xl"></i>
-                                </button>
-                            </div>
-
-                            <div class="p-6 space-y-4 relative z-20">
-                                <p class="text-xs text-gray-500 italic">* Tetapan ini akan menentukan sesi aktif bagi sistem log masuk dan pelaporan.</p>
-                                
-                                <div>
-                                    <label for="inputSesi" class="block text-sm font-bold text-gray-700 mb-1">Sesi Semasa</label>
-                                    <select id="inputSesi" class="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition cursor-pointer relative z-30" required>
-                                        <option value="" disabled selected>-- Pilih Sesi --</option>
-                                        <option value="1">1</option>
-                                        <option value="2">2</option>
-                                    </select>
-                                </div>
-
-                                <div>
-                                    <label for="inputTahun" class="block text-sm font-bold text-gray-700 mb-1">Tahun Semasa</label>
-                                    <input type="number" id="inputTahun" 
-                                           class="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition relative z-30" 
-                                           placeholder="Contoh: 2026" 
-                                           min="2000" max="2100"
-                                           autocomplete="off" required>
-                                </div>
-
-                                <div id="pesananSesi" class="hidden text-center p-2 rounded text-xs font-bold"></div>
-                            </div>
-
-                            <div class="bg-gray-50 p-4 flex justify-end gap-2 relative z-20">
-                                <button type="button" onclick="tutupModalSesi()" class="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 rounded-lg transition focus:outline-none">
-                                    Batal
-                                </button>
-                                <button type="button" id="btnSimpanSesi" onclick="simpanSesiAktif()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition focus:outline-none">
-                                    Simpan Tetapan
-                                </button>
-                            </div>
+                    <a href="tentang-crie.html" class="text-blue-700 hover:text-blue-900 hover:bg-blue-50 font-bold px-2.5 py-2 rounded-xl text-xs md:text-sm transition-colors flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-base"></i> <span class="hidden xl:inline">TENTANG C-RIE</span>
+                    </a>
+                    
+                    <div id="infoPengguna" class="hidden items-center gap-2.5 text-right border-l-2 border-slate-200 pl-2.5 sm:pl-3">
+                        <div class="hidden md:block">
+                            <p id="paparNama" class="text-xs font-extrabold text-slate-800 uppercase leading-tight whitespace-nowrap">NAMA PENGGUNA</p>
+                            <p class="text-[10px] text-blue-600 font-bold uppercase tracking-wider mt-0.5">
+                                <span id="paparPeranan">PERANAN</span> • <span id="paparJabatan">JABATAN</span>
+                            </p>
+                        </div>
+                        <div class="bg-blue-100 text-blue-700 w-9 h-9 rounded-full flex items-center justify-center font-bold border border-blue-200 flex-shrink-0">
+                            <i class="fa-solid fa-user text-sm"></i>
                         </div>
                     </div>
+                    
+                    <button id="btnLogKeluar" onclick="logKeluar()" class="hidden bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-bold px-3 py-2 rounded-xl text-xs md:text-sm transition-all duration-300 items-center gap-1.5 border border-red-200 hover:border-transparent">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden lg:inline">LOG KELUAR</span>
+                    </button>
+
+                    <a href="daftar-penyelaras.html" id="btnDaftarPenyelaras" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm transition-all duration-300 flex items-center gap-1.5 shadow-sm hover:shadow-md">
+                        <i class="fa-solid fa-user-plus"></i> <span class="hidden md:inline">DAFTAR PENYELARAS</span>
+                    </a>
+
+                    <a href="paparan.html" id="btnLogMasuk" class="login-required bg-blue-600 hover:bg-blue-700 text-white font-bold px-3 py-2 md:px-4 md:py-2.5 rounded-xl text-xs md:text-sm transition-all duration-300 flex items-center gap-1.5 shadow-sm hover:shadow-md">
+                        <i class="fa-solid fa-right-to-bracket"></i> <span>LOG IN</span>
+                    </a>
+                    
+                    <div class="relative">
+    <button id="btnTetapanSesi" onclick="bukaTetapanSesi()" style="display: none;" class="flex items-center gap-1.5 bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold py-2 px-3 rounded-xl border border-blue-700 shadow-sm transition-all focus:outline-none">
+        <i class="fa-solid fa-calendar-days text-sm"></i>
+        <span class="hidden md:inline">Sesi</span>
+    </button>
+</div>
                 </div>
             </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
-<header class="bg-hero text-white py-10 px-4 text-center shadow-lg relative overflow-hidden">
-    <div class="absolute inset-0 opacity-10 bg-blue-900 pointer-events-none">
-        <div class="absolute top-5 left-5 text-7xl md:text-8xl"><i class="fa-solid fa-microscope"></i></div>
-        <div class="absolute bottom-5 right-5 text-7xl md:text-8xl"><i class="fa-solid fa-lightbulb"></i></div>
-    </div>
+    <!-- HERO HEADER DENGAN LOGO RASMI -->
+    <header class="bg-hero text-white py-10 sm:py-12 px-4 text-center shadow-lg relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 pointer-events-none">
+            <div class="absolute top-6 left-8 text-6xl md:text-8xl"><i class="fa-solid fa-microscope"></i></div>
+            <div class="absolute bottom-6 right-8 text-6xl md:text-8xl"><i class="fa-solid fa-lightbulb"></i></div>
+        </div>
 
-    <div class="relative z-10 max-w-4xl mx-auto flex flex-col items-center justify-center">
-        <p class="text-yellow-400 font-bold tracking-[0.2em] text-xs md:text-sm mb-3">POLITEKNIK UNGKU OMAR</p>
-        
-        <h1 class="text-3xl md:text-5xl font-black uppercase tracking-tight leading-tight mb-4 text-white drop-shadow-md">
-            Centre of Research <br> <span class="text-blue-300">& Innovation Excellence</span>
-        </h1>
-        
-        <p class="text-blue-100 text-sm md:text-base max-w-2xl mx-auto opacity-90 leading-relaxed font-light">
-            Pusat rujukan utama bagi pengurusan, pemantauan, dan pemerkasaan aktiviti penyelidikan serta inovasi warga Politeknik Ungku Omar.
-        </p>
-    </div>
-</header>
-
-<main class="flex-1 max-w-7xl mx-auto w-full px-4 py-12 md:py-16 relative -mt-8 md:-mt-12 z-20">
-    
-    <!-- GRID MODUL C-RIE (5 BUTANG SETIAP BARIS PADA PAPARAN DESKTOP) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-5">
-        
-        <!-- 1. STATISTIK -->
-        <a href="utama.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-blue-600 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-blue-50 text-blue-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-chart-line text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-blue-700">STATISTIK</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Papar analisis dan statistik KPI penerbitan & inovasi, Harta Intelek, Geran, Komersialan</p>
-        </a>
-        
-        <!-- 2. E-DAFTAR PENYELIDIKAN/INOVASI -->
-        <a href="e-daftar.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-teal-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-teal-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-file-signature text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-teal-700">E-DAFTAR PENYELIDIKAN / INOVASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Sistem pendaftaran projek penyelidikan dan inovasi secara atas talian.</p>
-        </a>
-        
-        <!-- 3. KPI INOVASI -->
-        <a href="dashboard-kpi.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-orange-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-orange-50 text-orange-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-lightbulb text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-orange-700">KPI INOVASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Pantau pencapaian dan indikator prestasi utama bagi KPI Inovasi yang dilaporkan oleh STAF yang telah memenuhi keperluan Kamus KPI seperti Surat Aplikasi Produk dan Pendaftaran harta intelek pada tahun semasa.</p>
-        </a>
-
-        <!-- 4. KPI PENERBITAN (JURNAL BERWASIT) -->
-        <a href="dashboard-penyelidikan.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-violet-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-violet-50 text-violet-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-violet-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-chart-column text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-violet-700">KPI PENERBITAN (JURNAL BERWASIT)</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Pantau pencapaian sasaran penerbitan bagi KPI penerbitan yang dilaporkan oleh STAF yang telah memenuhi keperluan yang dinyatakan dalam Kamus KPI.</p>
-        </a>
-
-        <!-- 5. PENCAPAIAN INOVASI -->
-        <a href="dashboard.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-pink-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-pink-50 text-pink-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-pink-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-award text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-pink-700">PENCAPAIAN INOVASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Paparan ini untuk merekodkan pencapaian pertandingan inovasi staf yang dianjurkan oleh agensi luar dan juga POLYCC (Tidak termasuk anjuran oleh POLITEKNIK UNGKU OMAR).</p>
-        </a>
-        
-        <!-- 6. PENERBITAN -->
-        <a href="penerbitan.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-yellow-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-yellow-50 text-yellow-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-yellow-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-book-journal-whills text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-yellow-700">PENERBITAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Sistem pengurusan dan rekod maklumat penerbitan artikel, eprosiding, buku, majalah dan digest.</p>
-        </a>
-
-        <!-- 7. PROJEK PELAJAR -->
-        <a href="pencapaian_pelajar.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-indigo-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-graduation-cap text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-indigo-700">PROJEK PELAJAR</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Sistem pengurusan, direktori, dan paparan hasil projek inovasi pelajar.</p>
-        </a>
-        
-        <!-- 8. HEBAHAN PERTANDINGAN INOVASI -->
-        <a href="senarai-pertandingan.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-purple-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-purple-50 text-purple-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-trophy text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-purple-700">HEBAHAN PERTANDINGAN INOVASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Tarikh-tarikh penting maklumat pertandingan yang dianjurkan oleh POLYCC dan juga agensi selain POLYCC.</p>
-        </a>
-
-        <!-- 9. HEBAHAN SEMINAR / PERSIDANGAN -->
-        <a href="info-seminar.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-cyan-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-cyan-50 text-cyan-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-users-viewfinder text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-cyan-700">HEBAHAN SEMINAR / PERSIDANGAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Kalendar persidangan, pembentangan kertas kerja dan seminar.</p>
-        </a>
-
-        <!-- 10. GERAN -->
-        <a href="geran.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-sky-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-sky-50 text-sky-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-hand-holding-dollar text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-sky-700">GERAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Maklumat permohonan, pemantauan dan pengurusan geran penyelidikan.</p>
-        </a>
-
-        <!-- 11. KOMERSIALAN -->
-        <a href="komersilan.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-lime-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-lime-50 text-lime-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-lime-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-money-bill-trend-up text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-lime-700">KOMERSIALAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Peluang padanan industri, produk pasaran, dan rekod jualan inovasi.</p>
-        </a>
-
-        <!-- 12. HARTA INTELEK -->
-        <a href="harta-intelek.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-fuchsia-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-fuchsia-50 text-fuchsia-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-fuchsia-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-shield-halved text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-fuchsia-700">HARTA INTELEK</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Pendaftaran hak cipta, paten, dan perlindungan harta intelek (IP).</p>
-        </a>
-
-        <!-- 13. MODUL BAHARU: IEEP -->
-        <a href="menu utama.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-teal-600 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-teal-50 text-teal-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-teal-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-globe text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-teal-700">IEEP</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Pengurusan dan rekod Industry Expert Enrichment Program(IEEP).</p>
-        </a>
-
-        <!-- 14. MODUL BAHARU: KIK -->
-        <a href="kik.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-amber-600 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-people-group text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-amber-700">KIK</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Direktori, pendaftaran dan pemantauan projek Kumpulan Inovatif dan Kreatif (KIK).</p>
-        </a>
-
-        <!-- 15. MODUL BAHARU: PAMERAN INOVASI -->
-        <a href="pameran-inovasi.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-rose-600 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-display text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-rose-700">PAMERAN INOVASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Maklumat penyertaan, rekod dan galeri pameran produk inovasi peringkat institusi dan luar.</p>
-        </a>
-
-        <!-- 16. MODUL BAHARU: PERMOHONAN NO. RUJUKAN -->
-        <a href="permohonan_memo.html" data-module-title="Permohonan No. Rujukan" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-blue-800 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-blue-50 text-blue-800 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-blue-800 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-envelope-open-text text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-blue-900">PERMOHONAN NO. RUJUKAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Permohonan dan penjanaan nombor rujukan rasmi bagi memo serta surat keluar C-RIE.</p>
-        </a>
-
-        <!-- 17. PENGURUSAN (KHAS PENGURUSAN) -->
-        <a href="pengurusan-data.html" id="btnPengurusan" class="hidden h-full group bg-white rounded-2xl shadow-lg border-b-4 border-red-600 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl relative overflow-hidden">
-            <div class="absolute top-0 right-0 bg-red-600 text-white text-[10px] font-bold px-2.5 py-0.5 rounded-bl-lg shadow">KHAS PENGURUSAN</div>
-            <div class="w-16 h-16 bg-red-50 text-red-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-unlock-keyhole text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-red-700">PENGURUSAN</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Ruang khusus Admin, Penyelaras Inovasi/Penyelidikan & KUPIK.</p>
-        </a>
-
-        <!-- 18. MANUAL PENGGUNA -->
-        <a href="manual.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-slate-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-slate-100 text-slate-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-slate-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-book-open-reader text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-slate-800">MANUAL PENGGUNA</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Panduan lengkap cara menggunakan sistem dan portal C-RIE.</p>
-        </a>
-
-        <!-- 19. CARTA ORGANISASI -->
-        <a href="carta-organisasi.html" class="h-full group bg-white rounded-2xl shadow-lg border-b-4 border-amber-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-amber-50 text-amber-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-sitemap text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-amber-700">CARTA ORGANISASI</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Paparan struktur organisasi dan pengurusan rasmi C-RIE.</p>
-        </a>
-
-        <!-- 20. AKTIVITI-AKTIVITI C-RIE -->
-        <a href="aktiviti.html" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-rose-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-rose-50 text-rose-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-calendar-days text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-rose-700">AKTIVITI-AKTIVITI C-RIE</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Takwim program, laporan kemajuan, dan galeri aktiviti rasmi.</p>
-        </a>
-        
-        <!-- 21. TEMPAHAN STAND BANTING -->
-        <a href="tempahan.html" class="h-full group bg-white rounded-2xl shadow-lg border-b-4 border-emerald-500 hover:border-yellow-400 p-6 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl">
-            <div class="w-16 h-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-300 shadow-inner">
-                <i class="fa-solid fa-scroll text-2xl"></i>
-            </div>
-            <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-emerald-700">TEMPAHAN STAND BANTING</h3>
-            <p class="text-xs text-gray-500 mt-2 leading-relaxed">Sistem permohonan dan semakan tempahan stand banting.</p>
-        </a>
-
-        <!-- 22. MODUL BAHARU: ADUAN & CADANGAN -->
-        <a href="aduan.html" data-module-title="Aduan & Cadangan" class="login-required h-full group bg-gradient-to-b from-white to-blue-50/40 rounded-2xl shadow-lg border border-blue-100 border-b-4 border-b-blue-700 hover:border-yellow-400 p-6 flex flex-col items-center justify-between text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl relative overflow-hidden">
-            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-blue-100 text-blue-800 border border-blue-200 group-hover:bg-yellow-400 group-hover:text-blue-950 group-hover:border-yellow-500 transition-colors">
-                <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
-                MAKLUM BALAS
-            </span>
-
-            <div class="flex flex-col items-center mt-2">
-                <div class="relative w-16 h-16 bg-blue-100/80 text-blue-700 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-blue-700 group-hover:text-white transition-all duration-300 shadow-inner pulse-badge">
-                    <i class="fa-solid fa-comments text-2xl"></i>
-                </div>
-
-                <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-blue-800 transition-colors">
-                    ADUAN &amp; CADANGAN
-                </h3>
-
-                <p class="text-xs text-gray-500 mt-2 leading-relaxed">
-                    Saluran rasmi laporan isu teknikal, cadangan penambahbaikan sistem, dan semakan status maklum balas.
-                </p>
+        <div class="relative z-10 max-w-4xl mx-auto flex flex-col items-center justify-center">
+            <!-- Kad Logo Rasmi PUO -->
+            <div class="bg-white/95 backdrop-blur px-5 py-2.5 rounded-2xl shadow-xl mb-5 border border-white/40">
+                <img src="Logo/Poli_Logo.png" alt="Politeknik Malaysia Ungku Omar" class="h-10 sm:h-12 md:h-14 w-auto object-contain">
             </div>
 
-            <div class="mt-4 pt-3 w-full border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-blue-700 group-hover:text-blue-900">
-                <span>Hantar &amp; Semak</span>
-                <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1.5"></i>
-            </div>
-        </a>
-
-        <!-- 23. MODUL BAHARU: SENARAI PENYELARAS -->
-        <a href="#modalSenaraiPenyelaras" data-open-modal="senaraiPenyelaras" data-module-title="Senarai Penyelaras" class="login-required h-full group bg-white rounded-2xl shadow-lg border-b-4 border-indigo-600 hover:border-yellow-400 p-6 flex flex-col items-center justify-between text-center transition-all duration-300 transform hover:-translate-y-2 hover:shadow-2xl relative overflow-hidden">
-            <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                DIREKTORI
-            </span>
-            <div class="flex flex-col items-center mt-2">
-                <div class="w-16 h-16 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-inner">
-                    <i class="fa-solid fa-address-book text-2xl"></i>
-                </div>
-                <h3 class="text-sm xl:text-base font-black text-gray-800 uppercase tracking-wide leading-snug group-hover:text-indigo-700">
-                    SENARAI PENYELARAS
-                </h3>
-                <p class="text-xs text-gray-500 mt-2 leading-relaxed">
-                    Direktori interaktif Penyelaras Inovasi &amp; Penyelaras Penyelidikan,  mengikut jabatan dan tahun.
-                </p>
-            </div>
-            <div class="mt-4 pt-3 w-full border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-indigo-700 group-hover:text-indigo-900">
-                <span>Papar Direktori</span>
-                <i class="fa-solid fa-arrow-up-right-from-square transition-transform duration-300 group-hover:translate-x-0.5"></i>
-            </div>
-        </a>
-
-    </div>
-</main>
-
-<footer id="tentang" class="bg-blue-950 text-blue-200 mt-auto border-t border-blue-900">
-    <div class="max-w-7xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <p class="text-yellow-400 font-bold tracking-[0.22em] text-[11px] md:text-xs mb-2 uppercase">Politeknik Ungku Omar</p>
             
-            <div>
-                <h4 class="text-white font-black text-lg tracking-widest uppercase mb-2 flex items-center gap-2">
-                    <i class="fa-solid fa-atom text-yellow-400"></i> Tentang C-RIE
-                </h4>
-                <p class="text-sm leading-relaxed opacity-80 text-justify">
-                    Centre of Research & Innovation Excellence (C-RIE) adalah nadi penggerak kecemerlangan akademik di Politeknik Ungku Omar yang menggalakkan pembudayaan penyelidikan dan penghasilan produk inovasi berimpak tinggi.
-                </p>
-            </div>
-
-            <div class="hidden lg:block"></div>
-
-            <div>
-                <h4 class="text-white font-black text-lg tracking-widest uppercase mb-2 border-b border-blue-800 pb-1">
-                    Maklumat Untuk Dihubungi
-                </h4>
-                <ul class="space-y-2 text-sm opacity-90">
-                    <li class="flex items-start gap-3">
-                        <i class="fa-solid fa-location-dot mt-1 text-yellow-400 w-4"></i>
-                        <span>Pusat Kecemerlangan Penyelidikan & Inovasi (C-RIE),<br> Politeknik Ungku Omar,<br> Jalan Raja Musa Mahadi, 31400 Ipoh, Perak.</span>
-                    </li>
-                    <li class="flex items-center gap-3 hover:text-white transition-colors cursor-pointer">
-                        <i class="fa-solid fa-phone text-emerald-400 w-4"></i>
-                        <span>+605 - 254 1527</span>
-                    </li>
-                    <li class="flex items-center gap-3 hover:text-white transition-colors cursor-pointer">
-                        <i class="fa-solid fa-envelope text-red-400 w-4"></i>
-                        <span>upik@puo.edu.my</span>
-                    </li>
-                </ul>
-            </div>
+            <h1 class="text-2xl sm:text-4xl md:text-5xl font-black uppercase tracking-tight leading-tight mb-3 text-white drop-shadow-md">
+                Centre of Research <br> <span class="text-blue-200">&amp; Innovation Excellence</span>
+            </h1>
+            
+            <p class="text-blue-100 text-xs sm:text-sm md:text-base max-w-2xl mx-auto opacity-90 leading-relaxed font-light">
+                Pusat rujukan utama bagi pengurusan, pemantauan, dan pemerkasaan aktiviti penyelidikan serta inovasi warga Politeknik Ungku Omar.
+            </p>
         </div>
+    </header>
+
+    <!-- KANDUNGAN UTAMA: BAR CARIAN + PENAPIS + GRID MODUL -->
+    <main class="flex-1 max-w-[92rem] mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-10 relative -mt-6 z-20 space-y-6">
         
-        <div class="border-t border-blue-900/50 mt-6 pt-4 text-center text-xs opacity-60 font-semibold tracking-widest uppercase flex flex-col md:flex-row justify-between items-center gap-2">
-            <span>&copy; 2026 Centre of Research & Innovation Excellence.</span>
-            <span>Hak Cipta Terpelihara.</span>
+        <!-- BAR CARIAN & PENAPIS KATEGORI INTERAKTIF -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 p-4 flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between">
+            <div class="relative w-full lg:w-96">
+                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+                <input type="text" id="cariModulUtama" oninput="tapisGridModul()" placeholder="Cari modul (cth: geran, KPI, penerbitan, penyelidikan)..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none transition">
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5" id="barPenapisKategori">
+                <button type="button" onclick="setKategoriModul('semua', this)" class="btn-kat aktif-kat px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white transition">Semua (24)</button>
+                <button type="button" onclick="setKategoriModul('kpi', this)" class="btn-kat px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Utama &amp; KPI</button>
+                <button type="button" onclick="setKategoriModul('penyelidikan', this)" class="btn-kat px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Penerbitan &amp; R&amp;D</button>
+                <button type="button" onclick="setKategoriModul('program', this)" class="btn-kat px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Program &amp; Hebahan</button>
+                <button type="button" onclick="setKategoriModul('sokongan', this)" class="btn-kat px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">Pengurusan &amp; Sokongan</button>
+            </div>
         </div>
-    </div>
-</footer>
+
+        <!-- GRID MODUL C-RIE (RESPONSIF: 1 TELEFON -> 2 SM -> 3 MD -> 4 XL -> 5 2XL) -->
+        <div id="gridModulUtama" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-4 sm:gap-5">
+            
+            <!-- 1. STATISTIK -->
+            <a href="utama.html" data-kat="kpi" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-blue-600 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-blue-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-chart-line text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-blue-700">STATISTIK</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Papar analisis dan statistik KPI penerbitan &amp; inovasi, Harta Intelek, Geran, Komersialan</p>
+            </a>
+            
+            <!-- 2. E-DAFTAR PENYELIDIKAN/INOVASI -->
+            <a href="e-daftar.html" data-kat="kpi" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-teal-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-teal-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-file-signature text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-teal-700">E-DAFTAR PENYELIDIKAN / INOVASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sistem pendaftaran projek penyelidikan dan inovasi secara atas talian.</p>
+            </a>
+            
+            <!-- 3. KPI INOVASI -->
+            <a href="dashboard-kpi.html" data-kat="kpi" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-orange-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-orange-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-lightbulb text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-orange-700">KPI INOVASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Pantau pencapaian dan indikator prestasi utama bagi KPI Inovasi yang dilaporkan oleh STAF yang telah memenuhi keperluan Kamus KPI seperti Surat Aplikasi Produk dan Pendaftaran harta intelek pada tahun semasa.</p>
+            </a>
+
+            <!-- 4. KPI PENERBITAN (JURNAL BERWASIT) -->
+            <a href="dashboard-penyelidikan.html" data-kat="kpi" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-violet-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-violet-50 text-violet-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-violet-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-chart-column text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-violet-700">KPI PENERBITAN (JURNAL BERWASIT)</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Pantau pencapaian sasaran penerbitan bagi KPI penerbitan yang dilaporkan oleh STAF yang telah memenuhi keperluan yang dinyatakan dalam Kamus KPI.</p>
+            </a>
+
+            <!-- 5. PENCAPAIAN INOVASI -->
+            <a href="dashboard.html" data-kat="kpi" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-pink-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-pink-50 text-pink-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-pink-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-award text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-pink-700">PENCAPAIAN INOVASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Paparan ini untuk merekodkan pencapaian pertandingan inovasi staf yang dianjurkan oleh agensi luar dan juga POLYCC (Tidak termasuk anjuran oleh POLITEKNIK UNGKU OMAR).</p>
+            </a>
+            
+            <!-- 6. PENERBITAN -->
+            <a href="penerbitan.html" data-kat="penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-yellow-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-yellow-50 text-yellow-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-yellow-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-book-journal-whills text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-yellow-700">PENERBITAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sistem pengurusan dan rekod maklumat penerbitan artikel, eprosiding, buku, majalah dan digest.</p>
+            </a>
+
+            <!-- 7. PROJEK PELAJAR -->
+            <a href="pencapaian_pelajar.html" data-kat="penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-indigo-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-indigo-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-graduation-cap text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-indigo-700">PROJEK PELAJAR</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sistem pengurusan, direktori, dan paparan hasil projek inovasi pelajar.</p>
+            </a>
+            
+            <!-- 8. HEBAHAN PERTANDINGAN INOVASI -->
+            <a href="senarai-pertandingan.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-purple-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-purple-50 text-purple-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-purple-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-trophy text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-purple-700">HEBAHAN PERTANDINGAN INOVASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Tarikh-tarikh penting maklumat pertandingan yang dianjurkan oleh POLYCC dan juga agensi selain POLYCC.</p>
+            </a>
+
+            <!-- 9. HEBAHAN SEMINAR / PERSIDANGAN -->
+            <a href="info-seminar.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-cyan-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-cyan-50 text-cyan-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-cyan-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-users-viewfinder text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-cyan-700">HEBAHAN SEMINAR / PERSIDANGAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Kalendar persidangan, pembentangan kertas kerja dan seminar.</p>
+            </a>
+
+            <!-- 10. GERAN -->
+            <a href="geran.html" data-kat="penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-sky-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-sky-50 text-sky-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-sky-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-hand-holding-dollar text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-sky-700">GERAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Maklumat permohonan, pemantauan dan pengurusan geran penyelidikan.</p>
+            </a>
+
+            <!-- 11. KOMERSIALAN -->
+            <a href="komersilan.html" data-kat="penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-lime-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-lime-50 text-lime-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-lime-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-money-bill-trend-up text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-lime-700">KOMERSIALAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Peluang padanan industri, produk pasaran, dan rekod jualan inovasi.</p>
+            </a>
+
+            <!-- 12. HARTA INTELEK -->
+            <a href="harta-intelek.html" data-kat="penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-fuchsia-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-fuchsia-50 text-fuchsia-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-fuchsia-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-shield-halved text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-fuchsia-700">HARTA INTELEK</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Pendaftaran hak cipta, paten, dan perlindungan harta intelek (IP).</p>
+            </a>
+
+            <!-- 13. MODUL BAHARU: IEEP -->
+            <a href="menu utama.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-teal-600 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-teal-50 text-teal-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-teal-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-globe text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-teal-700">IEEP</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Pengurusan dan rekod Industry Expert Enrichment Program(IEEP).</p>
+            </a>
+
+            <!-- 14. MODUL BAHARU: KIK -->
+            <a href="kik.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-amber-600 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-amber-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-people-group text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-amber-700">KIK</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Direktori, pendaftaran dan pemantauan projek Kumpulan Inovatif dan Kreatif (KIK).</p>
+            </a>
+
+            <!-- 15. MODUL BAHARU: PAMERAN INOVASI -->
+            <a href="pameran-inovasi.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-rose-600 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-rose-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-display text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-rose-700">PAMERAN INOVASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Maklumat penyertaan, rekod dan galeri pameran produk inovasi peringkat institusi dan luar.</p>
+            </a>
+
+            <!-- 16. MODUL BAHARU: PERMOHONAN NO. RUJUKAN -->
+            <a href="permohonan_memo.html" data-kat="sokongan" data-module-title="Permohonan No. Rujukan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-blue-800 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-blue-50 text-blue-800 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-blue-800 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-envelope-open-text text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-blue-900">PERMOHONAN NO. RUJUKAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Permohonan dan penjanaan nombor rujukan rasmi bagi memo serta surat keluar C-RIE.</p>
+            </a>
+
+            <!-- 17. PENGURUSAN (KHAS PENGURUSAN) -->
+            <a href="pengurusan-data.html" id="btnPengurusan" data-kat="sokongan" class="kad-modul hidden h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-red-600 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden">
+                <div class="absolute top-0 right-0 bg-red-600 text-white text-[9px] font-bold px-2.5 py-0.5 rounded-bl-lg shadow">KHAS PENGURUSAN</div>
+                <div class="w-14 h-14 bg-red-50 text-red-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-red-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-unlock-keyhole text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-red-700">PENGURUSAN</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Ruang khusus Admin, Penyelaras Inovasi/Penyelidikan &amp; KUPIK.</p>
+            </a>
+
+            <!-- 18. MANUAL PENGGUNA -->
+            <a href="manual.html" data-kat="sokongan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-slate-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-slate-100 text-slate-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-slate-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-book-open-reader text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-slate-800">MANUAL PENGGUNA</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Panduan lengkap cara menggunakan sistem dan portal C-RIE.</p>
+            </a>
+
+            <!-- 19. CARTA ORGANISASI -->
+            <a href="carta-organisasi.html" data-kat="sokongan" class="kad-modul h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-amber-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-amber-50 text-amber-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-amber-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-sitemap text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-amber-700">CARTA ORGANISASI</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Paparan struktur organisasi dan pengurusan rasmi C-RIE.</p>
+            </a>
+
+            <!-- 20. AKTIVITI-AKTIVITI C-RIE -->
+            <a href="aktiviti.html" data-kat="program" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-rose-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-rose-50 text-rose-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-rose-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-calendar-days text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-rose-700">AKTIVITI-AKTIVITI C-RIE</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Takwim program, laporan kemajuan, dan galeri aktiviti rasmi.</p>
+            </a>
+            
+            <!-- 21. TEMPAHAN STAND BANTING -->
+            <a href="tempahan.html" data-kat="sokongan" class="kad-modul h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-emerald-500 hover:border-b-yellow-400 p-5 flex flex-col items-center text-center transition-all duration-300 transform hover:-translate-y-1.5">
+                <div class="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-emerald-500 group-hover:text-white transition-all duration-300 shadow-inner">
+                    <i class="fa-solid fa-scroll text-xl"></i>
+                </div>
+                <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-emerald-700">TEMPAHAN STAND BANTING</h3>
+                <p class="text-xs text-slate-500 mt-2 leading-relaxed">Sistem permohonan dan semakan tempahan stand banting.</p>
+            </a>
+
+            <!-- 22. MODUL BAHARU: ADUAN & CADANGAN -->
+            <a href="aduan.html" data-kat="sokongan" data-module-title="Aduan & Cadangan" class="kad-modul login-required h-full group bg-gradient-to-b from-white to-blue-50/40 rounded-2xl shadow-sm hover:shadow-xl border border-blue-100 border-b-4 border-b-blue-700 hover:border-b-yellow-400 p-5 flex flex-col items-center justify-between text-center transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden">
+                <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-blue-100 text-blue-800 border border-blue-200 group-hover:bg-yellow-400 group-hover:text-blue-950 transition-colors">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-600 animate-ping"></span>
+                    MAKLUM BALAS
+                </span>
+
+                <div class="flex flex-col items-center mt-2">
+                    <div class="relative w-14 h-14 bg-blue-100/80 text-blue-700 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:rotate-3 group-hover:bg-blue-700 group-hover:text-white transition-all duration-300 shadow-inner pulse-badge">
+                        <i class="fa-solid fa-comments text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-blue-800">ADUAN &amp; CADANGAN</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">Saluran rasmi laporan isu teknikal, cadangan penambahbaikan sistem, dan semakan status maklum balas.</p>
+                </div>
+
+                <div class="mt-3 pt-2.5 w-full border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-blue-700 group-hover:text-blue-900">
+                    <span>Hantar &amp; Semak</span>
+                    <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+                </div>
+            </a>
+
+            <!-- 23. MODUL BAHARU: SENARAI PENYELARAS -->
+            <a href="#modalSenaraiPenyelaras" data-kat="sokongan" data-open-modal="senaraiPenyelaras" data-module-title="Senarai Penyelaras" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-indigo-600 hover:border-b-yellow-400 p-5 flex flex-col items-center justify-between text-center transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden">
+                <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    DIREKTORI
+                </span>
+                <div class="flex flex-col items-center mt-2">
+                    <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                        <i class="fa-solid fa-address-book text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-indigo-700">SENARAI PENYELARAS</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">Direktori interaktif Penyelaras Inovasi &amp; Penyelaras Penyelidikan, mengikut jabatan dan tahun.</p>
+                </div>
+                <div class="mt-3 pt-2.5 w-full border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-indigo-700 group-hover:text-indigo-900">
+                    <span>Papar Direktori</span>
+                    <i class="fa-solid fa-arrow-up-right-from-square transition-transform duration-300 group-hover:translate-x-0.5"></i>
+                </div>
+            </a>
+            
+            <!-- 24. MODUL BAHARU: KEBENARAN MENJALANKAN PENYELIDIKAN -->
+            <a href="kebenaran-penyelidikan.html" data-kat="penyelidikan" data-module-title="Kebenaran Menjalankan Penyelidikan" class="kad-modul login-required h-full group bg-white rounded-2xl shadow-sm hover:shadow-xl border border-slate-200/70 border-b-4 border-b-indigo-600 hover:border-b-yellow-400 p-5 flex flex-col items-center justify-between text-center transition-all duration-300 transform hover:-translate-y-1.5 relative overflow-hidden">
+                <span class="absolute top-3 right-3 inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-extrabold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    REKOD
+                </span>
+                <div class="flex flex-col items-center mt-2">
+                    <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mb-3.5 group-hover:scale-110 group-hover:bg-indigo-600 group-hover:text-white transition-all duration-300 shadow-inner">
+                        <i class="fa-solid fa-file-circle-check text-xl"></i>
+                    </div>
+                    <h3 class="text-sm font-black text-slate-800 uppercase tracking-wide leading-snug group-hover:text-indigo-700">KEBENARAN MENJALANKAN PENYELIDIKAN</h3>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">Rekod kelulusan, carian bidang pengajian dan pemantauan tajuk penyelidikan yang telah diluluskan.</p>
+                </div>
+                <div class="mt-3 pt-2.5 w-full border-t border-slate-100 flex items-center justify-center gap-1.5 text-[11px] font-extrabold text-indigo-700 group-hover:text-indigo-900">
+                    <span>Papar Rekod</span>
+                    <i class="fa-solid fa-arrow-right transition-transform duration-300 group-hover:translate-x-1"></i>
+                </div>
+            </a>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer id="tentang" class="bg-blue-950 text-blue-200 mt-auto border-t border-blue-900">
+        <div class="max-w-[92rem] mx-auto px-4 py-8 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <div>
+                    <div class="bg-white rounded-xl px-3.5 py-2 inline-block mb-3 shadow">
+                        <img src="Logo/Poli_Logo.png" alt="Logo Politeknik Ungku Omar" class="h-8 w-auto object-contain">
+                    </div>
+                    <h4 class="text-white font-black text-base tracking-widest uppercase mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-atom text-yellow-400"></i> Tentang C-RIE
+                    </h4>
+                    <p class="text-xs sm:text-sm leading-relaxed opacity-80 text-justify">
+                        Centre of Research &amp; Innovation Excellence (C-RIE) adalah nadi penggerak kecemerlangan akademik di Politeknik Ungku Omar yang menggalakkan pembudayaan penyelidikan dan penghasilan produk inovasi berimpak tinggi.
+                    </p>
+                </div>
+
+                <div class="hidden lg:block"></div>
+
+                <div>
+                    <h4 class="text-white font-black text-base tracking-widest uppercase mb-2 border-b border-blue-800 pb-1">
+                        Maklumat Untuk Dihubungi
+                    </h4>
+                    <ul class="space-y-2 text-xs sm:text-sm opacity-90">
+                        <li class="flex items-start gap-3">
+                            <i class="fa-solid fa-location-dot mt-1 text-yellow-400 w-4"></i>
+                            <span>Pusat Kecemerlangan Penyelidikan &amp; Inovasi (C-RIE),<br> Politeknik Ungku Omar,<br> Jalan Raja Musa Mahadi, 31400 Ipoh, Perak.</span>
+                        </li>
+                        <li class="flex items-center gap-3 hover:text-white transition-colors cursor-pointer">
+                            <i class="fa-solid fa-phone text-emerald-400 w-4"></i>
+                            <span>+605 - 254 1527</span>
+                        </li>
+                        <li class="flex items-center gap-3 hover:text-white transition-colors cursor-pointer">
+                            <i class="fa-solid fa-envelope text-red-400 w-4"></i>
+                            <span>upik@puo.edu.my</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-blue-900/50 mt-6 pt-4 text-center text-[11px] opacity-60 font-semibold tracking-widest uppercase flex flex-col md:flex-row justify-between items-center gap-2">
+                <span>&copy; 2026 Centre of Research &amp; Innovation Excellence.</span>
+                <span>Hak Cipta Terpelihara.</span>
+            </div>
+        </div>
+    </footer>
+</div>
 
 <!-- MODAL SENARAI PENYELARAS (INTERAKTIF & DINAMIK) -->
 <div id="modalSenaraiPenyelaras" class="fixed inset-0 z-[9998] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6">
     <div id="cardSenaraiPenyelaras" class="bg-white rounded-2xl shadow-2xl w-full max-w-6xl max-h-[90vh] flex flex-col overflow-hidden border-t-4 border-indigo-600 transform scale-95 opacity-0 transition-all duration-300">
         
-        <!-- Header Modal -->
         <div class="bg-gradient-to-r from-blue-950 via-indigo-900 to-blue-900 text-white px-5 py-4 flex items-center justify-between gap-4">
             <div class="flex items-center gap-3">
                 <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center text-yellow-300 text-xl shadow-inner">
@@ -462,7 +578,6 @@
             </button>
         </div>
 
-        <!-- Bar Penapis & Butang Muat Turun -->
         <div class="bg-slate-50 border-b border-slate-200 p-4 space-y-3">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 <div>
@@ -502,7 +617,6 @@
                 </div>
             </div>
 
-            <!-- Bar Info Bilangan Rekod -->
             <div class="flex flex-wrap items-center justify-between gap-2 text-xs pt-1">
                 <div class="flex items-center gap-2">
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-bold">
@@ -514,7 +628,6 @@
             </div>
         </div>
 
-        <!-- Kandungan Jadual -->
         <div class="flex-1 overflow-auto p-4">
             <div id="loadingPenyelaras" class="hidden py-16 text-center text-slate-500">
                 <i class="fa-solid fa-spinner animate-spin text-3xl text-indigo-600 mb-3"></i>
@@ -545,10 +658,56 @@
             </div>
         </div>
 
-        <!-- Footer Modal -->
         <div class="bg-slate-50 border-t border-slate-200 px-5 py-3 flex justify-end">
             <button type="button" onclick="tutupModalSenaraiPenyelaras()" class="px-5 py-2 rounded-lg bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold transition">
                 Tutup Paparan
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL KONFIGURASI SESI & TAHUN (DI TENGAH SKRIN) -->
+<div id="modalSesi" style="display: none;" class="fixed inset-0 bg-slate-900/60 z-[9999] items-center justify-center p-4 backdrop-blur-sm">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all relative z-[10000]">
+        <div class="bg-blue-950 p-4 text-white flex justify-between items-center relative z-20">
+            <h3 class="font-bold flex items-center gap-2">
+                <i class="fa-solid fa-gears"></i> Konfigurasi Sesi &amp; Tahun
+            </h3>
+            <button type="button" onclick="tutupModalSesi()" class="hover:text-red-400 transition focus:outline-none">
+                <i class="fa-solid fa-xmark text-xl"></i>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-4 relative z-20">
+            <p class="text-xs text-gray-500 italic">* Tetapan ini akan menentukan sesi aktif bagi sistem log masuk dan pelaporan.</p>
+            
+            <div>
+                <label for="inputSesi" class="block text-sm font-bold text-gray-700 mb-1">Sesi Semasa</label>
+                <select id="inputSesi" class="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition cursor-pointer relative z-30" required>
+                    <option value="" disabled selected>-- Pilih Sesi --</option>
+                    <option value="1">1</option>
+                    <option value="2">2</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="inputTahun" class="block text-sm font-bold text-gray-700 mb-1">Tahun Semasa</label>
+                <input type="number" id="inputTahun" 
+                       class="w-full border border-gray-300 p-2.5 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none transition relative z-30" 
+                       placeholder="Contoh: 2026" 
+                       min="2000" max="2100"
+                       autocomplete="off" required>
+            </div>
+
+            <div id="pesananSesi" class="hidden text-center p-2 rounded text-xs font-bold"></div>
+        </div>
+
+        <div class="bg-gray-50 p-4 flex justify-end gap-2 relative z-20">
+            <button type="button" onclick="tutupModalSesi()" class="px-4 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-200 rounded-lg transition focus:outline-none">
+                Batal
+            </button>
+            <button type="button" id="btnSimpanSesi" onclick="simpanSesiAktif()" class="px-4 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-md transition focus:outline-none">
+                Simpan Tetapan
             </button>
         </div>
     </div>
@@ -565,7 +724,7 @@
         <!-- BORANG LOG MASUK -->
         <div id="divLogin">
             <div class="text-center mb-8">
-                <img src="Logo/Poli_Logo.png" alt="Logo Politeknik" class="mx-auto h-24 w-auto mb-4">
+                <img src="Logo/Poli_Logo.png" alt="Logo Politeknik" class="mx-auto h-20 w-auto mb-4 object-contain">
                 <h2 class="text-2xl font-black text-blue-700 tracking-wide mb-1">Sistem Penyelidikan dan Inovasi</h2>
                 <p id="loginSubtitle" class="text-sm text-gray-500">Sila log masuk untuk meneruskan</p>
             </div>
@@ -612,17 +771,17 @@
                 </div>
 
                 <div id="divPassword">
-    <label class="block text-xs font-bold text-gray-700 mb-1">Kata Laluan</label>
-    <div class="relative">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-            <i class="fa-solid fa-lock text-sm"></i>
-        </div>
-        <input type="password" id="modalPassword" required class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="Masukkan kata laluan">
-        <button type="button" onclick="togolKataLaluan('modalPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
-            <i class="fa-solid fa-eye text-sm"></i>
-        </button>
-    </div>
-</div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Kata Laluan</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <input type="password" id="modalPassword" required class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-600 text-sm" placeholder="Masukkan kata laluan">
+                        <button type="button" onclick="togolKataLaluan('modalPassword', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
                 
                 <div id="modalErrorMsg" class="text-xs text-red-600 bg-red-50 p-3 rounded-xl border border-red-100 hidden flex items-start gap-2">
                     <i id="errorIcon" class="fa-solid fa-circle-exclamation mt-0.5"></i>
@@ -668,7 +827,7 @@
                 <div id="divDaftarIC">
                     <label class="block text-xs font-bold text-gray-700 mb-1">No. Kad Pengenalan</label>
                     <div class="relative">
-                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
                             <i class="fa-solid fa-id-card text-sm"></i>
                         </div>
                         <input type="text" id="daftar_ic" required class="w-full pl-10 pr-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm" placeholder="Tanpa sengkang ( - )">
@@ -686,17 +845,17 @@
                 </div>
                 
                 <div id="divDaftarPassword">
-    <label class="block text-xs font-bold text-gray-700 mb-1">Kata Laluan Baru</label>
-    <div class="relative">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-            <i class="fa-solid fa-lock text-sm"></i>
-        </div>
-        <input type="password" id="daftar_password" required class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm" placeholder="Cipta kata laluan">
-        <button type="button" onclick="togolKataLaluan('daftar_password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-green-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
-            <i class="fa-solid fa-eye text-sm"></i>
-        </button>
-    </div>
-</div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1">Kata Laluan Baru</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <input type="password" id="daftar_password" required class="w-full pl-10 pr-10 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-sm" placeholder="Cipta kata laluan">
+                        <button type="button" onclick="togolKataLaluan('daftar_password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-green-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
 
                 <div>
                     <label class="block text-xs font-bold text-gray-700 mb-1">Peranan Sistem</label>
@@ -776,24 +935,24 @@
                     </div>
                 </div>
                 <div>
-    <label class="block text-sm font-semibold text-gray-700 mb-1">Kata Laluan Baru</label>
-    <div class="relative">
-        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
-            <i class="fa-solid fa-lock text-sm"></i>
-        </div>
-        <input type="password" id="reset_password" required class="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 outline-none">
-        <button type="button" onclick="togolKataLaluan('reset_password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
-            <i class="fa-solid fa-eye text-sm"></i>
-        </button>
-    </div>
-</div>
+                    <label class="block text-sm font-semibold text-gray-700 mb-1">Kata Laluan Baru</label>
+                    <div class="relative">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+                            <i class="fa-solid fa-lock text-sm"></i>
+                        </div>
+                        <input type="password" id="reset_password" required class="w-full pl-10 pr-10 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-red-500 outline-none">
+                        <button type="button" onclick="togolKataLaluan('reset_password', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-red-600 focus:outline-none" title="Lihat / Sembunyi Kata Laluan">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
                 
                 <div class="flex gap-2 mt-2 pt-2">
                     <button type="button" onclick="closeModal()" class="w-1/3 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-2.5 rounded-lg transition duration-200 shadow-md">
                         Batal
                     </button>
                     <button type="submit" id="btnSubmitReset" class="w-2/3 bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg transition duration-200 shadow-md flex items-center justify-center gap-2">
-                        <i class="fa-solid fa-rotate-right"></i> Reset & Kemaskini
+                        <i class="fa-solid fa-rotate-right"></i> Reset &amp; Kemaskini
                     </button>
                 </div>
             </form>
@@ -807,6 +966,105 @@
 <script>
 // Set URL Global untuk Google Apps Script
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec";
+
+// ==========================================
+// KAWALAN SIDEBAR KIRI (ON / OFF) & TAPISAN
+// ==========================================
+let sidebarTerbuka = false;
+let kategoriAktif = "semua";
+
+function togolSidebar() {
+    sidebarTerbuka = !sidebarTerbuka;
+    kemaskiniPaparanSidebar();
+}
+
+function tutupSidebarMobile() {
+    if (window.innerWidth < 1024 && sidebarTerbuka) {
+        sidebarTerbuka = false;
+        kemaskiniPaparanSidebar();
+    }
+}
+
+function kemaskiniPaparanSidebar() {
+    const sidebar = document.getElementById("sidebarModul");
+    const backdrop = document.getElementById("sidebarBackdrop");
+    const utama = document.getElementById("kandunganUtama");
+    const btn = document.getElementById("btnTogolSidebar");
+    const ikon = btn ? btn.querySelector("i") : null;
+
+    if (sidebarTerbuka) {
+        sidebar.classList.remove("-translate-x-full");
+        sidebar.classList.add("translate-x-0");
+        if (window.innerWidth >= 1024) {
+            utama.style.marginLeft = "18rem"; // 288px (w-72)
+            backdrop.classList.add("hidden");
+        } else {
+            utama.style.marginLeft = "0";
+            backdrop.classList.remove("hidden");
+        }
+        if (ikon) { ikon.classList.remove("fa-bars"); ikon.classList.add("fa-indent"); }
+    } else {
+        sidebar.classList.add("-translate-x-full");
+        sidebar.classList.remove("translate-x-0");
+        utama.style.marginLeft = "0";
+        backdrop.classList.add("hidden");
+        if (ikon) { ikon.classList.remove("fa-indent"); ikon.classList.add("fa-bars"); }
+    }
+}
+
+window.addEventListener("resize", () => {
+    if (sidebarTerbuka) kemaskiniPaparanSidebar();
+});
+
+function tapisSidebarModul(kataKunci) {
+    const q = (kataKunci || "").trim().toLowerCase();
+    document.querySelectorAll("#senaraiNavSidebar .sidebar-group").forEach(group => {
+        let adaNampak = false;
+        group.querySelectorAll(".sidebar-link").forEach(link => {
+            if (link.id === "btnPengurusanSidebar" && link.classList.contains("hidden")) return;
+            const teks = link.textContent.toLowerCase();
+            if (!q || teks.includes(q)) {
+                link.style.display = "flex";
+                adaNampak = true;
+            } else {
+                link.style.display = "none";
+            }
+        });
+        group.style.display = adaNampak ? "block" : "none";
+    });
+}
+
+function setKategoriModul(kat, btnEl) {
+    kategoriAktif = kat;
+    document.querySelectorAll("#barPenapisKategori .btn-kat").forEach(b => {
+        b.className = "btn-kat px-3 py-1.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition";
+    });
+    if (btnEl) {
+        btnEl.className = "btn-kat aktif-kat px-3 py-1.5 rounded-full text-xs font-bold bg-blue-900 text-white transition";
+    }
+    tapisGridModul();
+}
+
+function tapisGridModul() {
+    const q = (document.getElementById("cariModulUtama")?.value || "").trim().toLowerCase();
+    document.querySelectorAll("#gridModulUtama .kad-modul").forEach(kad => {
+        const katKad = kad.getAttribute("data-kat") || "";
+        const teks = kad.textContent.toLowerCase();
+        const padanKat = (kategoriAktif === "semua") || (katKad === kategoriAktif);
+        const padanCari = !q || teks.includes(q);
+        // Jangan papar kad Pengurusan jika masih disekat peranan
+        const isPengurusan = kad.id === "btnPengurusan";
+        if (isPengurusan && kad.getAttribute("data-dibenarkan") !== "YA") {
+            kad.classList.add("hidden");
+            return;
+        }
+        if (padanKat && padanCari) {
+            kad.classList.remove("hidden");
+        } else {
+            kad.classList.add("hidden");
+        }
+    });
+}
 
 // ==========================================
 // KONFIGURASI MODUL SENARAI PENYELARAS
@@ -921,7 +1179,6 @@ function muatTurunDataPenyelaras() {
                 return;
             }
 
-            // Tapis penyelaras di jabatan: PENYELARAS INOVASI, PENYELARAS PENYELIDIKAN & PENYELARAS JABATAN
             semuaDataPenyelaras = resData.data
                 .filter(p => {
                     const role = String(p.peranan || "").trim().toUpperCase();
@@ -938,15 +1195,12 @@ function muatTurunDataPenyelaras() {
                     tahun: String(p.tahun || "-").trim()
                 }));
 
-            // Susun mengikut Jabatan kemudian Nama
             semuaDataPenyelaras.sort((a, b) => a.jabatan.localeCompare(b.jabatan) || a.nama.localeCompare(b.nama));
 
-            // Isi pilihan penapis Tahun, Jabatan & Peranan secara dinamik
             const setTahun = [...new Set(semuaDataPenyelaras.map(x => x.tahun).filter(t => t && t !== "-"))].sort((a, b) => b.localeCompare(a));
             const setJabatan = [...new Set(semuaDataPenyelaras.map(x => x.jabatan).filter(j => j && j !== "-"))].sort();
             const setPeranan = [...new Set(semuaDataPenyelaras.map(x => x.peranan).filter(r => r && r !== "-"))];
 
-            // Pastikan "PENYELARAS JABATAN" sentiasa wujud dalam senarai combo box Peranan
             if (!setPeranan.includes("PENYELARAS JABATAN")) {
                 setPeranan.push("PENYELARAS JABATAN");
             }
@@ -960,7 +1214,6 @@ function muatTurunDataPenyelaras() {
             selJabatan.innerHTML = '<option value="">SEMUA JABATAN</option>' +
                 setJabatan.map(j => `<option value="${escapeHtml(j)}">${escapeHtml(dapatkanSingkatanJabatan(j))}</option>`).join("");
 
-            // Kemaskini combo box PERANAN (pastikan ID sepadan dengan HTML anda)
             const selPeranan = document.getElementById("filterPenyelarasPeranan");
             if (selPeranan) {
                 selPeranan.innerHTML = '<option value="">SEMUA PERANAN</option>' +
@@ -1080,6 +1333,7 @@ function muatTurunCSVPenyelaras() {
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 }
+
 // ==========================================
 // FUNGSI: AMBIL SINGKATAN JABATAN
 // ==========================================
@@ -1097,15 +1351,23 @@ function dapatkanSingkatanJabatan(namaPenuh) {
 // ==========================================
 function kemaskiniAksesPengurusan() {
     const btnPengurusan = document.getElementById("btnPengurusan");
-    if (!btnPengurusan) return;
+    const btnPengurusanSidebar = document.getElementById("btnPengurusanSidebar");
     const userLulus = sessionStorage.getItem("userLulus");
     const peranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
     const perananDibenarkan = ["ADMIN", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)", "KUPIK"];
 
     if (userLulus === "YA" && perananDibenarkan.includes(peranan)) {
-        btnPengurusan.classList.remove('hidden');
+        if (btnPengurusan) {
+            btnPengurusan.classList.remove('hidden');
+            btnPengurusan.setAttribute("data-dibenarkan", "YA");
+        }
+        if (btnPengurusanSidebar) btnPengurusanSidebar.classList.remove('hidden');
     } else {
-        btnPengurusan.classList.add('hidden');
+        if (btnPengurusan) {
+            btnPengurusan.classList.add('hidden');
+            btnPengurusan.setAttribute("data-dibenarkan", "TIDAK");
+        }
+        if (btnPengurusanSidebar) btnPengurusanSidebar.classList.add('hidden');
     }
 }
 
@@ -1186,10 +1448,8 @@ function logKeluar() {
 function bukaTetapanSesi() {
     const modal = document.getElementById('modalSesi');
     modal.style.display = 'flex';
-    
     const pesanan = document.getElementById('pesananSesi');
     if (pesanan) pesanan.classList.add('hidden');
-    
     if (typeof muatSesiDanTahun === "function") {
         muatSesiDanTahun();
     }
@@ -1219,13 +1479,10 @@ function muatSesiDanTahun() {
         if (data.status === "BERJAYA") {
             inputSesi.value = data.sesi;
             inputTahun.value = data.tahun;
-            
             localStorage.setItem("sesiAktif", data.sesi);
             localStorage.setItem("tahunAktif", data.tahun);
-
             if (document.getElementById('daftar_sesi')) document.getElementById('daftar_sesi').value = data.sesi;
             if (document.getElementById('daftar_tahun')) document.getElementById('daftar_tahun').value = data.tahun;
-            
             if (typeof kemaskiniTajukTahun === "function") kemaskiniTajukTahun();
         }
         inputSesi.disabled = false;
@@ -1237,7 +1494,6 @@ function muatSesiDanTahun() {
         const tAktif = localStorage.getItem("tahunAktif");
         if (sAktif) inputSesi.value = sAktif;
         if (tAktif) inputTahun.value = tAktif;
-        
         inputSesi.disabled = false;
         inputTahun.disabled = false;
     });
@@ -1404,7 +1660,6 @@ document.addEventListener("DOMContentLoaded", function() {
         btnPengurusan.addEventListener("click", function(e) {
             const peranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
             const perananDibenarkan = ["ADMIN", "PENYELARAS INOVASI", "PENYELARAS PENYELIDIKAN", "KUPIK"];
-            
             if (!perananDibenarkan.includes(peranan)) {
                 e.preventDefault();
                 alert("Akses Ditolak: Anda tidak mempunyai kebenaran untuk mengakses menu Pengurusan.");
@@ -1416,7 +1671,6 @@ document.addEventListener("DOMContentLoaded", function() {
         perananSelect.addEventListener('change', function() {
             const divIC = document.getElementById('divIC');
             const divPass = document.getElementById('divPassword');
-
             if (this.value.toUpperCase() === 'STAF') {
                 if (divIC) divIC.classList.add('hidden');
                 if (divPass) divPass.classList.add('hidden');
@@ -1436,7 +1690,6 @@ document.addEventListener("DOMContentLoaded", function() {
         daftarPeranan.addEventListener('change', function() {
             const divDaftarIc = document.getElementById('divDaftarIC');
             const divDaftarPass = document.getElementById('divDaftarPassword');
-
             if (this.value.toUpperCase() === 'STAF') {
                 if (divDaftarIc) divDaftarIc.classList.add('hidden');
                 if (divDaftarPass) divDaftarPass.classList.add('hidden');
@@ -1455,6 +1708,7 @@ document.addEventListener("DOMContentLoaded", function() {
     loginLinks.forEach(link => {
         link.addEventListener("click", function(e) {
             e.preventDefault();
+            tutupSidebarMobile();
             const openModalKey = this.getAttribute("data-open-modal");
             targetUrl = this.getAttribute("href");
             const namaModul = this.getAttribute("data-module-title");
@@ -1509,7 +1763,6 @@ document.addEventListener("DOMContentLoaded", function() {
         
         setTimeout(() => {
             modalEl.classList.add("hidden");
-            
             if (submitBtn) submitBtn.disabled = false;
             if (submitText) submitText.textContent = "Log Masuk";
             if (loginSubtitle) loginSubtitle.textContent = "Sila log masuk untuk meneruskan";
@@ -1565,15 +1818,10 @@ document.addEventListener("DOMContentLoaded", function() {
             const loginModalEl = document.getElementById("loginModal");
             const modalSesiEl = document.getElementById("modalSesi");
             const modalPenyelarasEl = document.getElementById("modalSenaraiPenyelaras");
-            if (loginModalEl && !loginModalEl.classList.contains("hidden")) {
-                window.closeModal();
-            }
-            if (modalSesiEl && modalSesiEl.style.display === "flex") {
-                tutupModalSesi();
-            }
-            if (modalPenyelarasEl && !modalPenyelarasEl.classList.contains("hidden")) {
-                tutupModalSenaraiPenyelaras();
-            }
+            if (loginModalEl && !loginModalEl.classList.contains("hidden")) window.closeModal();
+            if (modalSesiEl && modalSesiEl.style.display === "flex") tutupModalSesi();
+            if (modalPenyelarasEl && !modalPenyelarasEl.classList.contains("hidden")) tutupModalSenaraiPenyelaras();
+            if (sidebarTerbuka && window.innerWidth < 1024) tutupSidebarMobile();
         }
     });
 
@@ -1654,25 +1902,18 @@ document.addEventListener("DOMContentLoaded", function() {
             }
             else if (data.status === 'PERLU_DAFTAR_SESI') {
                 setPesanLogin('amaran', 'Rekod lama ditemui. Sila daftar semula untuk sesi ' + data.sesiAktif + ' ' + data.tahunAktif + '.');
-                
                 document.getElementById('daftar_nama').value = data.nama || "";
                 document.getElementById('daftar_ic').value = icVal;
                 document.getElementById('daftar_peranan').value = perananInput;
                 document.getElementById('daftar_jabatan').value = jabatanInput;
-                
                 submitBtn.disabled = false; 
                 submitText.textContent = "Log Masuk";
-
-                setTimeout(() => { 
-                    tunjukBorang('divDaftar'); 
-                    errorMsg.classList.add('hidden'); 
-                }, 3000);
+                setTimeout(() => { tunjukBorang('divDaftar'); errorMsg.classList.add('hidden'); }, 3000);
             }
             else {
                 setPesanLogin('ralat', data.mesej || "Maklumat log masuk tidak sah.");
                 submitBtn.disabled = false; 
                 submitText.textContent = "Log Masuk";
-
                 if (data.kod === 'MIGRASI_MENUNGGU' || data.kod === 'RALAT_PADANAN_LAMA' || data.kod === 'STATUS_TIDAK_AKTIF') {
                     setTimeout(() => {
                         loginForm.reset(); 
@@ -1723,13 +1964,8 @@ document.addEventListener("DOMContentLoaded", function() {
                 mesejDaftar.className = 'mb-4 p-3 rounded text-center text-sm font-semibold bg-yellow-100 text-yellow-800 border border-yellow-300';
                 mesejDaftar.innerHTML = '<i class="fa-solid fa-circle-info"></i> Pendaftaran Berjaya!<br><span class="text-xs font-normal">Akaun anda memerlukan pengesahan & kelulusan daripada pentadbir sebelum anda boleh log masuk ke dalam sistem.</span>';
                 mesejDaftar.classList.remove('hidden');
-                
                 document.getElementById('borangDaftar').reset();
-                
-                setTimeout(() => {
-                    tunjukBorang('divLogin');
-                    mesejDaftar.classList.add('hidden');
-                }, 4000);
+                setTimeout(() => { tunjukBorang('divLogin'); mesejDaftar.classList.add('hidden'); }, 4000);
             } else {
                 mesejDaftar.className = 'mb-4 p-3 rounded text-center text-sm font-semibold bg-red-100 text-red-800 border border-red-200';
                 mesejDaftar.innerText = data.mesej || 'Gagal mendaftar pengguna.';
@@ -1770,7 +2006,6 @@ document.addEventListener("DOMContentLoaded", function() {
             mesej.className = `mb-4 p-3 rounded text-center text-sm font-semibold ${data.status==='BERJAYA' ? 'bg-green-100 text-green-800 border border-green-200' : 'bg-red-100 text-red-800 border border-red-200'}`;
             mesej.innerText = data.mesej;
             mesej.classList.remove('hidden');
-            
             if (data.status === 'BERJAYA') {
                 document.getElementById('borangReset').reset();
                 setTimeout(() => tunjukBorang('divLogin'), 4000);
