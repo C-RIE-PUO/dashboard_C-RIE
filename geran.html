@@ -323,7 +323,8 @@
             </div>
             
             <form id="formEditGeran" onsubmit="hantarEditGeran(event)" class="p-6 space-y-5 max-h-[80vh] overflow-y-auto custom-scrollbar">
-                <input type="hidden" id="edit_idRekod">
+    <input type="hidden" id="edit_idRekod">
+    <input type="hidden" id="edit_bil">
                 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div>
@@ -351,9 +352,9 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">No. Rujukan (ID)</label>
-                        <input type="text" id="edit_noRuj" class="w-full px-4 py-2.5 bg-gray-200 border border-gray-300 text-gray-500 rounded-xl text-sm cursor-not-allowed" readonly title="No rujukan tidak boleh diubah">
-                    </div>
+    <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">No. Rujukan (ID)</label>
+    <input type="text" id="edit_noRuj" class="w-full px-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan No. Rujukan (Cth: PKS/2026/GERAN/01)">
+</div>
                     <div class="grid grid-cols-2 gap-2">
                         <div>
                             <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">Tahun Mula</label>
@@ -472,9 +473,13 @@
         const userJabatan = sessionStorage.getItem("jabatan") || "";
         const userPeranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
         
-        const isApprover = ["PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)", "PENYELARAS GERAN (C-RIE)", "KUPIK", "ADMIN"].includes(userPeranan);
+       
+		
+		const isApprover = ["PENYELARAS INOVASI (C-RIE)", "PENYELARAS PENYELIDIKAN (C-RIE)", "PENYELARAS GERAN (C-RIE)", "KUPIK", "ADMIN"].includes(userPeranan);
         const isSuperAdmin = ["ADMIN", "KUPIK"].includes(userPeranan);
-
+        const canEditGeran = ["ADMIN", "KUPIK", "PENYELARAS GERAN (C-RIE)"].includes(userPeranan);
+		
+		
         let dataGeranPenuh = [];
         let dataTapis = [];
         let barChartInstance = null;
@@ -506,15 +511,17 @@
                 document.getElementById('btnTambahData').classList.remove('hidden');
             }
             
-            if (isSuperAdmin) {
-                const headerRow = document.querySelector("#isiJadual").previousElementSibling.querySelector("tr");
-                if (headerRow) {
-                    const thTindakan = document.createElement("th");
-                    thTindakan.className = "p-4 text-center w-28";
-                    thTindakan.innerHTML = "Tindakan";
-                    headerRow.appendChild(thTindakan);
-                }
-            }
+
+			
+			if (canEditGeran) {
+    const headerRow = document.querySelector("#isiJadual").previousElementSibling.querySelector("tr");
+    if (headerRow) {
+        const thTindakan = document.createElement("th");
+        thTindakan.className = "p-4 text-center w-28";
+        thTindakan.innerHTML = "Tindakan";
+        headerRow.appendChild(thTindakan);
+    }
+}
             
             muatTetapanSenarai();
             muatDataGeran();
@@ -840,7 +847,7 @@
             tbody.innerHTML = "";
             
             if (dataTapis.length === 0) {
-                let colSpan = isSuperAdmin ? 9 : 8;
+				let colSpan = canEditGeran ? 9 : 8;
                 tbody.innerHTML = `<tr><td colspan="${colSpan}" class="p-12 text-center text-gray-500 font-medium bg-gray-50/50"><i class="fa-solid fa-folder-open text-2xl text-gray-300 mb-2 block"></i> Tiada data dijumpai berdasarkan carian.</td></tr>`;
                 document.getElementById('infoPaginasi').innerText = `Papar 0 - 0 dari 0 rekod`;
                 if(document.getElementById('btnPrev')) document.getElementById('btnPrev').disabled = true;
@@ -891,23 +898,26 @@
                 else if (statusGeran.includes("TUNGGU") || statusGeran.includes("PROSES")) colorStatus = "text-amber-700 bg-amber-50 border-amber-200";
 
                 let htmlTindakan = "";
-                if (isSuperAdmin) {
-                    let idRekod = row[8] || idx; 
-                    htmlTindakan = `
-                    <td class="p-4 text-center align-top">
-                        <div class="flex flex-col gap-1.5">
-                            <button onclick="editGeran('${idRekod}')" class="w-full bg-blue-50 text-blue-600 border border-blue-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-blue-100 transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-pen-to-square"></i> Edit
-                            </button>
-                            <button onclick="kemaskiniStatusGeran('${idRekod}')" class="w-full bg-amber-50 text-amber-600 border border-amber-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-amber-100 transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-rotate"></i> Status
-                            </button>
-                            <button onclick="padamGeran('${idRekod}')" class="w-full bg-red-50 text-red-600 border border-red-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-red-100 transition shadow-sm flex items-center justify-center gap-1.5">
-                                <i class="fa-solid fa-trash-can"></i> Padam
-                            </button>
-                        </div>
-                    </td>`;
-                }
+if (canEditGeran) {
+    let idRekod = (row[8] && String(row[8]).trim() !== "") ? String(row[8]).trim() : String(row[0]).trim();
+    let btnPadam = isSuperAdmin ? `
+        <button onclick="padamGeran('${idRekod}')" class="w-full bg-red-50 text-red-600 border border-red-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-red-100 transition shadow-sm flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-trash-can"></i> Padam
+        </button>` : '';
+
+    htmlTindakan = `
+    <td class="p-4 text-center align-top">
+        <div class="flex flex-col gap-1.5">
+            <button onclick="editGeran('${idRekod}')" class="w-full bg-blue-50 text-blue-600 border border-blue-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-blue-100 transition shadow-sm flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-pen-to-square"></i> Edit
+            </button>
+            <button onclick="kemaskiniStatusGeran('${idRekod}')" class="w-full bg-amber-50 text-amber-600 border border-amber-200 px-2 py-1.5 rounded-md text-[10px] font-bold hover:bg-amber-100 transition shadow-sm flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-rotate"></i> Status
+            </button>
+            ${btnPadam}
+        </div>
+    </td>`;
+}
 
                 const tr = document.createElement('tr');
                 tr.className = "hover:bg-blue-50/40 transition-colors duration-200";
@@ -967,18 +977,23 @@
             el.value = valClean;
         }
 
-        function editGeran(id) {
-            let row = dataGeranPenuh.find((r, index) => (r[8] || index) == id);
-            if(!row) return alert("Rekod tidak dijumpai!");
-            
-            document.getElementById('edit_idRekod').value = id;
-            document.getElementById('edit_ketua').value = row[1] || "";
-            
-            setSelectValueSafe('edit_jabatan', row[3] || "");
-            setSelectValueSafe('edit_jenis', row[7] || "");
+function editGeran(id) {
+    let idStr = String(id).trim();
+    let row = dataGeranPenuh.find(r => 
+        (r[8] && String(r[8]).trim() === idStr) || 
+        (r[0] !== undefined && String(r[0]).trim() === idStr)
+    );
+    if(!row) return alert("Rekod tidak dijumpai!");
+    
+    document.getElementById('edit_idRekod').value = row[8] ? String(row[8]).trim() : "";
+    document.getElementById('edit_bil').value = row[0] !== undefined ? String(row[0]).trim() : "";
+    document.getElementById('edit_ketua').value = row[1] || "";
+    
+    setSelectValueSafe('edit_jabatan', row[3] || "");
+    setSelectValueSafe('edit_jenis', row[7] || "");
 
-            document.getElementById('edit_tajuk').value = row[6] || "";
-            document.getElementById('edit_noRuj').value = row[8] || "TIADA NO RUJUKAN";
+    document.getElementById('edit_tajuk').value = row[6] || "";
+    document.getElementById('edit_noRuj').value = row[8] ? String(row[8]).trim() : "";
             document.getElementById('edit_mula').value = row[9] || "";
             document.getElementById('edit_tamat').value = row[10] || "";
             document.getElementById('edit_nilai').value = row[11] ? String(row[11]).replace(/[^0-9.-]+/g,"") : "";
@@ -997,19 +1012,22 @@
             btn.disabled = true;
             btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan...`;
 
-            const payload = {
-                action: "editGeran",
-                idRekod: document.getElementById('edit_idRekod').value,
-                ketua: document.getElementById('edit_ketua').value,
-                jabatan: dapatkanNamaPendekJabatan(document.getElementById('edit_jabatan').value),
-                tajuk: document.getElementById('edit_tajuk').value,
-                jenis: document.getElementById('edit_jenis').value,
-                mula: document.getElementById('edit_mula').value,
-                tamat: document.getElementById('edit_tamat').value,
-                nilai: document.getElementById('edit_nilai').value,
-                peratus: document.getElementById('edit_peratus').value
-            };
+const rowAsal = dataGeranPenuh.find((r, index) => (r[8] || index) == document.getElementById('edit_idRekod').value);
 
+const payload = {
+    action: "editGeran",
+    idRekod: document.getElementById('edit_idRekod').value.trim(),
+    bil: document.getElementById('edit_bil').value.trim(),
+    noRuj: document.getElementById('edit_noRuj').value.trim(),
+    ketua: document.getElementById('edit_ketua').value,
+    jabatan: dapatkanNamaPendekJabatan(document.getElementById('edit_jabatan').value),
+    tajuk: document.getElementById('edit_tajuk').value,
+    jenis: document.getElementById('edit_jenis').value,
+    mula: document.getElementById('edit_mula').value,
+    tamat: document.getElementById('edit_tamat').value,
+    nilai: document.getElementById('edit_nilai').value,
+    peratus: document.getElementById('edit_peratus').value
+};
             fetch(SCRIPT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -1032,12 +1050,16 @@
             });
         }
 
-        function kemaskiniStatusGeran(id) {
-            let row = dataGeranPenuh.find((r, index) => (r[8] || index) == id);
+function kemaskiniStatusGeran(id) {
+            let idStr = String(id).trim();
+            let row = dataGeranPenuh.find(r => 
+                (r[8] && String(r[8]).trim() === idStr) || 
+                (r[0] !== undefined && String(r[0]).trim() === idStr)
+            );
             if(!row) return alert("Rekod tidak dijumpai!");
             
-            document.getElementById('status_idRekod').value = id;
-            document.getElementById('label_status_noRuj').innerText = row[8] || "TIADA NO RUJUKAN";
+            document.getElementById('status_idRekod').value = (row[8] && String(row[8]).trim() !== "") ? String(row[8]).trim() : String(row[0]).trim();
+            document.getElementById('label_status_noRuj').innerText = (row[8] && String(row[8]).trim() !== "") ? row[8] : `TIADA NO RUJUKAN (BIL: ${row[0]})`;
             
             let statusSemasa = String(row[13] || "").toUpperCase();
             let elSelect = document.getElementById('status_pilihan');
