@@ -658,6 +658,19 @@
           <p class="text-[11px] text-slate-500">*Boleh pilih <strong>satu persatu</strong> atau <strong>semua sekali gus</strong> (maksimum 10 gambar berbeza). Sistem menyekat gambar yang sama secara automatik.</p>
           <div id="bekasPratontonGambar" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-2"></div>
         </div>
+		
+		<!-- BAR KEMAJUAN PROSES GAMBAR TEMPATAN -->
+<div id="bekasProgressGambar" class="hidden mt-2 bg-white border border-blue-200 rounded-xl p-3 space-y-1.5 shadow-sm">
+  <div class="flex items-center justify-between text-[11px] font-bold">
+    <span id="teksStatusGambar" class="text-blue-700 flex items-center gap-1.5">
+      <i class="fa-solid fa-spinner fa-spin"></i> Memproses gambar...
+    </span>
+    <span id="peratusGambar" class="text-slate-700 font-extrabold">0%</span>
+  </div>
+  <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+    <div id="barProgressGambar" class="h-full bg-gradient-to-r from-blue-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+  </div>
+</div>
 
         <!-- BUTANG SIMPAN -->
         <div class="flex justify-end gap-3 pt-3 border-t border-slate-200">
@@ -709,6 +722,36 @@
       </div>
     </div>
   </div>
+  
+  <!-- MODAL OVERLAY PROSES DINAMIK (MUAT NAIK & JANA LAPORAN) -->
+<div id="modalProsesOverlay" class="fixed inset-0 z-[100] hidden modal-backdrop flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 border border-slate-200 text-center space-y-4">
+    <div class="relative w-16 h-16 mx-auto flex items-center justify-center">
+      <div class="absolute inset-0 rounded-full border-4 border-blue-100"></div>
+      <div class="absolute inset-0 rounded-full border-4 border-blue-600 border-t-transparent animate-spin"></div>
+      <i id="ikonProsesOverlay" class="fa-solid fa-cloud-arrow-up text-xl text-blue-700"></i>
+    </div>
+
+    <div>
+      <h4 id="tajukProsesOverlay" class="text-base font-extrabold text-slate-900">Memproses Permintaan...</h4>
+      <p id="subTajukProsesOverlay" class="text-xs text-slate-500 mt-1">Sila tunggu sebentar dan jangan tutup tetingkap ini.</p>
+    </div>
+
+    <div class="space-y-1.5 text-left">
+      <div class="flex justify-between text-[11px] font-bold">
+        <span id="labelLangkahProses" class="text-blue-700">Menyediakan data...</span>
+        <span id="peratusProsesOverlay" class="text-slate-700 font-extrabold">0%</span>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden border border-slate-200">
+        <div id="barProsesOverlay" class="h-full bg-gradient-to-r from-blue-600 via-indigo-600 to-emerald-500 transition-all duration-500 ease-out" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <div class="flex items-center justify-center gap-2 text-[10px] font-semibold text-slate-400 pt-1">
+      <i class="fa-solid fa-shield-halved text-emerald-500"></i> Sistem Pengurusan Aktiviti C-RIE
+    </div>
+  </div>
+</div>
 
   <script>
     const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec';
@@ -774,6 +817,57 @@
     function adaAksesPenuhAktiviti() {
       return PERANAN_SAH_AKTIVITI.includes(PERANAN_PENGGUNA_LOGIN);
     }
+	
+	// =========================================================================
+// HELPER PAPARAN PROSES DINAMIK (OVERLAY & PROGRESS BAR)
+// =========================================================================
+let timerSimulasiProses = null;
+
+function bukaOverlayProses(tajuk, subTajuk, ikonClass = "fa-cloud-arrow-up", langkahSenarai = []) {
+  document.getElementById("tajukProsesOverlay").textContent = tajuk;
+  document.getElementById("subTajukProsesOverlay").textContent = subTajuk;
+  document.getElementById("ikonProsesOverlay").className = `fa-solid ${ikonClass} text-xl text-blue-700`;
+  kemaskiniOverlayProses(8, langkahSenarai[0] || "Memulakan proses...");
+  document.getElementById("modalProsesOverlay").classList.remove("hidden");
+
+  if (timerSimulasiProses) clearInterval(timerSimulasiProses);
+  if (langkahSenarai.length > 1) {
+    let idx = 0;
+    let pct = 12;
+    timerSimulasiProses = setInterval(() => {
+      if (pct < 90) {
+        pct += Math.floor(Math.random() * 10) + 5;
+        if (pct > 90) pct = 90;
+        idx = Math.min(langkahSenarai.length - 1, Math.floor((pct / 90) * langkahSenarai.length));
+        kemaskiniOverlayProses(pct, langkahSenarai[idx]);
+      }
+    }, 900);
+  }
+}
+
+function kemaskiniOverlayProses(peratus, labelLangkah) {
+  const bar = document.getElementById("barProsesOverlay");
+  const teksPct = document.getElementById("peratusProsesOverlay");
+  const teksLabel = document.getElementById("labelLangkahProses");
+  if (bar) bar.style.width = `${peratus}%`;
+  if (teksPct) teksPct.textContent = `${peratus}%`;
+  if (teksLabel && labelLangkah) teksLabel.textContent = labelLangkah;
+}
+
+function tutupOverlayProses(selesaiBerjaya = false) {
+  if (timerSimulasiProses) {
+    clearInterval(timerSimulasiProses);
+    timerSimulasiProses = null;
+  }
+  if (selesaiBerjaya) {
+    kemaskiniOverlayProses(100, "Selesai!");
+    setTimeout(() => {
+      document.getElementById("modalProsesOverlay").classList.add("hidden");
+    }, 450);
+  } else {
+    document.getElementById("modalProsesOverlay").classList.add("hidden");
+  }
+}
 
     function terapkanKawalanAksesUI() {
       const dibenarkan = adaAksesPenuhAktiviti();
@@ -1412,19 +1506,56 @@
 
       let htmlLampiranPenuh = "";
       if (penuh) {
+        const isLandscape = (orientasi === "LANDSCAPE");
+        const maxTinggiGambar = isLandscape ? "230px" : "260px";
+
         htmlLampiranPenuh = rekod.map(r => {
           const urls = r.link_gambar ? r.link_gambar.split(/[\n,]+/).map(u => u.trim()).filter(Boolean) : [];
-          const gridImg = urls.length > 0 ? `
-            <div style="margin-top:12px; break-inside:avoid;">
-              <div style="background:#1e3a8a; color:#fff; padding:5px 10px; font-weight:bold; font-size:11px; border-radius:4px; margin-bottom:8px;">LAMPIRAN BERGAMBAR AKTIVITI</div>
-              <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:8px;">
-                ${urls.map((u, i) => `
-                  <div style="border:1px solid #cbd5e1; padding:5px; border-radius:5px; text-align:center; background:#f8fafc;">
-                    <img src="${tukarUrlDriveKePreview(u)}" style="width:100%; height:175px; object-fit:cover; border-radius:4px;" />
-                    <div style="font-size:9px; color:#475569; margin-top:3px;">Gambar ${i + 1} (${r.id})</div>
+          
+          // Susun gambar 2 kolum menggunakan jadual HTML supaya tidak terpotong & kemas ketika dicetak
+          let rowsGambarHtml = "";
+          for (let i = 0; i < urls.length; i += 2) {
+            const img1 = urls[i];
+            const img2 = urls[i + 1];
+
+            const renderSelGambar = (url, index) => {
+              if (!url) return `<td style="width:50%; border:none;"></td>`;
+              return `
+                <td style="width:50%; padding:6px; vertical-align:top; border:none;">
+                  <div style="border:1px solid #cbd5e1; padding:8px; border-radius:6px; background:#f8fafc; text-align:center; break-inside:avoid; page-break-inside:avoid;">
+                    <div style="width:100%; height:${maxTinggiGambar}; background:#ffffff; border:1px solid #e2e8f0; border-radius:4px; display:table; margin:0 auto;">
+                      <div style="display:table-cell; vertical-align:middle; text-align:center; padding:4px;">
+                        <img src="${tukarUrlDriveKePreview(url)}" 
+                             style="max-width:100%; max-height:${maxTinggiGambar}; width:auto; height:auto; display:inline-block; margin:0 auto;" />
+                      </div>
+                    </div>
+                    <div style="font-size:9.5px; font-weight:bold; color:#475569; margin-top:6px;">
+                      Gambar Aktiviti ${index + 1} (${r.id})
+                    </div>
                   </div>
-                `).join("")}
+                </td>
+              `;
+            };
+
+            rowsGambarHtml += `
+              <tr style="break-inside:avoid; page-break-inside:avoid;">
+                ${renderSelGambar(img1, i)}
+                ${renderSelGambar(img2, i + 1)}
+              </tr>
+            `;
+          }
+
+          // KOD BAHARU (Muka surat baharu + tajuk & gambar sentiasa bersama):
+          const gridImg = urls.length > 0 ? `
+            <div style="page-break-before:always; break-before:page; page-break-inside:avoid; break-inside:avoid; margin-top:0;">
+              <div style="background:#1e3a8a; color:#fff; padding:6px 10px; font-weight:bold; font-size:11px; border-radius:4px; margin-bottom:8px; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+                LAMPIRAN BERGAMBAR AKTIVITI (${urls.length} GAMBAR)
               </div>
+              <table style="width:100%; border-collapse:collapse; table-layout:fixed;">
+                <tbody>
+                  ${rowsGambarHtml}
+                </tbody>
+              </table>
             </div>
           ` : "";
 
@@ -1451,7 +1582,6 @@
           `;
         }).join("");
       }
-
       const winPrint = window.open("", "_blank");
       winPrint.document.write(`
         <!DOCTYPE html>
@@ -1509,62 +1639,75 @@
     }
 
     async function janaLaporanDariPelayan() {
-      if (!adaAksesPenuhAktiviti()) {
-        alert("Anda tidak mempunyai kebenaran untuk menjana atau memuat turun laporan PDF.");
-        return;
-      }
+  if (!adaAksesPenuhAktiviti()) {
+    alert("Anda tidak mempunyai kebenaran untuk menjana atau memuat turun laporan PDF.");
+    return;
+  }
 
-      const rekod = dapatkanRekodTerpilihUntukLaporan();
-      const lajur = dapatkanLajurTerpilihUntukLaporan();
-      const orientasi = document.querySelector('input[name="orientasiPdf"]:checked').value;
-      const stat = document.getElementById("chkSertakanStatistik").checked;
-      const penuh = document.getElementById("chkSertakanLaporanPenuh").checked;
-      const modGabung = penuh ? document.querySelector('input[name="modGabungLaporan"]:checked').value : "GABUNG";
+  const rekod = dapatkanRekodTerpilihUntukLaporan();
+  const lajur = dapatkanLajurTerpilihUntukLaporan();
+  const orientasi = document.querySelector('input[name="orientasiPdf"]:checked').value;
+  const stat = document.getElementById("chkSertakanStatistik").checked;
+  const penuh = document.getElementById("chkSertakanLaporanPenuh").checked;
+  const modGabung = penuh ? document.querySelector('input[name="modGabungLaporan"]:checked').value : "GABUNG";
 
-      const btn = document.getElementById("btnJanaServerPdfWizard");
-      const teksAsal = btn.innerHTML;
-      btn.disabled = true;
-      btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin text-xl"></i> <div><div class="text-xs font-extrabold">Sedang Menjana Fail PDF...</div><div class="text-[11px] text-indigo-100">Sila tunggu sebentar</div></div>`;
+  const btn = document.getElementById("btnJanaServerPdfWizard");
+  const teksAsal = btn.innerHTML;
+  btn.disabled = true;
 
-      try {
-        const res = await fetch(SCRIPT_URL, {
-          method: "POST",
-          body: JSON.stringify({
-            action: "janaLaporanDinamik",
-            PERANAN: PERANAN_PENGGUNA_LOGIN || "STAF",
-            REKOD: rekod,
-            LAJUR: lajur,
-            SERTAKAN_STATISTIK: stat,
-            SERTAKAN_LAPORAN_PENUH: penuh,
-            MOD_GABUNGAN: modGabung,
-            ORIENTASI: orientasi,
-            PENAPIS_INFO: document.getElementById("labelPenapisAktif").textContent
-          })
-        });
-        const hasil = await res.json();
+  bukaOverlayProses(
+    "Menjana Laporan PDF Rasmi",
+    `Menyusun ${rekod.length} rekod aktiviti beserta tetapan halaman anda...`,
+    "fa-file-pdf",
+    [
+      "Mengumpul data & statistik rekod...",
+      "Menyusun lajur jadual & orientasi PDF...",
+      penuh ? "Memuat turun & menyusun lampiran bergambar..." : "Membina struktur dokumen PDF...",
+      "Menyimpan fail PDF di Google Drive..."
+    ]
+  );
 
-        if (hasil.status === "BERJAYA" && Array.isArray(hasil.senarai_pdf)) {
-          const bekas = document.getElementById("bekasHasilFailWizard");
-          const senaraiDiv = document.getElementById("senaraiPautanPdfWizard");
-          senaraiDiv.innerHTML = hasil.senarai_pdf.map(f => `
-            <a href="${f.url}" target="_blank"
-              class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100/60 text-xs font-bold text-slate-800 transition">
-              <span class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-600 text-sm"></i> ${f.nama}</span>
-              <span class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px]">Buka / Muat Turun</span>
-            </a>
-          `).join("");
-          bekas.classList.remove("hidden");
-        } else {
-          alert("Ralat: " + (hasil.mesej || "Gagal menjana fail PDF."));
-        }
-      } catch (err) {
-        alert("Ralat sambungan pelayan: " + err.message);
-      } finally {
-        btn.disabled = false;
-        btn.innerHTML = teksAsal;
-      }
+  try {
+    const res = await fetch(SCRIPT_URL, {
+      method: "POST",
+      body: JSON.stringify({
+        action: "janaLaporanDinamik",
+        PERANAN: PERANAN_PENGGUNA_LOGIN || "STAF",
+        REKOD: rekod,
+        LAJUR: lajur,
+        SERTAKAN_STATISTIK: stat,
+        SERTAKAN_LAPORAN_PENUH: penuh,
+        MOD_GABUNGAN: modGabung,
+        ORIENTASI: orientasi,
+        PENAPIS_INFO: document.getElementById("labelPenapisAktif").textContent
+      })
+    });
+    const hasil = await res.json();
+
+    if (hasil.status === "BERJAYA" && Array.isArray(hasil.senarai_pdf)) {
+      tutupOverlayProses(true);
+      const bekas = document.getElementById("bekasHasilFailWizard");
+      const senaraiDiv = document.getElementById("senaraiPautanPdfWizard");
+      senaraiDiv.innerHTML = hasil.senarai_pdf.map(f => `
+        <a href="${f.url}" target="_blank"
+          class="flex items-center justify-between p-2.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100/60 text-xs font-bold text-slate-800 transition">
+          <span class="flex items-center gap-2"><i class="fa-solid fa-file-pdf text-red-600 text-sm"></i> ${f.nama}</span>
+          <span class="px-2.5 py-1 rounded bg-emerald-600 text-white text-[11px]">Buka / Muat Turun</span>
+        </a>
+      `).join("");
+      bekas.classList.remove("hidden");
+    } else {
+      tutupOverlayProses(false);
+      alert("Ralat: " + (hasil.mesej || "Gagal menjana fail PDF."));
     }
-
+  } catch (err) {
+    tutupOverlayProses(false);
+    alert("Ralat sambungan pelayan: " + err.message);
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = teksAsal;
+  }
+}
     // =========================================================================
     // 5. FUNGSI GALERI PREVIEW GAMBAR (NEXT / PREVIOUS)
     // =========================================================================
@@ -1655,32 +1798,47 @@
     }
 
     function kemaskiniPreviewRujukan() {
-      const editId = document.getElementById("editId").value;
-      if (editId) {
-        document.getElementById("previewNoRujukan").textContent = editId;
-        return;
-      }
-      const kat = document.getElementById("inputKategori").value;
-      const sub = document.getElementById("inputSubKategori").value;
-      const thn = document.getElementById("inputTahun").value || new Date().getFullYear();
+  const editId = document.getElementById("editId").value;
+  const kat = document.getElementById("inputKategori").value;
+  const sub = document.getElementById("inputSubKategori").value;
+  const thn = document.getElementById("inputTahun").value || new Date().getFullYear();
 
-      const kodKat = kat === "INOVASI" ? "INO" : "PNY";
-      const mapKod = {
-        "PROJEK PELAJAR": "PP", "GERAN": "GRN", "PENGKOMERSILAN": "KOM",
-        "HARTA INTELEK": "HI", "PENERBITAN": "PNB", "KIK": "KIK"
-      };
-      const kodSub = mapKod[sub] || "UMM";
-      const prefix = `CRIE-${kodKat}-${kodSub}-${thn}-`;
+  const kodKat = kat === "INOVASI" ? "INO" : "PNY";
+  const mapKod = {
+    "PROJEK PELAJAR": "PP", "GERAN": "GRN", "PENGKOMERSILAN": "KOM",
+    "HARTA INTELEK": "HI", "PENERBITAN": "PNB", "KIK": "KIK"
+  };
+  const kodSub = mapKod[sub] || "UMM";
+  const prefix = `CRIE-${kodKat}-${kodSub}-${thn}-`;
 
-      let maxSeq = 0;
-      semuaDataAktiviti.forEach(item => {
-        if ((item.id || "").startsWith(prefix)) {
-          const num = parseInt(item.id.replace(prefix, ""), 10);
-          if (!isNaN(num) && num > maxSeq) maxSeq = num;
-        }
-      });
-      document.getElementById("previewNoRujukan").textContent = prefix + String(maxSeq + 1).padStart(3, "0");
+  // Jika sedang mengemaskini dan prefix (Kategori, Sub Kategori & Tahun) TIDAK berubah, kekalkan ID asal
+  if (editId && editId.startsWith(prefix)) {
+    document.getElementById("previewNoRujukan").textContent = editId;
+    return;
+  }
+
+  // Semak semua ID sedia ada supaya tiada duplicate
+  const setIdSediaAda = new Set(semuaDataAktiviti.map(item => (item.id || "").trim().toUpperCase()));
+  let maxSeq = 0;
+
+  semuaDataAktiviti.forEach(item => {
+    const idItem = (item.id || "").trim().toUpperCase();
+    if (idItem.startsWith(prefix)) {
+      const num = parseInt(idItem.replace(prefix, ""), 10);
+      if (!isNaN(num) && num > maxSeq) maxSeq = num;
     }
+  });
+
+  // Pastikan nombor siri yang dipilih benar-benar belum wujud (anti-duplicate)
+  let seqBaru = maxSeq + 1;
+  let idCadangan = prefix + String(seqBaru).padStart(3, "0");
+  while (setIdSediaAda.has(idCadangan)) {
+    seqBaru++;
+    idCadangan = prefix + String(seqBaru).padStart(3, "0");
+  }
+
+  document.getElementById("previewNoRujukan").textContent = idCadangan;
+}
 
     function semakJenisLainLain() {
       const jenis = document.getElementById("inputJenisAktiviti").value;
@@ -1886,68 +2044,86 @@
     }
 
     async function prosesPratontonGambar(event) {
-      const files = Array.from(event.target.files);
-      event.target.value = "";
-      if (files.length === 0) return;
+  const files = Array.from(event.target.files);
+  event.target.value = "";
+  if (files.length === 0) return;
 
-      const jumlahSediaAda = gambarKekalEdit.length + gambarBaharuBase64.length;
-      const bakiSlot = Math.max(0, MAX_BILANGAN_GAMBAR - jumlahSediaAda);
+  const jumlahSediaAda = gambarKekalEdit.length + gambarBaharuBase64.length;
+  const bakiSlot = Math.max(0, MAX_BILANGAN_GAMBAR - jumlahSediaAda);
 
-      if (bakiSlot === 0) {
-        alert(`Had maksimum ${MAX_BILANGAN_GAMBAR} keping gambar telah dicapai. Sila padam gambar sedia ada jika ingin menukar.`);
-        return;
-      }
+  if (bakiSlot === 0) {
+    alert(`Had maksimum ${MAX_BILANGAN_GAMBAR} keping gambar telah dicapai. Sila padam gambar sedia ada jika ingin menukar.`);
+    return;
+  }
 
-      if (files.length > bakiSlot) {
-        alert(`Maksimum ${MAX_BILANGAN_GAMBAR} keping gambar sahaja dibenarkan bagi setiap laporan. Hanya ${bakiSlot} gambar pertama yang sah akan diproses.`);
-      }
+  if (files.length > bakiSlot) {
+    alert(`Maksimum ${MAX_BILANGAN_GAMBAR} keping gambar sahaja dibenarkan bagi setiap laporan. Hanya ${bakiSlot} gambar pertama yang sah akan diproses.`);
+  }
 
-      let failPenduaDikesan = [];
-      let failMelebihiSaiz = [];
+  const failUntukDiproses = files.slice(0, bakiSlot);
+  const bekasProg = document.getElementById("bekasProgressGambar");
+  const teksProg = document.getElementById("teksStatusGambar");
+  const pctProg = document.getElementById("peratusGambar");
+  const barProg = document.getElementById("barProgressGambar");
 
-      for (const file of files) {
-        if ((gambarKekalEdit.length + gambarBaharuBase64.length) >= MAX_BILANGAN_GAMBAR) break;
+  bekasProg.classList.remove("hidden");
+  let failPenduaDikesan = [];
+  let failMelebihiSaiz = [];
 
-        if (file.size > MAX_SAIZ_GAMBAR_BYTES) {
-          failMelebihiSaiz.push(`${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`);
-          continue;
-        }
+  for (let i = 0; i < failUntukDiproses.length; i++) {
+    const file = failUntukDiproses[i];
+    if ((gambarKekalEdit.length + gambarBaharuBase64.length) >= MAX_BILANGAN_GAMBAR) break;
 
-        const arrayBuffer = await file.arrayBuffer();
-        const sha256 = await kiraSha256Buffer(arrayBuffer);
+    const peratusSemasa = Math.round(((i) / failUntukDiproses.length) * 100);
+    teksProg.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Memproses gambar ${i + 1} / ${failUntukDiproses.length}: ${file.name}`;
+    pctProg.textContent = `${peratusSemasa}%`;
+    barProg.style.width = `${peratusSemasa}%`;
 
-        const sudahAdaDalamBaharu = gambarBaharuBase64.some(g => g.sha256 === sha256);
-        const sudahAdaDalamKekal = hashGambarKekalSet.has(sha256);
-
-        if (sudahAdaDalamBaharu || sudahAdaDalamKekal) {
-          failPenduaDikesan.push(file.name);
-          continue;
-        }
-
-        const base64Full = await new Promise((resolve) => {
-          const reader = new FileReader();
-          reader.onload = e => resolve(e.target.result);
-          reader.readAsDataURL(file);
-        });
-
-        gambarBaharuBase64.push({
-          mimeType: file.type,
-          dataBase64: base64Full.split(",")[1],
-          fullDataUrl: base64Full,
-          namaFail: file.name,
-          sha256: sha256
-        });
-        renderPratontonBorang();
-      }
-
-      if (failMelebihiSaiz.length > 0) {
-        alert(`Fail berikut melebihi had 10 MB dan tidak dimuat naik:\n• ${failMelebihiSaiz.join("\n• ")}`);
-      }
-
-      if (failPenduaDikesan.length > 0) {
-        alert(`Gambar yang sama telah dikesan dan tidak dimuat naik semula:\n• ${failPenduaDikesan.join("\n• ")}`);
-      }
+    if (file.size > MAX_SAIZ_GAMBAR_BYTES) {
+      failMelebihiSaiz.push(`${file.name} (${(file.size / (1024 * 1024)).toFixed(2)} MB)`);
+      continue;
     }
+
+    const arrayBuffer = await file.arrayBuffer();
+    const sha256 = await kiraSha256Buffer(arrayBuffer);
+
+    const sudahAdaDalamBaharu = gambarBaharuBase64.some(g => g.sha256 === sha256);
+    const sudahAdaDalamKekal = hashGambarKekalSet.has(sha256);
+
+    if (sudahAdaDalamBaharu || sudahAdaDalamKekal) {
+      failPenduaDikesan.push(file.name);
+      continue;
+    }
+
+    const base64Full = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onload = e => resolve(e.target.result);
+      reader.readAsDataURL(file);
+    });
+
+    gambarBaharuBase64.push({
+      mimeType: file.type,
+      dataBase64: base64Full.split(",")[1],
+      fullDataUrl: base64Full,
+      namaFail: file.name,
+      sha256: sha256
+    });
+    renderPratontonBorang();
+  }
+
+  teksProg.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-600"></i> Selesai memproses ${failUntukDiproses.length} gambar.`;
+  pctProg.textContent = `100%`;
+  barProg.style.width = `100%`;
+  setTimeout(() => bekasProg.classList.add("hidden"), 1000);
+
+  if (failMelebihiSaiz.length > 0) {
+    alert(`Fail berikut melebihi had 10 MB dan tidak dimuat naik:\n• ${failMelebihiSaiz.join("\n• ")}`);
+  }
+
+  if (failPenduaDikesan.length > 0) {
+    alert(`Gambar yang sama telah dikesan dan tidak dimuat naik semula:\n• ${failPenduaDikesan.join("\n• ")}`);
+  }
+}
 
     function padamGambarKekal(idx) {
       gambarKekalEdit.splice(idx, 1);
@@ -2034,6 +2210,24 @@
       btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Menyimpan & Menjana PDF...`;
 
       const editId = document.getElementById("editId").value;
+      const adaGambarBaharu = gambarBaharuBase64.length > 0;
+
+      // Aktifkan paparan overlay proses dinamik
+      bukaOverlayProses(
+        editId ? "Mengemaskini Rekod & Laporan PDF" : "Menyimpan Rekod & Menjana PDF",
+        adaGambarBaharu
+          ? `Sedang memuat naik ${gambarBaharuBase64.length} gambar baharu dan menjana laporan rasmi...`
+          : "Sedang menyimpan maklumat ke sistem dan menjana laporan PDF...",
+        adaGambarBaharu ? "fa-images" : "fa-file-pdf",
+        [
+          "Mengesahkan maklumat borang...",
+          adaGambarBaharu ? `Memuat naik ${gambarBaharuBase64.length} gambar ke Google Drive...` : "Menyimpan data ke Google Spreadsheet...",
+          "Menjana No. Rujukan & dokumen laporan PDF...",
+          "Mengemaskini pautan fail laporan..."
+        ]
+      );
+
+      // Kod pembinaan payload asal dikekalkan sepenuhnya
       const jenisDipilih = document.getElementById("inputJenisAktiviti").value;
       const jenisAkhir = (jenisDipilih === "LAIN-LAIN")
         ? document.getElementById("inputJenisLainText").value.trim().toUpperCase()
@@ -2048,10 +2242,11 @@
         mimeType: g.mimeType,
         dataBase64: g.dataBase64
       }));
-
+      const previewId = document.getElementById("previewNoRujukan").textContent.trim();
       const payload = {
         action: editId ? "kemaskiniAktiviti" : "tambahAktiviti",
         ID: editId,
+		ID_BARU: editId ? previewId : "",
         NAMA: namaAktivitiPenuh,
         TAHUN: document.getElementById("inputTahun").value.trim(),
         TARIKH_MASA: tarikhMasaGabung,
@@ -2076,20 +2271,24 @@
         const hasil = await res.json();
 
         if (hasil.status === "BERJAYA") {
-          alert(hasil.mesej);
-          tutupModal();
-          muatDataAktiviti();
+          tutupOverlayProses(true);
+          setTimeout(() => {
+            alert(hasil.mesej);
+            tutupModal();
+            muatDataAktiviti();
+          }, 460);
         } else {
+          tutupOverlayProses(false);
           alert("Ralat: " + (hasil.mesej || "Gagal menyimpan rekod."));
         }
       } catch (err) {
+        tutupOverlayProses(false);
         alert("Ralat sambungan pelayan: " + err.message);
       } finally {
         btn.disabled = false;
         btn.innerHTML = teksAsal;
       }
     }
-
     async function padamRekod(id) {
       if (!adaAksesPenuhAktiviti()) {
         alert("Anda tidak mempunyai kebenaran untuk memadam rekod aktiviti.");
