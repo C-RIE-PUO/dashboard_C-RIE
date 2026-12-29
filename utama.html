@@ -551,7 +551,7 @@
                             <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 border border-indigo-200">🇬🇧 BI: <strong id="totalBIPenerbitan">0</strong></span>
                         </div>
                     </div>
-                    <div id="gridPecahanBahasaPenerbitan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+                    <div id="gridPecahanBahasaPenerbitan" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3"></div>
                 </div>
 
                 <!-- BAHAGIAN GRAF UTAMA: CARTA BAR & CARTA PAI -->
@@ -1109,6 +1109,7 @@
         let rekodTapisanSemasa = [];
         let rekodSumberModalLaporan = [];
         let tapisanPeringkatAktif = "SEMUA";
+		let tapisanKategoriPenerbitanAktif = "SEMUA"; // <--- TAMBAH BARIS INI
         let cartaBarInstance = null;
         let cartaPaiInstance = null;
         let cartaPaiPeringkatInstance = null;
@@ -1540,36 +1541,39 @@
         }
 
         function normalkanKategoriPenerbitanJS(item, sumberTab = "") {
-            const rawKat = String(
-                item.kategori_penerbitan ||
-                item.Kategori_Penerbitan ||
-                item.kategori ||
-                item.Kategori ||
-                item.jenis_penerbitan ||
-                item.Jenis_Penerbitan ||
-                sumberTab ||
-                ""
-            ).trim().toUpperCase();
+    const rawKat = String(
+        item.kategori_penerbitan ||
+        item.Kategori_Penerbitan ||
+        item.kategori ||
+        item.Kategori ||
+        item.jenis_penerbitan ||
+        item.Jenis_Penerbitan ||
+        sumberTab ||
+        ""
+    ).trim().toUpperCase();
 
-            const namaBab = String(item.Nama_Bab || item.nama_bab || "").trim();
+    const namaBab = String(item.Nama_Bab || item.nama_bab || "").trim();
 
-            if (rawKat.includes("PROSIDING") || rawKat.includes("PROCEEDING") || rawKat.includes("EPROSIDING") || rawKat.includes("AKHBAR") || rawKat.includes("MAJALAH") || rawKat.includes("KREATIF")) {
-                return "PROSIDING";
-            }
-            if (rawKat.includes("BAB") || (rawKat.includes("BUKU") && namaBab && namaBab !== "-")) {
-                return "BAB DALAM BUKU";
-            }
-            if (rawKat.includes("BUKU") || rawKat.includes("BOOK") || rawKat.includes("E-BOOK") || rawKat.includes("EBOOK")) {
-                return "BUKU / E-BOOK";
-            }
-            if (rawKat.includes("DIGEST") || rawKat.includes("MONOGRAF") || rawKat.includes("UMUM")) {
-                return "DIGEST";
-            }
-            if (rawKat.includes("JURNAL") || rawKat.includes("JOURNAL")) {
-                return "JURNAL";
-            }
-            return "JURNAL";
-        }
+    if (rawKat.includes("MAJALAH")) {
+        return "MAJALAH";
+    }
+    if (rawKat.includes("PROSIDING") || rawKat.includes("PROCEEDING") || rawKat.includes("EPROSIDING") || rawKat.includes("AKHBAR") || rawKat.includes("KREATIF")) {
+        return "PROSIDING";
+    }
+    if (rawKat.includes("BAB") || (rawKat.includes("BUKU") && namaBab && namaBab !== "-")) {
+        return "BAB DALAM BUKU";
+    }
+    if (rawKat.includes("BUKU") || rawKat.includes("BOOK") || rawKat.includes("E-BOOK") || rawKat.includes("EBOOK")) {
+        return "BUKU / E-BOOK";
+    }
+    if (rawKat.includes("DIGEST") || rawKat.includes("MONOGRAF") || rawKat.includes("UMUM")) {
+        return "DIGEST";
+    }
+    if (rawKat.includes("JURNAL") || rawKat.includes("JOURNAL")) {
+        return "JURNAL";
+    }
+    return "JURNAL";
+}
 
         function formatRekodTabPenerbitan(row, sumberTab) {
             const namaPenulis = row.Ketua || row.ketua || row.penulis || "-";
@@ -1961,7 +1965,7 @@
             },
             PENERBITAN: {
                 tajuk: "Analitik Penerbitan Penyelidikan",
-                subTajuk: "Statistik terperinci penerbitan disahkan merangkumi Jurnal, Prosiding, Buku/e-Book, Bab dalam Buku, dan Digest mengikut Bahasa Melayu (BM) dan English (BI).",
+                subTajuk: "Statistik terperinci penerbitan disahkan merangkumi Jurnal, Prosiding, Buku/e-Book, Bab dalam Buku, Digest dan Majalah mengikut Bahasa Melayu (BM) dan English (BI).",
                 lajur: [
                     { key: "tajuk", label: "Tajuk Penerbitan" },
                     { key: "kategori_penerbitan", label: "Pecahan Jenis Penerbitan" },
@@ -2037,6 +2041,7 @@
             document.getElementById("filterPingatGlobal").value = "SEMUA";
             document.getElementById("carianRekod").value = "";
             tapisanPeringkatAktif = "SEMUA";
+			tapisanKategoriPenerbitanAktif = "SEMUA"; // <--- TAMBAH
             halamanJadualSemasa = 1;
             tukarSubMenu(modulSemasa);
         }
@@ -2595,6 +2600,11 @@
             halamanJadualSemasa = 1;
             tukarSubMenu(modulSemasa);
         }
+		function setKategoriPenerbitanPantas(kategori) {
+    tapisanKategoriPenerbitanAktif = (tapisanKategoriPenerbitanAktif === kategori) ? "SEMUA" : kategori;
+    halamanJadualSemasa = 1;
+    tukarSubMenu(modulSemasa);
+}
 
         function setJenisHIPantas(jenisHI) {
             const sel = document.getElementById("filterJenisHIGlobal");
@@ -2686,6 +2696,7 @@
                 elBahasa.value = "SEMUA";
                 elDimPaiPenerbitan.classList.add("hidden");
                 panelBahasaPenerbitan.classList.add("hidden");
+				tapisanKategoriPenerbitanAktif = "SEMUA"; // <--- TAMBAH
             }
 
             if (modul === "HARTA_INTELEK") {
@@ -2818,6 +2829,8 @@
                     String(item.tahun_dikomersialkan || "").includes(tFilter);
                 const padanJab = (jFilter === "SEMUA") || (jabItem === jFilter);
                 const padanBahasa = (modul !== "PENERBITAN") || (bFilter === "SEMUA") || (normalkanBahasaJS(item.bahasa) === bFilter);
+				const padanKategoriPenerbitan = (modul !== "PENERBITAN") || (tapisanKategoriPenerbitanAktif === "SEMUA") || (item.kategori_penerbitan === tapisanKategoriPenerbitanAktif); // <--- TAMBAH
+				
                 const padanJenisHI = (modul !== "HARTA_INTELEK") || (jenisHIFilter === "SEMUA") || (String(item.jenis || "").toUpperCase() === jenisHIFilter);
 
                 let padanStatusGeran = true;
@@ -2855,13 +2868,15 @@
                 const peringkatItem = String(item.peringkat || "TIDAK DINYATAKAN").toUpperCase();
                 const padanPeringkat = (tapisanPeringkatAktif === "SEMUA") || !["PENCAPAIAN_INOVASI", "PELAJAR"].includes(modul) || (peringkatItem === tapisanPeringkatAktif);
 
-                return padanTahun && padanJab && padanBahasa && padanJenisHI && padanStatusGeran && padanSukuan && padanPingat && padanPeringkat;
+                
+				return padanTahun && padanJab && padanBahasa && padanKategoriPenerbitan && padanJenisHI && padanStatusGeran && padanSukuan && padanPingat && padanPeringkat;
             });
         }
 
         function tukarSubMenu(modul) {
             if (modul !== modulSemasa) {
                 tapisanPeringkatAktif = "SEMUA";
+				tapisanKategoriPenerbitanAktif = "SEMUA"; // <--- TAMBAH
             }
             modulSemasa = modul;
             halamanJadualSemasa = 1;
@@ -2910,7 +2925,7 @@
 
             document.getElementById("statusTapisanAktif").textContent =
                 `Tahun: ${tFilter || 'Semua'} | Jabatan: ${jFilter}` +
-                (modul === "PENERBITAN" ? ` | Bahasa: ${bFilter}` : "") +
+                (modul === "PENERBITAN" ? ` | Bahasa: ${bFilter}` + (tapisanKategoriPenerbitanAktif !== "SEMUA" ? ` | Jenis: ${tapisanKategoriPenerbitanAktif}` : "") : "") +
                 (modul === "HARTA_INTELEK" ? ` | Jenis: ${jenisHIFilter}` : "") +
                 (["SEMUA", "KPI_INOVASI", "KPI_PENYELIDIKAN"].includes(modul) ? ` | Sukuan: ${sFilter}` : "") +
                 (modul === "GERAN" ? ` | Status: ${stGeranFilter}` : "");
@@ -3073,12 +3088,14 @@
             }
 
             if (modulSemasa === "PENERBITAN") {
+                bekas.className = "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4";
                 const kategoriSenarai = [
                     { key: "JURNAL", tajuk: "Jurnal", warna: "border-indigo-600", ikon: "📑" },
                     { key: "PROSIDING", tajuk: "Prosiding", warna: "border-emerald-600", ikon: "🎤" },
                     { key: "BUKU / E-BOOK", tajuk: "Buku / e-Book", warna: "border-amber-500", ikon: "📘" },
                     { key: "BAB DALAM BUKU", tajuk: "Bab dalam Buku", warna: "border-purple-600", ikon: "📖" },
-                    { key: "DIGEST", tajuk: "Digest", warna: "border-rose-500", ikon: "📰" }
+                    { key: "DIGEST", tajuk: "Digest", warna: "border-rose-500", ikon: "📰" },
+                    { key: "MAJALAH", tajuk: "Majalah", warna: "border-cyan-600", ikon: "🗞️" }
                 ];
 
                 bekas.innerHTML = kategoriSenarai.map(k => {
@@ -3274,42 +3291,52 @@
         }
 
         function renderPanelStatistikBahasaPenerbitan() {
-            const data = rekodTapisanSemasa;
-            const totalBM = data.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
-            const totalBI = data.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
+    // Ambil data sebelum tapisan kategori supaya kesemua 6 kad sentiasa kelihatan untuk diklik
+    const katAsal = tapisanKategoriPenerbitanAktif;
+    tapisanKategoriPenerbitanAktif = "SEMUA";
+    const dataSemuaKategori = dapatkanSenaraiDataTapisanUntukModul("PENERBITAN");
+    tapisanKategoriPenerbitanAktif = katAsal;
 
-            document.getElementById("totalBMPenerbitan").textContent = totalBM;
-            document.getElementById("totalBIPenerbitan").textContent = totalBI;
+    const totalBM = rekodTapisanSemasa.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
+    const totalBI = rekodTapisanSemasa.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
 
-            const jenisList = ["JURNAL", "PROSIDING", "BUKU / E-BOOK", "BAB DALAM BUKU", "DIGEST"];
-            const grid = document.getElementById("gridPecahanBahasaPenerbitan");
+    document.getElementById("totalBMPenerbitan").textContent = totalBM;
+    document.getElementById("totalBIPenerbitan").textContent = totalBI;
 
-            grid.innerHTML = jenisList.map(jenis => {
-                const rekodJenis = data.filter(d => d.kategori_penerbitan === jenis);
-                const jml = rekodJenis.length;
-                const bm = rekodJenis.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
-                const bi = rekodJenis.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
-                const pctBM = jml > 0 ? Math.round((bm / jml) * 100) : 0;
-                const pctBI = jml > 0 ? Math.max(0, 100 - pctBM) : 0;
+    const jenisList = ["JURNAL", "PROSIDING", "BUKU / E-BOOK", "BAB DALAM BUKU", "DIGEST", "MAJALAH"];
+    const grid = document.getElementById("gridPecahanBahasaPenerbitan");
 
-                return `
-                    <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <span class="text-xs font-extrabold text-slate-800">${jenis}</span>
-                            <span class="text-[11px] font-extrabold bg-slate-800 text-white px-2 py-0.5 rounded-full">${jml}</span>
-                        </div>
-                        <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
-                            <div class="bg-blue-600 h-full" style="width: ${pctBM}%" title="BM: ${bm} (${pctBM}%)"></div>
-                            <div class="bg-indigo-500 h-full" style="width: ${pctBI}%" title="BI: ${bi} (${pctBI}%)"></div>
-                        </div>
-                        <div class="flex justify-between text-[11px] font-bold">
-                            <button type="button" onclick="setBahasaPantas('BM')" class="text-blue-700 hover:underline cursor-pointer">🇲🇾 BM: ${bm} (${pctBM}%)</button>
-                            <button type="button" onclick="setBahasaPantas('BI')" class="text-indigo-700 hover:underline cursor-pointer">🇬🇧 BI: ${bi} (${pctBI}%)</button>
-                        </div>
-                    </div>
-                `;
-            }).join("");
-        }
+    grid.innerHTML = jenisList.map(jenis => {
+        const rekodJenis = dataSemuaKategori.filter(d => d.kategori_penerbitan === jenis);
+        const jml = rekodJenis.length;
+        const bm = rekodJenis.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
+        const bi = rekodJenis.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
+        const pctBM = jml > 0 ? Math.round((bm / jml) * 100) : 0;
+        const pctBI = jml > 0 ? Math.max(0, 100 - pctBM) : 0;
+
+        const aktif = (tapisanKategoriPenerbitanAktif === jenis);
+        const kelasAktif = aktif
+            ? "ring-2 ring-indigo-600 bg-indigo-50/70 border-indigo-400 shadow-sm"
+            : "bg-slate-50/80 border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/30";
+
+        return `
+            <div onclick="setKategoriPenerbitanPantas('${jenis}')" title="Klik untuk tapis rekod ${jenis}" class="cursor-pointer p-3 rounded-xl border space-y-2 transition flex flex-col justify-between ${kelasAktif}">
+                <div class="flex justify-between items-center gap-1.5">
+                    <span class="text-[11px] font-extrabold truncate ${aktif ? 'text-indigo-900' : 'text-slate-800'}" title="${jenis}">${jenis}</span>
+                    <span class="text-[10px] font-extrabold ${aktif ? 'bg-indigo-600' : 'bg-slate-800'} text-white px-2 py-0.5 rounded-full shrink-0">${jml}</span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden flex">
+                    <div class="bg-blue-600 h-full transition-all duration-300" style="width: ${pctBM}%" title="BM: ${bm} (${pctBM}%)"></div>
+                    <div class="bg-indigo-500 h-full transition-all duration-300" style="width: ${pctBI}%" title="BI: ${bi} (${pctBI}%)"></div>
+                </div>
+                <div class="flex justify-between items-center text-[10px] font-bold gap-1">
+                    <button type="button" onclick="event.stopPropagation(); setBahasaPantas('BM')" class="text-blue-700 hover:underline cursor-pointer whitespace-nowrap">🇲🇾 BM: ${bm} (${pctBM}%)</button>
+                    <button type="button" onclick="event.stopPropagation(); setBahasaPantas('BI')" class="text-indigo-700 hover:underline cursor-pointer whitespace-nowrap">🇬🇧 BI: ${bi} (${pctBI}%)</button>
+                </div>
+            </div>
+        `;
+    }).join("");
+}
 
         function kemaskiniGrafSahaja() {
             const data = rekodTapisanSemasa;
@@ -3803,12 +3830,13 @@
                     bolehKlikTapisBahasa = true;
                 } else {
                     document.getElementById("tajukCartaPai").textContent = "Pecahan Jenis Penerbitan";
-                    document.getElementById("subTajukCartaPai").textContent = "Jurnal, Prosiding, Buku/e-Book, Bab dalam Buku & Digest";
+                    document.getElementById("subTajukCartaPai").textContent = "Jurnal, Prosiding, Buku/e-Book, Bab dalam Buku, Digest & Majalah";
                     data.forEach(item => {
                         const kat = item.kategori_penerbitan || "JURNAL";
                         petaKategori[kat] = (petaKategori[kat] || 0) + 1;
                     });
-                    warnaPaiKhas = ["#4f46e5", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444"];
+                  
+					warnaPaiKhas = ["#4f46e5", "#10b981", "#f59e0b", "#8b5cf6", "#ef4444", "#06b6d4"];
                 }
             } else if (modulSemasa === "EDAFTAR") {
                 const dimPaiEdaftar = document.getElementById("dimensiCartaPaiEdaftar").value;
@@ -4215,22 +4243,23 @@
                 data.forEach(item => {
                     const j = ekstrakSingkatanJabatan(item.jabatan);
                     if (!petaPub[j]) {
-                        petaPub[j] = { jurnal: 0, prosiding: 0, buku: 0, bab: 0, digest: 0, bm: 0, bi: 0, total: 0 };
+                        petaPub[j] = { jurnal: 0, prosiding: 0, buku: 0, bab: 0, digest: 0, majalah: 0, bm: 0, bi: 0, total: 0 };
                     }
                     petaPub[j].total++;
                     const kat = item.kategori_penerbitan;
                     if (kat === "JURNAL") petaPub[j].jurnal++;
-                    else if (kat === "PROSIDING") petaPub[j].prosiding++;
-                    else if (kat === "BUKU / E-BOOK") petaPub[j].buku++;
-                    else if (kat === "BAB DALAM BUKU") petaPub[j].bab++;
-                    else petaPub[j].digest++;
+else if (kat === "PROSIDING") petaPub[j].prosiding++;
+else if (kat === "BUKU / E-BOOK") petaPub[j].buku++;
+else if (kat === "BAB DALAM BUKU") petaPub[j].bab++;
+else if (kat === "MAJALAH") petaPub[j].majalah++;
+else petaPub[j].digest++;
 
                     if (normalkanBahasaJS(item.bahasa) === "BI") petaPub[j].bi++;
                     else petaPub[j].bm++;
                 });
 
                 const senaraiJab = Object.keys(petaPub).sort((a, b) => petaPub[b].total - petaPub[a].total);
-                thead.innerHTML = `
+thead.innerHTML = `
                     <tr>
                         <th class="p-3 w-12 text-center">BIL</th>
                         <th class="p-3">JABATAN</th>
@@ -4239,21 +4268,22 @@
                         <th class="p-3 text-center">BUKU / E-BOOK</th>
                         <th class="p-3 text-center">BAB DLM BUKU</th>
                         <th class="p-3 text-center">DIGEST</th>
+                        <th class="p-3 text-center">MAJALAH</th>
                         <th class="p-3 text-center bg-blue-900">🇲🇾 BM</th>
                         <th class="p-3 text-center bg-indigo-900">🇬🇧 BI</th>
                         <th class="p-3 text-center bg-slate-900">JUMLAH</th>
                     </tr>`;
 
                 if (senaraiJab.length === 0) {
-                    tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-slate-400">Tiada rekod penerbitan untuk dipaparkan.</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="11" class="p-6 text-center text-slate-400">Tiada rekod penerbitan untuk dipaparkan.</td></tr>`;
                     tfoot.innerHTML = "";
                     return;
                 }
 
-                let tJur = 0, tPro = 0, tBuk = 0, tBab = 0, tDig = 0, tBM = 0, tBI = 0, tAll = 0;
+                let tJur = 0, tPro = 0, tBuk = 0, tBab = 0, tDig = 0, tMaj = 0, tBM = 0, tBI = 0, tAll = 0;
                 tbody.innerHTML = senaraiJab.map((j, i) => {
                     const r = petaPub[j];
-                    tJur += r.jurnal; tPro += r.prosiding; tBuk += r.buku; tBab += r.bab; tDig += r.digest;
+                    tJur += r.jurnal; tPro += r.prosiding; tBuk += r.buku; tBab += r.bab; tDig += r.digest; tMaj += r.majalah;
                     tBM += r.bm; tBI += r.bi; tAll += r.total;
                     return `
                     <tr onclick="pilihTapisanJabatan('${j}')" class="hover:bg-indigo-50/70 transition cursor-pointer">
@@ -4264,6 +4294,7 @@
                         <td class="p-3 text-center font-semibold text-amber-700">${r.buku}</td>
                         <td class="p-3 text-center font-semibold text-purple-700">${r.bab}</td>
                         <td class="p-3 text-center font-semibold text-rose-700">${r.digest}</td>
+                        <td class="p-3 text-center font-semibold text-cyan-700">${r.majalah}</td>
                         <td class="p-3 text-center font-extrabold text-blue-700 bg-blue-50/40">${r.bm}</td>
                         <td class="p-3 text-center font-extrabold text-indigo-700 bg-indigo-50/40">${r.bi}</td>
                         <td class="p-3 text-center font-extrabold bg-slate-50">${r.total}</td>
@@ -4278,6 +4309,7 @@
                         <td class="p-3 text-center text-amber-800">${tBuk}</td>
                         <td class="p-3 text-center text-purple-800">${tBab}</td>
                         <td class="p-3 text-center text-rose-800">${tDig}</td>
+                        <td class="p-3 text-center text-cyan-800">${tMaj}</td>
                         <td class="p-3 text-center bg-blue-100 text-blue-900">${tBM}</td>
                         <td class="p-3 text-center bg-indigo-100 text-indigo-900">${tBI}</td>
                         <td class="p-3 text-center bg-slate-200">${tAll}</td>
@@ -4687,6 +4719,7 @@
                             else if (kat.includes("BAB")) wKat = "bg-purple-100 text-purple-800 border-purple-200";
                             else if (kat.includes("BUKU")) wKat = "bg-amber-100 text-amber-800 border-amber-200";
                             else if (kat.includes("DIGEST")) wKat = "bg-rose-100 text-rose-800 border-rose-200";
+							else if (kat.includes("MAJALAH")) wKat = "bg-cyan-100 text-cyan-800 border-cyan-200";
                             return `<td class="p-3 whitespace-nowrap"><span class="px-2.5 py-0.5 rounded-md text-[10px] font-extrabold border ${wKat}">${kat}</span></td>`;
                         }
                         if (l.key === "bahasa") {

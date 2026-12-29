@@ -232,6 +232,8 @@
                                 <label class="block text-sm font-semibold text-gray-700 mb-1">Jenis Penerbitan</label>
                                 <select id="tab3_jenis" class="w-full px-4 py-2 border border-gray-300 rounded-lg outline-none bg-white">
                                     <option>MONOGRAF</option>
+									<option>DIGEST</option>
+									<option>BULETIN</option>
                                     <option>ARTIKEL UMUM</option>
                                 </select>
                             </div>
@@ -374,8 +376,10 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <label for="pilihDimensiCarta" class="text-xs font-bold text-gray-700">Pecahan Carta Bar:</label>
-                        <select id="pilihDimensiCarta" onchange="kemaskiniStatistikDanCarta()" class="px-3 py-1.5 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 outline-none">
-                            <option value="jabatan">🏢 Mengikut Jabatan</option>
+                        
+						<select id="pilihDimensiCarta" onchange="kemaskiniStatistikDanCarta()" class="px-3 py-1.5 text-xs font-semibold text-gray-800 bg-white border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-sky-500 outline-none">
+                            <option value="jenis">📑 Mengikut Jenis Penerbitan</option>
+							<option value="jabatan">🏢 Mengikut Jabatan</option>
                             <option value="tahun">📅 Mengikut Tahun</option>
                             <option value="status">✅ Mengikut Status Pengesahan</option>
                             <option value="bahasa">🌐 Mengikut Bahasa</option>
@@ -424,6 +428,24 @@
                         <div class="w-11 h-11 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl">🛠️</div>
                     </div>
                 </div>
+				
+				<!-- 🌟 KAD STATISTIK PECAHAN JENIS PENERBITAN (DINAMIK & PROFESIONAL) -->
+<div class="bg-white p-4 md:p-5 rounded-xl border border-indigo-100 shadow-sm space-y-3">
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-100 pb-2.5">
+        <div>
+            <h4 class="text-xs md:text-sm font-bold text-indigo-900 uppercase flex items-center gap-2">
+                <span>🗂️</span> Pecahan Mengikut Jenis Penerbitan
+            </h4>
+            <p class="text-[11px] text-gray-500">Klik pada mana-mana kad jenis penerbitan untuk menapis jadual secara pantas.</p>
+        </div>
+        <button type="button" onclick="resetTapisJenisPenerbitan()" id="btnResetJenis" class="hidden px-2.5 py-1 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg text-[11px] font-bold transition">
+            ✖ Papar Semua Jenis
+        </button>
+    </div>
+    <div id="gridStatistikJenisPenerbitan" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-2.5">
+        <!-- Dijana secara dinamik oleh JavaScript -->
+    </div>
+</div>
 
                 <!-- Bekas Carta Bar & Pecahan Ringkas -->
                 <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -615,7 +637,8 @@
                                     </label>
                                     <div id="bekasDimensiCartaLaporan" class="pl-6 pt-1">
                                         <select id="dimensiCartaLaporan" class="w-full px-2.5 py-1.5 text-xs font-semibold text-gray-700 bg-gray-50 border border-gray-300 rounded-lg outline-none focus:ring-2 focus:ring-sky-500">
-                                            <option value="jabatan">Pecahan: Mengikut Jabatan</option>
+                                            <option value="jenis">Pecahan: Mengikut Jenis Penerbitan</option>
+											<option value="jabatan">Pecahan: Mengikut Jabatan</option>
                                             <option value="tahun">Pecahan: Mengikut Tahun</option>
                                             <option value="status">Pecahan: Mengikut Status Pengesahan</option>
                                             <option value="bahasa">Pecahan: Mengikut Bahasa</option>
@@ -1015,18 +1038,30 @@ let senaraiJabatan = [];
         // PEMBOLEHUBAH CARTA INTERAKTIF & LAPORAN
         let cartaInteraktifObj = null;
         let paparanStatistikAktif = false;
+		let penapisJenisAktif = '';
 
         // PEMBOLEHUBAH PAGINASI
         let halamanSemasa = 1;
         const rekodSetiapHalaman = 10;
 
-        // FUNGSI PEMBANTU HURUF BESAR SERAGAM
-        const keHurufBesar = (val) => {
-            if (val === undefined || val === null || val === '') return '-';
-            return String(val).trim().toUpperCase();
-        };
+        // ==============================================================================
+// FUNGSI PEMBANTU (HELPERS)
+// ==============================================================================
+const keHurufBesar = (val) => {
+    if (val === undefined || val === null || val === '') return '-';
+    return String(val).trim().toUpperCase();
+};
+
+const escapeHtml = (teks) => {
+    return String(teks ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+};
 		
-		// FUNGSI PEMBANTU: EKSTRAK NAMA SINGKATAN JABATAN (Cth: "JABATAN TEKNOLOGI MAKLUMAT & KOMUNIKASI (JTMK)" -> "JTMK")
+		// Ekstrak nama singkatan jabatan (cth: "JABATAN TEKNOLOGI MAKLUMAT & KOMUNIKASI (JTMK)" -> "JTMK")
 const dapatkanSingkatanJabatan = (namaPenuh) => {
     if (!namaPenuh) return '-';
     const teks = String(namaPenuh).trim().toUpperCase();
@@ -1057,17 +1092,17 @@ const dapatkanSingkatanJabatan = (namaPenuh) => {
             });
         }
 
-        // FUNGSI PEMBANTU GLOBAL UNTUK MENCARI KUNCI DENGAN VARIATIF TAJUK LAJUR
-        const cariKunci = (obj, ...kunci) => {
-            if (!obj) return null;
-            for (let k of kunci) {
-                if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
-                const lowK = k.toLowerCase().replace(/[^a-z0-9]/g, "");
-                const fKey = Object.keys(obj).find(key => key.toLowerCase().replace(/[^a-z0-9]/g, "") === lowK);
-                if (fKey && obj[fKey] !== undefined && obj[fKey] !== null && obj[fKey] !== "") return obj[fKey];
-            }
-            return null;
-        };
+       // Cari kunci objek dengan variatif tajuk lajur
+const cariKunci = (obj, ...kunci) => {
+    if (!obj) return null;
+    for (let k of kunci) {
+        if (obj[k] !== undefined && obj[k] !== null && obj[k] !== "") return obj[k];
+        const lowK = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const fKey = Object.keys(obj).find(key => key.toLowerCase().replace(/[^a-z0-9]/g, "") === lowK);
+        if (fKey && obj[fKey] !== undefined && obj[fKey] !== null && obj[fKey] !== "") return obj[fKey];
+    }
+    return null;
+};
 
         function logKeluarSistem() {
             if (confirm("Adakah anda pasti untuk log keluar daripada sistem?")) {
@@ -1076,57 +1111,58 @@ const dapatkanSingkatanJabatan = (namaPenuh) => {
             }
         }
 
-        document.addEventListener("DOMContentLoaded", async function() {
-            if (window.Chart && window.ChartDataLabels) {
-                Chart.register(ChartDataLabels);
-            }
+        document.addEventListener("DOMContentLoaded", async function () {
+    if (window.Chart && window.ChartDataLabels) {
+        Chart.register(ChartDataLabels);
+    }
 
-            const sudahLogin = sessionStorage.getItem("userLulus") === "YA";
-            const perananPengguna = (sessionStorage.getItem("peranan") || "PENGGUNA BIASA").trim().toUpperCase();
-            const jabatanPengguna = (sessionStorage.getItem("jabatan") || "SEMUA JABATAN").trim().toUpperCase();
+    const sudahLogin = sessionStorage.getItem("userLulus") === "YA";
+    const perananPengguna = (sessionStorage.getItem("peranan") || "PENGGUNA BIASA").trim().toUpperCase();
+    const jabatanPengguna = (sessionStorage.getItem("jabatan") || "SEMUA JABATAN").trim().toUpperCase();
 
-            if (sudahLogin) {
-                document.getElementById('kawalanSimulasi').style.display = 'none';
-                document.getElementById('paparanLogMasuk').innerHTML = `<b>${perananPengguna}</b> | ${jabatanPengguna}`;
-                document.getElementById('perananPengguna').innerHTML = `<option value="${perananPengguna}">${perananPengguna}</option>`;
-                document.getElementById('jabatanPengguna').innerHTML = `<option value="${jabatanPengguna}">${jabatanPengguna}</option>`;
-            } else {
-                kemaskiniPaparanLogMasuk();
-            }
-            tetapkanPaparanBorangIkutPeranan();
-            await muatJabatanSistem();
-            muatTurunData();
-        });
+    if (sudahLogin) {
+        document.getElementById('kawalanSimulasi').style.display = 'none';
+        document.getElementById('paparanLogMasuk').innerHTML = `<b>${escapeHtml(perananPengguna)}</b> | ${escapeHtml(jabatanPengguna)}`;
+        document.getElementById('perananPengguna').innerHTML = `<option value="${escapeHtml(perananPengguna)}">${escapeHtml(perananPengguna)}</option>`;
+        document.getElementById('jabatanPengguna').innerHTML = `<option value="${escapeHtml(jabatanPengguna)}">${escapeHtml(jabatanPengguna)}</option>`;
+    } else {
+        kemaskiniPaparanLogMasuk();
+    }
+
+    tetapkanPaparanBorangIkutPeranan();
+    await muatJabatanSistem();
+    muatTurunData();
+});
 
         function tukarTab(tabId) {
-            halamanSemasa = 1; 
-            document.getElementById('kategoriPenerbitan').value = tabId;
+    halamanSemasa = 1;
+    document.getElementById('kategoriPenerbitan').value = tabId;
 
-            const tabContents = document.querySelectorAll('.tab-content');
-            tabContents.forEach(el => el.classList.add('hidden'));
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+    const sekAktif = document.getElementById('sek-' + tabId);
+    if (sekAktif) sekAktif.classList.remove('hidden');
 
-            document.getElementById('sek-' + tabId).classList.remove('hidden');
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.remove('border-blue-600', 'text-blue-700', 'font-bold');
+        btn.classList.add('border-transparent', 'text-gray-500', 'font-semibold');
+    });
 
-            const btns = document.querySelectorAll('.tab-btn');
-            btns.forEach(btn => {
-                btn.classList.remove('border-blue-600', 'text-blue-700', 'font-bold');
-                btn.classList.add('border-transparent', 'text-gray-500', 'font-semibold');
-            });
+    const activeBtn = document.getElementById('btn-' + tabId);
+    if (activeBtn) {
+        activeBtn.classList.remove('border-transparent', 'text-gray-500', 'font-semibold');
+        activeBtn.classList.add('border-blue-600', 'text-blue-700', 'font-bold');
+    }
 
-            const activeBtn = document.getElementById('btn-' + tabId);
-            activeBtn.classList.remove('border-transparent', 'text-gray-500', 'font-semibold');
-            activeBtn.classList.add('border-blue-600', 'text-blue-700', 'font-bold');
+    const petaNamaJadual = {
+        'buku': 'PENERBITAN-BUKU',
+        'prosiding': 'ARTIKEL/MAJALAH/PENULISAN KREATIF',
+        'umum': 'PENERBITAN-UMUM'
+    };
+    document.getElementById('labelJadualKategori').innerText = petaNamaJadual[tabId] || 'PENERBITAN-BUKU';
 
-            const petaNamaJadual = {
-                'buku': 'PENERBITAN-BUKU',
-                'prosiding': 'ARTIKEL/MAJALAH/PENULISAN KREATIF',
-                'umum': 'PENERBITAN-UMUM'
-            };
-            document.getElementById('labelJadualKategori').innerText = petaNamaJadual[tabId] || 'PENERBITAN-BUKU';
-            
-            muatTurunData();
-        }
-
+    penapisJenisAktif = '';
+    muatTurunData();
+}
         function kemaskiniPaparanLogMasuk() {
             const peranan = document.getElementById('perananPengguna').value;
             const jabatan = document.getElementById('jabatanPengguna').value;
@@ -1162,94 +1198,170 @@ const dapatkanSingkatanJabatan = (namaPenuh) => {
         }
 
         // ==============================================================================
-        // 🌟 KAWALAN PAPARAN STATISTIK & CARTA BAR INTERAKTIF (ON / OFF)
-        // ==============================================================================
-        function togolPaparanStatistik(paksaKeadaan) {
-            const panel = document.getElementById('panelStatistikCarta');
-            const btn = document.getElementById('btnToggleStatistik');
-            const teksBtn = document.getElementById('teksBtnStatistik');
-            if (!panel || !btn) return;
+// KAWALAN PAPARAN STATISTIK & CARTA BAR INTERAKTIF (ON / OFF)
+// ==============================================================================
+function togolPaparanStatistik(paksaKeadaan) {
+    const panel = document.getElementById('panelStatistikCarta');
+    const btn = document.getElementById('btnToggleStatistik');
+    const teksBtn = document.getElementById('teksBtnStatistik');
+    if (!panel || !btn) return;
 
-            paparanStatistikAktif = (typeof paksaKeadaan === 'boolean')
-                ? paksaKeadaan
-                : panel.classList.contains('hidden');
+    paparanStatistikAktif = (typeof paksaKeadaan === 'boolean')
+        ? paksaKeadaan
+        : panel.classList.contains('hidden');
 
-            if (paparanStatistikAktif) {
-                panel.classList.remove('hidden');
-                teksBtn.innerText = 'Sembunyi Carta & Statistik (OFF)';
-                btn.classList.replace('bg-sky-600', 'bg-amber-600');
-                btn.classList.replace('hover:bg-sky-500', 'hover:bg-amber-500');
-                kemaskiniStatistikDanCarta();
-            } else {
-                panel.classList.add('hidden');
-                teksBtn.innerText = 'Papar Carta & Statistik (ON)';
-                btn.classList.replace('bg-amber-600', 'bg-sky-600');
-                btn.classList.replace('hover:bg-amber-500', 'hover:bg-sky-500');
-            }
+    if (paparanStatistikAktif) {
+        panel.classList.remove('hidden');
+        teksBtn.innerText = 'Sembunyi Carta & Statistik (OFF)';
+        btn.classList.replace('bg-sky-600', 'bg-amber-600');
+        btn.classList.replace('hover:bg-sky-500', 'hover:bg-amber-500');
+        kemaskiniStatistikDanCarta();
+    } else {
+        panel.classList.add('hidden');
+        teksBtn.innerText = 'Papar Carta & Statistik (ON)';
+        btn.classList.replace('bg-amber-600', 'bg-sky-600');
+        btn.classList.replace('hover:bg-amber-500', 'hover:bg-sky-500');
+    }
+}
+
+    function kiraRingkasanStatistik(senaraiRekod) {
+    const jumlah = senaraiRekod.length;
+    let disahkan = 0;
+    let menunggu = 0;
+    let baiki = 0;
+
+    senaraiRekod.forEach(r => {
+        const st = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+        if (st === 'DISAHKAN') disahkan++;
+        else if (st === 'BAIKI SEMULA') baiki++;
+        else menunggu++;
+    });
+
+    const pct = (n) => (jumlah > 0 ? ((n / jumlah) * 100).toFixed(1) + '%' : '0%');
+    return {
+        jumlah,
+        disahkan,
+        menunggu,
+        baiki,
+        pctDisahkan: pct(disahkan),
+        pctMenunggu: pct(menunggu),
+        pctBaiki: pct(baiki)
+    };
+}
+
+        // Fungsi pembantu ekstrak Jenis Penerbitan secara seragam untuk semua tab
+function dapatkanJenisPenerbitan(r) {
+    const val = cariKunci(r, 'JENIS_PENERBITAN', 'Jenis_Penerbitan', 'JENIS PENERBITAN');
+    return val ? keHurufBesar(val) : 'TIADA JENIS';
+}
+
+function tapisIkutJenisPenerbitan(jenis) {
+    penapisJenisAktif = (penapisJenisAktif === jenis) ? '' : jenis;
+    tapisJadual();
+}
+
+function resetTapisJenisPenerbitan() {
+    penapisJenisAktif = '';
+    tapisJadual();
+}
+
+function kiraTaburanDimensi(senaraiRekod, dimensi) {
+    const petaKiraan = {};
+
+    senaraiRekod.forEach(r => {
+        let kunci = 'TIADA MAKLUMAT';
+        if (dimensi === 'jenis') {
+            kunci = dapatkanJenisPenerbitan(r);
+        } else if (dimensi === 'jabatan') {
+            kunci = dapatkanSingkatanJabatan(r.Jabatan || 'TIADA JABATAN');
+        } else if (dimensi === 'tahun') {
+            kunci = keHurufBesar(r.Tahun || 'TIADA TAHUN');
+        } else if (dimensi === 'status') {
+            kunci = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+        } else if (dimensi === 'bahasa') {
+            kunci = keHurufBesar(r.Bahasa || 'TIADA BAHASA');
         }
+        petaKiraan[kunci] = (petaKiraan[kunci] || 0) + 1;
+    });
 
-        function kiraRingkasanStatistik(senaraiRekod) {
-            const jumlah = senaraiRekod.length;
-            let disahkan = 0;
-            let menunggu = 0;
-            let baiki = 0;
+    const entri = Object.entries(petaKiraan);
+    if (dimensi === 'tahun') {
+        entri.sort((a, b) => a[0].localeCompare(b[0]));
+    } else {
+        entri.sort((a, b) => b[1] - a[1]);
+    }
 
-            senaraiRekod.forEach(r => {
-                const st = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
-                if (st === 'DISAHKAN') disahkan++;
-                else if (st === 'BAIKI SEMULA') baiki++;
-                else menunggu++;
-            });
+    const tajukPeta = {
+        'jenis': 'TABURAN REKOD PENERBITAN MENGIKUT JENIS PENERBITAN',
+        'jabatan': 'TABURAN REKOD PENERBITAN MENGIKUT JABATAN',
+        'tahun': 'TABURAN REKOD PENERBITAN MENGIKUT TAHUN',
+        'status': 'TABURAN REKOD PENERBITAN MENGIKUT STATUS PENGESAHAN',
+        'bahasa': 'TABURAN REKOD PENERBITAN MENGIKUT BAHASA'
+    };
 
-            const pct = (n) => jumlah > 0 ? ((n / jumlah) * 100).toFixed(1) + '%' : '0%';
-            return {
-                jumlah,
-                disahkan,
-                menunggu,
-                baiki,
-                pctDisahkan: pct(disahkan),
-                pctMenunggu: pct(menunggu),
-                pctBaiki: pct(baiki)
-            };
-        }
+    return {
+        tajuk: tajukPeta[dimensi] || 'TABURAN REKOD PENERBITAN',
+        labels: entri.map(e => e[0]),
+        values: entri.map(e => e[1])
+    };
+}
 
-        function kiraTaburanDimensi(senaraiRekod, dimensi) {
-            const petaKiraan = {};
-            senaraiRekod.forEach(r => {
-                let kunci = 'TIADA MAKLUMAT';
-                if (dimensi === 'jabatan') {
-                    kunci = dapatkanSingkatanJabatan(r.Jabatan || 'TIADA JABATAN');
-                } else if (dimensi === 'tahun') {
-                    kunci = keHurufBesar(r.Tahun || 'TIADA TAHUN');
-                } else if (dimensi === 'status') {
-                    kunci = keHurufBesar(r.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
-                } else if (dimensi === 'bahasa') {
-                    kunci = keHurufBesar(r.Bahasa || 'TIADA BAHASA');
-                }
-                petaKiraan[kunci] = (petaKiraan[kunci] || 0) + 1;
-            });
+// Jana kad statistik jenis penerbitan yang dinamik & interaktif
+function paparKadStatistikJenis(senaraiRekodAsas) {
+    const grid = document.getElementById('gridStatistikJenisPenerbitan');
+    const btnReset = document.getElementById('btnResetJenis');
+    if (!grid) return;
 
-            let entri = Object.entries(petaKiraan);
-            if (dimensi === 'tahun') {
-                entri.sort((a, b) => a[0].localeCompare(b[0]));
-            } else {
-                entri.sort((a, b) => b[1] - a[1]);
-            }
+    const jumlahAsas = senaraiRekodAsas.length;
+    const taburanJenis = kiraTaburanDimensi(senaraiRekodAsas, 'jenis');
+    const warnaPalet = [
+        'from-blue-500 to-indigo-600',
+        'from-emerald-500 to-teal-600',
+        'from-amber-500 to-orange-600',
+        'from-violet-500 to-purple-600',
+        'from-cyan-500 to-sky-600',
+        'from-rose-500 to-pink-600'
+    ];
 
-            const tajukPeta = {
-                'jabatan': 'TABURAN REKOD PENERBITAN MENGIKUT JABATAN',
-                'tahun': 'TABURAN REKOD PENERBITAN MENGIKUT TAHUN',
-                'status': 'TABURAN REKOD PENERBITAN MENGIKUT STATUS PENGESAHAN',
-                'bahasa': 'TABURAN REKOD PENERBITAN MENGIKUT BAHASA'
-            };
+    if (btnReset) {
+        btnReset.classList.toggle('hidden', !penapisJenisAktif);
+    }
 
-            return {
-                tajuk: tajukPeta[dimensi] || 'TABURAN REKOD PENERBITAN',
-                labels: entri.map(e => e[0]),
-                values: entri.map(e => e[1])
-            };
-        }
+    if (taburanJenis.labels.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-xs text-gray-400 italic py-4">Tiada rekod jenis penerbitan ditemui.</div>';
+        return;
+    }
 
+    grid.innerHTML = taburanJenis.labels.map((jenis, idx) => {
+        const bil = taburanJenis.values[idx];
+        const peratus = jumlahAsas > 0 ? ((bil / jumlahAsas) * 100).toFixed(1) : '0.0';
+        const isAktif = (penapisJenisAktif === jenis);
+        const warnaBar = warnaPalet[idx % warnaPalet.length];
+        const jenisSelamat = escapeHtml(jenis);
+        const kelasAktif = isAktif
+            ? 'ring-2 ring-indigo-600 border-indigo-500 bg-indigo-50/70 shadow-md scale-[1.02]'
+            : 'border-gray-200 bg-slate-50/70 hover:bg-white hover:border-indigo-300 hover:shadow-sm';
+
+        return `
+            <button type="button" data-jenis="${jenisSelamat}" onclick="tapisIkutJenisPenerbitan(this.dataset.jenis)"
+                class="text-left p-3 rounded-xl border transition-all duration-200 ${kelasAktif} flex flex-col justify-between gap-2">
+                <div class="flex items-start justify-between gap-1">
+                    <span class="text-[10px] font-bold text-gray-600 uppercase leading-tight line-clamp-2" title="${jenisSelamat}">${jenisSelamat}</span>
+                    ${isAktif ? '<span class="text-[10px] bg-indigo-600 text-white px-1.5 py-0.5 rounded font-bold shrink-0">AKTIF</span>' : ''}
+                </div>
+                <div>
+                    <div class="flex items-baseline justify-between gap-1">
+                        <span class="text-xl font-extrabold text-gray-900">${bil}</span>
+                        <span class="text-[10px] font-bold text-indigo-600">${peratus}%</span>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-1.5 mt-1 overflow-hidden">
+                        <div class="h-1.5 rounded-full bg-gradient-to-r ${warnaBar} transition-all duration-300" style="width: ${peratus}%"></div>
+                    </div>
+                </div>
+            </button>
+        `;
+    }).join('');
+}
         function janaPaletWarnaCarta(labels, dimensi) {
             if (dimensi === 'status') {
                 return labels.map(lbl => {
@@ -2975,51 +3087,63 @@ paparFailSediaAda('umum');
             togolPaparanBorang(bukaBorang);
         }
 
-        // 🌟 KEMAS KINI LOGIK TAPIS JADUAL, SUSUNAN STATUS & STATISTIK/CARTA
-        function tapisJadual() {
-            halamanSemasa = 1; 
-            const kataKunci = document.getElementById('inputCarian').value.toLowerCase();
-            const filterTahun = document.getElementById('filterTahun').value.toLowerCase();
-            const filterJabatan = document.getElementById('filterJabatan').value;
-            const filterBahasa = document.getElementById('filterBahasa').value;
-            const filterStatus = (document.getElementById('filterStatus').value || '').trim().toUpperCase();
+       // ==============================================================================
+// LOGIK TAPIS JADUAL, SUSUNAN STATUS & STATISTIK/CARTA
+// ==============================================================================
+function tapisJadual() {
+    halamanSemasa = 1;
+    const kataKunci = (document.getElementById('inputCarian').value || '').toLowerCase();
+    const filterTahun = (document.getElementById('filterTahun').value || '').toLowerCase();
+    const filterJabatan = document.getElementById('filterJabatan').value;
+    const filterBahasa = document.getElementById('filterBahasa').value;
+    const filterStatus = (document.getElementById('filterStatus').value || '').trim().toUpperCase();
 
-            // Tapis tanpa filterStatus dahulu (untuk jumlah keseluruhan pada Penjana Laporan)
-            const hasilTanpaStatus = semuaData.filter(item => {
-                const kodIdVal = item.KOD_ID || item.Kod_ID || '';
-                const matchCarian = (
-                    (item.Tajuk && item.Tajuk.toLowerCase().includes(kataKunci)) ||
-                    (item.Ketua && item.Ketua.toLowerCase().includes(kataKunci)) ||
-                    (item.Jabatan && item.Jabatan.toLowerCase().includes(kataKunci)) ||
-                    (kodIdVal && kodIdVal.toLowerCase().includes(kataKunci))
-                );
+    // 1. Tapis tanpa filterStatus (untuk jumlah keseluruhan pada Penjana Laporan)
+    const hasilTanpaStatus = semuaData.filter(item => {
+        const tajukVal = String(item.Tajuk || '').toLowerCase();
+        const ketuaVal = String(item.Ketua || '').toLowerCase();
+        const jabatanVal = String(item.Jabatan || '').toLowerCase();
+        const kodIdVal = String(item.KOD_ID || item.Kod_ID || '').toLowerCase();
 
-                const tahunVal = item.Tahun ? String(item.Tahun).toLowerCase() : '';
-                const matchTahun = filterTahun === '' || tahunVal.includes(filterTahun);
-                
-                const matchJabatan = filterJabatan === '' || item.Jabatan === filterJabatan;
-                
-                const matchBahasa = filterBahasa === '' || item.Bahasa === filterBahasa;
+        const matchCarian = (
+            tajukVal.includes(kataKunci) ||
+            ketuaVal.includes(kataKunci) ||
+            jabatanVal.includes(kataKunci) ||
+            kodIdVal.includes(kataKunci)
+        );
 
-                return matchCarian && matchTahun && matchJabatan && matchBahasa;
-            });
+        const tahunVal = String(item.Tahun || '').toLowerCase();
+        const matchTahun = filterTahun === '' || tahunVal.includes(filterTahun);
+        const matchJabatan = filterJabatan === '' || item.Jabatan === filterJabatan;
+        const matchBahasa = filterBahasa === '' || item.Bahasa === filterBahasa;
 
-            // Simpan semua rekod (tanpa filter status) untuk modal Penjana Laporan
-            dataUntukLaporan = susunIkutKeutamaanStatus(hasilTanpaStatus);
+        return matchCarian && matchTahun && matchJabatan && matchBahasa;
+    });
 
-            // Tapis dengan filterStatus untuk paparan jadual utama
-            const hasilTapisan = hasilTanpaStatus.filter(item => {
-                const statusVal = keHurufBesar(item.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
-                return filterStatus === '' || statusVal === filterStatus;
-            });
+    // Simpan semua rekod (tanpa filter status) untuk modal Penjana Laporan
+    dataUntukLaporan = susunIkutKeutamaanStatus(hasilTanpaStatus);
 
-            // ✨ Susun mengikut turutan: MENUNGGU PENGESAHAN -> BAIKI SEMULA -> DISAHKAN
-            dataBercetak = susunIkutKeutamaanStatus(hasilTapisan);
+    // 2. Tapis mengikut filterStatus sahaja (untuk paparan kad jenis penerbitan)
+    const hasilDenganStatus = hasilTanpaStatus.filter(item => {
+        const statusVal = keHurufBesar(item.Status_Pengesahan || 'MENUNGGU PENGESAHAN');
+        return filterStatus === '' || statusVal === filterStatus;
+    });
 
-            paparJadual(dataBercetak);
-            kemaskiniStatistikDanCarta();
-        }
+    // Papar kad statistik jenis penerbitan berdasarkan rekod tapisan semasa
+    paparKadStatistikJenis(hasilDenganStatus);
 
+    // 3. Tapisan lanjut jika pengguna klik salah satu kad jenis penerbitan
+    const hasilTapisan = hasilDenganStatus.filter(item => {
+        if (!penapisJenisAktif) return true;
+        return dapatkanJenisPenerbitan(item) === penapisJenisAktif;
+    });
+
+    // Susun mengikut turutan: MENUNGGU PENGESAHAN -> BAIKI SEMULA -> DISAHKAN
+    dataBercetak = susunIkutKeutamaanStatus(hasilTapisan);
+
+    paparJadual(dataBercetak);
+    kemaskiniStatistikDanCarta();
+}
         function tukarFailKeBase64(file) {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
