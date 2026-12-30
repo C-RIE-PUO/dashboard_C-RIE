@@ -45,23 +45,20 @@
         }
     </style>
     <script>
-        // KEKALKAN FUNGSI SEDIA ADA: Semakan & Penyegerakan Sesi Pengguna
-        const KUNCI_SESI = ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"];
-        if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
-            KUNCI_SESI.forEach(k => {
-                const v = localStorage.getItem(k);
-                if (v !== null) sessionStorage.setItem(k, v);
-            });
-        }
-        if (sessionStorage.getItem("userLulus") !== "YA") {
-            alert("Akses ditolak! Sila log masuk terlebih dahulu.");
-            window.location.href = "login.html";
-        } else {
-            KUNCI_SESI.forEach(k => {
-                const v = sessionStorage.getItem(k);
-                if (v !== null) localStorage.setItem(k, v);
-            });
-        }
+        // Gantikan blok <script> di dalam <head> dengan kod ini:
+const KUNCI_SESI = ["userLulus", "namaPengguna", "peranan", "jabatan", "bahagian", "no_ic", "sesi_semasa", "tahun_semasa"];
+if (sessionStorage.getItem("userLulus") !== "YA" && localStorage.getItem("userLulus") === "YA") {
+    KUNCI_SESI.forEach(k => {
+        const v = localStorage.getItem(k);
+        if (v !== null) sessionStorage.setItem(k, v);
+    });
+}
+if (sessionStorage.getItem("userLulus") === "YA") {
+    KUNCI_SESI.forEach(k => {
+        const v = sessionStorage.getItem(k);
+        if (v !== null) localStorage.setItem(k, v);
+    });
+}
     </script>
 </head>
 <body class="bg-slate-100/90 text-slate-800 antialiased">
@@ -1057,15 +1054,17 @@
 
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec'; 
 
-        const PERANAN_DIBENARKAN_EKSPORT_SASARAN = [
-            "ADMIN",
-            "KUPIK",
-            "PENYELARAS INOVASI (C-RIE)",
-            "PENYELARAS PENYELIDIKAN (C-RIE)"
-        ];
+        const statusLogMasuk = sessionStorage.getItem("userLulus") === "YA";
 
-        const perananSemasaUpper = (sessionStorage.getItem("peranan") || "").trim().toUpperCase();
-        let bolehEksportDanSasaran = PERANAN_DIBENARKAN_EKSPORT_SASARAN.includes(perananSemasaUpper);
+const PERANAN_DIBENARKAN_EKSPORT_SASARAN = [
+    "ADMIN",
+    "KUPIK",
+    "PENYELARAS INOVASI (C-RIE)",
+    "PENYELARAS PENYELIDIKAN (C-RIE)"
+];
+
+const perananSemasaUpper = (sessionStorage.getItem("peranan") || "").trim().toUpperCase();
+let bolehEksportDanSasaran = statusLogMasuk && PERANAN_DIBENARKAN_EKSPORT_SASARAN.includes(perananSemasaUpper);
 
         let dataSemuaModul = {
             kpi_inovasi: [],
@@ -2087,23 +2086,33 @@
         }
 
         function terapkanKawalanAksesPeranan() {
-            const btnLaporan = document.getElementById("btnMuatTurunLaporanHeader");
-            const btnCsvSemua = document.getElementById("btnCSVGabunganSemua");
+    const btnLaporan = document.getElementById("btnMuatTurunLaporanHeader");
+    const btnCsvSemua = document.getElementById("btnCSVGabunganSemua");
 
-            if (bolehEksportDanSasaran) {
-                if (btnLaporan) {
-                    btnLaporan.classList.remove("hidden");
-                    btnLaporan.classList.add("flex");
-                }
-                if (btnCsvSemua) {
-                    btnCsvSemua.classList.remove("hidden");
-                    btnCsvSemua.classList.add("flex");
-                }
-            } else {
-                if (btnLaporan) btnLaporan.remove();
-                if (btnCsvSemua) btnCsvSemua.remove();
-            }
+    if (bolehEksportDanSasaran) {
+        if (btnLaporan) {
+            btnLaporan.classList.remove("hidden");
+            btnLaporan.classList.add("flex");
         }
+        if (btnCsvSemua) {
+            btnCsvSemua.classList.remove("hidden");
+            btnCsvSemua.classList.add("flex");
+        }
+    } else {
+        if (btnLaporan) btnLaporan.classList.add("hidden");
+        if (btnCsvSemua) btnCsvSemua.classList.add("hidden");
+    }
+
+    // Tukar butang "Log Keluar" kepada "Log Masuk" jika pengguna belum log masuk
+    if (!statusLogMasuk) {
+        document.querySelectorAll('button[onclick="logKeluar()"]').forEach(btn => {
+            btn.textContent = "Log Masuk";
+            btn.classList.remove("bg-rose-500", "hover:bg-rose-600");
+            btn.classList.add("bg-indigo-600", "hover:bg-indigo-700");
+            btn.setAttribute("onclick", "window.location.href='login.html'");
+        });
+    }
+}
 
         function toggleSidebar() {
             const sidebar = document.getElementById("sidebarMenu");
