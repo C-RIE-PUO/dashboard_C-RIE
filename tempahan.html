@@ -340,13 +340,17 @@
         const perananDibenarkan = ["ADMIN", "KUPIK", "PENYELARAS INOVASI (C-RIE)", "PENYELARAS INOVASI","PENYELARAS PENYELIDIKAN", "PENYELARAS PENYELIDIKAN (C-RIE)"];
 
         document.addEventListener("DOMContentLoaded", function() {
+		
+		    const userLulus = sessionStorage.getItem("userLulus") === "YA";
             // 3. --- AUTOMATIK LOAD PENGGUNA SEMASA ---
             // PENAMBAHBAIKAN: Mengutamakan KEY yang di set pada paparan.html seperti 'peranan', 'namaPengguna', dan 'jabatan'.
             const sesiPeranan = sessionStorage.getItem("peranan") || sessionStorage.getItem("log_peranan") || sessionStorage.getItem("user_peranan") || sessionStorage.getItem("sesi_peranan") || localStorage.getItem("log_peranan") || localStorage.getItem("peranan") || "";
             const sesiNama = sessionStorage.getItem("namaPengguna") || sessionStorage.getItem("log_nama") || sessionStorage.getItem("user_nama") || sessionStorage.getItem("nama") || sessionStorage.getItem("sesi_nama") || localStorage.getItem("log_nama") || localStorage.getItem("nama") || "";
             const sesiJabatan = sessionStorage.getItem("jabatan") || sessionStorage.getItem("log_jabatan") || sessionStorage.getItem("user_jabatan") || sessionStorage.getItem("sesi_jabatan") || localStorage.getItem("log_jabatan") || localStorage.getItem("jabatan") || "";
 
-            if (sesiPeranan && sesiPeranan.trim() !== "") {
+            if ((userLulus || sessionStorage.getItem("log_peranan")) && sesiPeranan.trim() !== "") {
+            statusLogMasuk = true;
+			
                 statusLogMasuk = true;
                 
                 // Set kembali untuk kegunaan dalaman tempahan.html
@@ -502,11 +506,22 @@
                     const penggunaSah = result.data.find(p => p.peranan === peranan && p.kata_laluan === laluan);
 
                     if (penggunaSah) {
-                        statusLogMasuk = true;
-                        
-                        sessionStorage.setItem("log_peranan", (penggunaSah.peranan || peranan).toUpperCase());
-                        sessionStorage.setItem("log_nama", (penggunaSah.nama || "-").toUpperCase());
-                        sessionStorage.setItem("log_jabatan", (penggunaSah.jabatan || "-").toUpperCase());
+    statusLogMasuk = true;
+    
+    const perananSah = (penggunaSah.peranan || peranan).toUpperCase();
+    const namaSah = (penggunaSah.nama || "-").toUpperCase();
+    const jabatanSah = (penggunaSah.jabatan || "-").toUpperCase();
+
+    // Key asal untuk kegunaan dalaman tempahan.html
+    sessionStorage.setItem("log_peranan", perananSah);
+    sessionStorage.setItem("log_nama", namaSah);
+    sessionStorage.setItem("log_jabatan", jabatanSah);
+
+    // Key untuk diselaraskan dengan paparan.html
+    sessionStorage.setItem("userLulus", "YA");
+    sessionStorage.setItem("peranan", perananSah);
+    sessionStorage.setItem("namaPengguna", namaSah);
+    sessionStorage.setItem("jabatan", jabatanSah);
                         
                         kemaskiniPaparanProfil(penggunaSah.nama, penggunaSah.peranan, penggunaSah.jabatan);
                         
