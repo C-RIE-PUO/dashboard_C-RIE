@@ -1826,6 +1826,16 @@
             html += `</div>`;
             return html;
         }
+		
+		function formatTarikhDMY(tarikhRaw) {
+            const s = String(tarikhRaw || "").trim();
+            if (!s || s === "-") return "-";
+            const mIso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (mIso) return `${mIso[3]}-${mIso[2]}-${mIso[1]}`;
+            const mDmy = s.match(/^(\d{2})[-/](\d{2})[-/](\d{4})/);
+            if (mDmy) return `${mDmy[1]}-${mDmy[2]}-${mDmy[3]}`;
+            return s;
+        }
 
         function susunRekodTerkini(senarai) {
             return [...senarai].reverse();
@@ -1896,7 +1906,7 @@
                 lajur: [
                     { key: "id", label: "ID Projek" },
                     { key: "tajuk", label: "Tajuk Projek" },
-                    { key: "nama_ketua", label: "Ketua Pelajar" },
+                    { key: "ketua_ahli", label: "Ketua & Ahli Kumpulan Pelajar" },
                     { key: "penyelia", label: "Penyelia" },
                     { key: "jabatan", label: "Jabatan" },
                     { key: "pertandingan", label: "Pertandingan" },
@@ -2284,7 +2294,16 @@
                         sukuan: normalkanSukuanJS(x.sukuan)
                     };
                 }),
-                projek_pelajar: (resDashboard.projek_pelajar || []).filter(adalahRekodDisahkan),
+                projek_pelajar: (resDashboard.projek_pelajar || []).filter(adalahRekodDisahkan).map(x => {
+                    const namaKetua = x.nama_ketua || x.ketua || "-";
+                    const namaAhli = x.nama_ahli || x.ahli || x.ahli_kumpulan || x.senarai_ahli || "-";
+                    return {
+                        ...x,
+                        nama_ketua: namaKetua,
+                        ahli: namaAhli,
+                        ketua_ahli: formatTeksKetuaDanAhliLaporan(namaKetua, namaAhli, "Ketua Pelajar", "Ahli")
+                    };
+                }),
                 pameran: (resDashboard.pameran || []).filter(adalahRekodDisahkan).map(x => ({
                     ...x,
                     ketua_ahli: formatTeksKetuaDanAhliLaporan(x.ketua, x.ahli)
@@ -2817,7 +2836,11 @@
             });
             else if (modul === "PENERBITAN") sumberMentah = dataSemuaModul.penerbitan || [];
             else if (modul === "HARTA_INTELEK") sumberMentah = dataSemuaModul.harta_intelek || [];
-            else if (modul === "EDAFTAR") sumberMentah = dataSemuaModul.edaftar || [];
+            else if (modul === "EDAFTAR") sumberMentah = (dataSemuaModul.edaftar || []).map(x => ({
+                ...x,
+                tarikh_mula: formatTarikhDMY(x.tarikh_mula),
+                tarikh_akhir: formatTarikhDMY(x.tarikh_akhir)
+            }));
 
             const sumberTerkini = susunRekodTerkini(sumberMentah);
 
@@ -4698,6 +4721,10 @@ thead.innerHTML = `
                         if (l.key === "tarikh_tempat") {
                             return `<td class="p-3">${formatPaparanTarikhTempatHTML(row.tarikh_tempat || row.tarikh || "", row.tempat || "")}</td>`;
                         }
+						
+						if (l.key === "tarikh_mula" || l.key === "tarikh_akhir") {
+                            return `<td class="p-3 text-slate-700 whitespace-nowrap font-mono">${formatTarikhDMY(val)}</td>`;
+                        }
                         if (l.key === "tahun_dikomersialkan") {
                             return `<td class="p-3 text-center whitespace-nowrap">
                                 <span class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-mono font-bold text-[11px] border border-indigo-200">${val || '-'}</span>
@@ -4710,6 +4737,9 @@ thead.innerHTML = `
                             return `<td class="p-3">${formatPaparanKetuaDanAhliHTML(row.ketua || row.innovator, row.ahli)}</td>`;
                         }
                         if (l.key === "ketua_ahli") {
+                            if (modulSemasa === "PELAJAR") {
+                                return `<td class="p-3">${formatPaparanKetuaDanAhliHTML(row.nama_ketua, row.ahli, "Ketua Pelajar", "Ahli Kumpulan")}</td>`;
+                            }
                             return `<td class="p-3">${formatPaparanKetuaDanAhliHTML(row.ketua || row.innovator, row.ahli)}</td>`;
                         }
                         if (l.key === "kategori_penerbitan") {
@@ -4756,6 +4786,17 @@ thead.innerHTML = `
                         if (l.key === "pelaburan_fmt" || l.key === "pendapatan_fmt" || l.key === "nilai_fmt") {
                             return `<td class="p-3 text-right font-mono font-bold text-slate-800 whitespace-nowrap">RM ${val}</td>`;
                         }
+                        const lajurTeksPenuh = [
+                            "pertandingan",   // Tab KIK & Pencapaian Inovasi
+                            "nama_pameran",   // Tab Pameran Inovasi
+                            "jenis_geran",    // Tab Geran Penyelidikan
+                            "penerbit",       // Tab Penerbitan
+                            "tajuk"           // Tab KPI Penyelidikan & e-Daftar Penyelidik (dan tajuk lain)
+                        ];
+                        if (lajurTeksPenuh.includes(l.key)) {
+                            return `<td class="p-3 text-slate-700 min-w-[200px] max-w-[340px] whitespace-normal break-words leading-snug">${val}</td>`;
+                        }
+
                         return `<td class="p-3 text-slate-700 max-w-xs truncate" title="${String(val).replace(/"/g, '&quot;')}">${val}</td>`;
                     }).join("")}
                 </tr>
@@ -5137,239 +5178,311 @@ thead.innerHTML = `
         }
 
         async function janaPDFTerpilih(lajurDipilih, dataAkhir) {
-            const btn = document.getElementById("btnJanaLaporanUtama");
-            const teksAsal = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = "⏳ Menjana PDF...";
+    const btn = document.getElementById("btnJanaLaporanUtama");
+    const teksAsal = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = "⏳ Menjana PDF...";
 
-            try {
-                const { jsPDF } = window.jspdf;
-                const orientasi = document.getElementById("selectOrientasiPDF").value;
-                const doc = new jsPDF({ orientation: orientasi, unit: "mm", format: "a4" });
-                const lebarHalaman = doc.internal.pageSize.getWidth();
-                const tinggiHalaman = doc.internal.pageSize.getHeight();
-                const marginX = 12;
+    try {
+        const { jsPDF } = window.jspdf;
+        const orientasi = document.getElementById("selectOrientasiPDF").value;
+        const tajuk = document.getElementById("inputTajukLaporan").value.trim() || `LAPORAN ${KONFIG_MODUL[modulLaporanAktif].tajuk.toUpperCase()}`;
+        const sertakanStat = document.getElementById("chkSertakanStatistik").checked;
+        const sertakanBar = document.getElementById("chkSertakanCartaBar").checked;
+        const sertakanPai = document.getElementById("chkSertakanCartaPai").checked;
+        const adaCartaUntukModulIni = (modulLaporanAktif === modulSemasa);
 
-                const tajuk = document.getElementById("inputTajukLaporan").value.trim() || `LAPORAN ${KONFIG_MODUL[modulLaporanAktif].tajuk.toUpperCase()}`;
-                const sertakanStat = document.getElementById("chkSertakanStatistik").checked;
-                const sertakanBar = document.getElementById("chkSertakanCartaBar").checked;
-                const sertakanPai = document.getElementById("chkSertakanCartaPai").checked;
+        const tarikhInput = document.getElementById("inputTarikhLaporanPengesahan").value;
+        const tarikhLaporanFmt = formatTarikhMalaysiaPDF(tarikhInput);
+        const marginX = 12;
+        const marginBawah = 12;
+        const anggaranTinggiPengesahan = 48;
 
-                const adaCartaUntukModulIni = (modulLaporanAktif === modulSemasa);
+        // Sediakan data jadual
+        const headJadual = ["Bil", ...lajurDipilih.map(l => l.label)];
+        const bodyJadual = dataAkhir.map((row, idx) => [
+            idx + 1,
+            ...lajurDipilih.map(l => {
+                if (l.key === "jabatan") return ekstrakSingkatanJabatan(row[l.key]);
+                return String(row[l.key] ?? "-");
+            })
+        ]);
 
-                const tarikhInput = document.getElementById("inputTarikhLaporanPengesahan").value;
-                const tarikhLaporanFmt = formatTarikhMalaysiaPDF(tarikhInput);
+        // Tetapan lebar lajur kemas
+        const columnStyles = {
+            0: { halign: "center", cellWidth: 9 }
+        };
+        lajurDipilih.forEach((l, i) => {
+            const colIdx = i + 1;
+            if (modulLaporanAktif === "PELAJAR") {
+                if (l.key === "id") columnStyles[colIdx] = { cellWidth: 18 };
+                else if (l.key === "jabatan") columnStyles[colIdx] = { cellWidth: 14, halign: "center" };
+                else if (l.key === "sesi" || l.key === "tahun") columnStyles[colIdx] = { cellWidth: 13, halign: "center" };
+                else if (l.key === "status") columnStyles[colIdx] = { cellWidth: 17, halign: "center" };
+            }
+        });
 
-                doc.setFillColor(30, 41, 59);
-                doc.rect(0, 0, lebarHalaman, 24, "F");
-                doc.setTextColor(255, 255, 255);
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(12);
-                doc.text(tajuk, marginX, 11);
-                doc.setFont("helvetica", "normal");
-                doc.setFontSize(8.5);
-                doc.text(`Dijana oleh: ${sessionStorage.getItem("namaPengguna") || "Pengguna"}  |  Tarikh: ${tarikhLaporanFmt}  |  Rekod dalam laporan: ${dataAkhir.length}`, marginX, 18);
+        const konfigurasiJadual = {
+            head: [headJadual],
+            body: bodyJadual,
+            theme: "striped",
+            rowPageBreak: "avoid", // Elak rekod terpotong antara muka surat
+            styles: {
+                fontSize: 7.2,
+                cellPadding: 2.2,
+                overflow: "linebreak",
+                valign: "top"
+            },
+            headStyles: {
+                fillColor: [15, 23, 42],
+                textColor: 255,
+                fontSize: 7.5,
+                valign: "middle"
+            },
+            columnStyles: columnStyles,
+            margin: { left: marginX, right: marginX, bottom: marginBawah }
+        };
 
-                let ySemasa = 31;
+        // Fungsi pembantu untuk lukis bahagian atas dokumen (Header, Statistik & Carta)
+        const binaBahagianAtas = (docSasaran) => {
+            const lebarHalaman = docSasaran.internal.pageSize.getWidth();
 
-                if (sertakanStat) {
-                    doc.setTextColor(30, 41, 59);
-                    doc.setFont("helvetica", "bold");
-                    doc.setFontSize(10);
-                    doc.text("Ringkasan Statistik Utama", marginX, ySemasa);
-                    ySemasa += 4;
+            docSasaran.setFillColor(30, 41, 59);
+            docSasaran.rect(0, 0, lebarHalaman, 24, "F");
+            docSasaran.setTextColor(255, 255, 255);
+            docSasaran.setFont("helvetica", "bold");
+            docSasaran.setFontSize(12);
+            docSasaran.text(tajuk, marginX, 11);
+            docSasaran.setFont("helvetica", "normal");
+            docSasaran.setFontSize(8.5);
+            docSasaran.text(`Dijana oleh: ${sessionStorage.getItem("namaPengguna") || "Pengguna"}  |  Tarikh: ${tarikhLaporanFmt}  |  Rekod dalam laporan: ${dataAkhir.length}`, marginX, 18);
 
-                    const kadStats = [];
-                    if (modulLaporanAktif === "GERAN") {
-                        const totRM = dataAkhir.reduce((s, r) => s + (Number(r.nilai) || 0), 0);
-                        const bilSelesai = dataAkhir.filter(d => d.status_kategori === "SELESAI").length;
-                        const bilProses = dataAkhir.filter(d => d.status_kategori === "PROSES").length;
-                        kadStats.push(["Jumlah Peruntukan", "RM " + totRM.toLocaleString("en-MY", { minimumFractionDigits: 2 })]);
-                        kadStats.push(["Bilangan Projek", String(dataAkhir.length)]);
-                        kadStats.push(["Selesai / Tamat", String(bilSelesai)]);
-                        kadStats.push(["Dalam Proses", String(bilProses)]);
-                    } else if (modulLaporanAktif === "PENERBITAN") {
-                        const bm = dataAkhir.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
-                        const bi = dataAkhir.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
-                        kadStats.push(["Jumlah Penerbitan", String(dataAkhir.length)]);
-                        kadStats.push(["Bahasa Melayu (BM)", String(bm)]);
-                        kadStats.push(["English (BI)", String(bi)]);
-                        kadStats.push(["Jabatan Terlibat", String(new Set(dataAkhir.map(d => ekstrakSingkatanJabatan(d.jabatan))).size)]);
-                    } else if (modulLaporanAktif === "EDAFTAR") {
-                        const statStaf = kiraStatistikStafEdaftar(dataAkhir);
-                        kadStats.push(["Projek Disahkan", String(dataAkhir.length)]);
-                        kadStats.push(["Staf Terlibat (Aktif)", String(statStaf.jumlahStafUnikKeseluruhan)]);
-                        kadStats.push(["Jabatan Terlibat", String(Object.keys(statStaf.petaProjekJabatan).filter(j => j !== "UMUM").length)]);
-                        kadStats.push(["Tahun Liputan", String(new Set(dataAkhir.map(d => d.tahun).filter(Boolean)).size)]);
-                    } else if (modulLaporanAktif === "PENCAPAIAN_INOVASI" || modulLaporanAktif === "PELAJAR" || modulLaporanAktif === "KIK") {
-                        const platinum = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("PLATINUM") || p.includes("PLATINIUM"); }).length;
-                        const emas = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("EMAS") || p.includes("GOLD"); }).length;
-                        const perak = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("PERAK") || p.includes("SILVER"); }).length;
-                        const gangsa = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("GANGSA") || p.includes("BRONZE"); }).length;
-                        kadStats.push(["Jumlah Rekod", String(dataAkhir.length)]);
-                        kadStats.push(["Platinum", String(platinum)]);
-                        kadStats.push(["Emas", String(emas)]);
-                        kadStats.push(["Perak", String(perak)]);
-                        kadStats.push(["Gangsa", String(gangsa)]);
-                    } else {
-                        kadStats.push(["Jumlah Rekod", String(dataAkhir.length)]);
-                        kadStats.push(["Jabatan Terlibat", String(new Set(dataAkhir.map(d => ekstrakSingkatanJabatan(d.jabatan))).size)]);
-                        kadStats.push(["Tahun Terlibat", String(new Set(dataAkhir.map(d => d.tahun).filter(Boolean)).size)]);
-                    }
+            let ySemasa = 31;
 
-                    doc.autoTable({
-                        startY: ySemasa,
-                        head: [kadStats.map(k => k[0])],
-                        body: [kadStats.map(k => k[1])],
-                        theme: "grid",
-                        styles: { halign: "center", fontSize: 9, fontStyle: "bold" },
-                        headStyles: { fillColor: [79, 70, 229], textColor: 255 },
-                        margin: { left: marginX, right: marginX }
-                    });
-                    ySemasa = doc.lastAutoTable.finalY + 8;
+            if (sertakanStat) {
+                docSasaran.setTextColor(30, 41, 59);
+                docSasaran.setFont("helvetica", "bold");
+                docSasaran.setFontSize(10);
+                docSasaran.text("Ringkasan Statistik Utama", marginX, ySemasa);
+                ySemasa += 4;
+
+                const kadStats = [];
+                if (modulLaporanAktif === "GERAN") {
+                    const totRM = dataAkhir.reduce((s, r) => s + (Number(r.nilai) || 0), 0);
+                    const bilSelesai = dataAkhir.filter(d => d.status_kategori === "SELESAI").length;
+                    const bilProses = dataAkhir.filter(d => d.status_kategori === "PROSES").length;
+                    kadStats.push(["Jumlah Peruntukan", "RM " + totRM.toLocaleString("en-MY", { minimumFractionDigits: 2 })]);
+                    kadStats.push(["Bilangan Projek", String(dataAkhir.length)]);
+                    kadStats.push(["Selesai / Tamat", String(bilSelesai)]);
+                    kadStats.push(["Dalam Proses", String(bilProses)]);
+                } else if (modulLaporanAktif === "PENERBITAN") {
+                    const bm = dataAkhir.filter(d => normalkanBahasaJS(d.bahasa) === "BM").length;
+                    const bi = dataAkhir.filter(d => normalkanBahasaJS(d.bahasa) === "BI").length;
+                    kadStats.push(["Jumlah Penerbitan", String(dataAkhir.length)]);
+                    kadStats.push(["Bahasa Melayu (BM)", String(bm)]);
+                    kadStats.push(["English (BI)", String(bi)]);
+                    kadStats.push(["Jabatan Terlibat", String(new Set(dataAkhir.map(d => ekstrakSingkatanJabatan(d.jabatan))).size)]);
+                } else if (modulLaporanAktif === "EDAFTAR") {
+                    const statStaf = kiraStatistikStafEdaftar(dataAkhir);
+                    kadStats.push(["Projek Disahkan", String(dataAkhir.length)]);
+                    kadStats.push(["Staf Terlibat (Aktif)", String(statStaf.jumlahStafUnikKeseluruhan)]);
+                    kadStats.push(["Jabatan Terlibat", String(Object.keys(statStaf.petaProjekJabatan).filter(j => j !== "UMUM").length)]);
+                    kadStats.push(["Tahun Liputan", String(new Set(dataAkhir.map(d => d.tahun).filter(Boolean)).size)]);
+                } else if (modulLaporanAktif === "PENCAPAIAN_INOVASI" || modulLaporanAktif === "PELAJAR" || modulLaporanAktif === "KIK") {
+                    const platinum = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("PLATINUM") || p.includes("PLATINIUM"); }).length;
+                    const emas = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("EMAS") || p.includes("GOLD"); }).length;
+                    const perak = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("PERAK") || p.includes("SILVER"); }).length;
+                    const gangsa = dataAkhir.filter(d => { const p = String(d.pingat).toUpperCase(); return p.includes("GANGSA") || p.includes("BRONZE"); }).length;
+                    kadStats.push(["Jumlah Rekod", String(dataAkhir.length)]);
+                    kadStats.push(["Platinum", String(platinum)]);
+                    kadStats.push(["Emas", String(emas)]);
+                    kadStats.push(["Perak", String(perak)]);
+                    kadStats.push(["Gangsa", String(gangsa)]);
+                } else {
+                    kadStats.push(["Jumlah Rekod", String(dataAkhir.length)]);
+                    kadStats.push(["Jabatan Terlibat", String(new Set(dataAkhir.map(d => ekstrakSingkatanJabatan(d.jabatan))).size)]);
+                    kadStats.push(["Tahun Terlibat", String(new Set(dataAkhir.map(d => d.tahun).filter(Boolean)).size)]);
                 }
 
-                if (adaCartaUntukModulIni && (sertakanBar || sertakanPai)) {
-                    const lebarTersedia = lebarHalaman - marginX * 2;
-                    const tinggiCarta = orientasi === "landscape" ? 68 : 62;
-
-                    if (sertakanBar && sertakanPai) {
-                        const imgBar = document.getElementById("canvasCartaBar").toDataURL("image/png", 1.0);
-                        const imgPai = document.getElementById("canvasCartaPai").toDataURL("image/png", 1.0);
-                        const lebarBar = lebarTersedia * 0.56;
-                        const lebarPai = lebarTersedia * 0.40;
-                        doc.addImage(imgBar, "PNG", marginX, ySemasa, lebarBar, tinggiCarta);
-                        doc.addImage(imgPai, "PNG", marginX + lebarBar + (lebarTersedia * 0.04), ySemasa, lebarPai, tinggiCarta);
-                        ySemasa += tinggiCarta + 10;
-                    } else if (sertakanBar) {
-                        const imgBar = document.getElementById("canvasCartaBar").toDataURL("image/png", 1.0);
-                        doc.addImage(imgBar, "PNG", marginX, ySemasa, lebarTersedia, tinggiCarta + 10);
-                        ySemasa += tinggiCarta + 16;
-                    } else if (sertakanPai) {
-                        const imgPai = document.getElementById("canvasCartaPai").toDataURL("image/png", 1.0);
-                        doc.addImage(imgPai, "PNG", lebarHalaman / 2 - 48, ySemasa, 96, tinggiCarta + 4);
-                        ySemasa += tinggiCarta + 10;
-                    }
-                }
-
-                const headJadual = ["Bil", ...lajurDipilih.map(l => l.label)];
-                const bodyJadual = dataAkhir.map((row, idx) => [
-                    idx + 1,
-                    ...lajurDipilih.map(l => {
-                        if (l.key === "jabatan") return ekstrakSingkatanJabatan(row[l.key]);
-                        return String(row[l.key] ?? "-");
-                    })
-                ]);
-
-                doc.setFont("helvetica", "bold");
-                doc.setFontSize(10);
-                doc.text(`Senarai Rekod Terperinci (${dataAkhir.length} Rekod)`, marginX, ySemasa);
-
-                doc.autoTable({
-                    startY: ySemasa + 3,
-                    head: [headJadual],
-                    body: bodyJadual,
-                    theme: "striped",
-                    styles: { fontSize: 7.2, cellPadding: 2, overflow: "linebreak" },
-                    headStyles: { fillColor: [15, 23, 42], textColor: 255, fontSize: 7.5 },
+                docSasaran.autoTable({
+                    startY: ySemasa,
+                    head: [kadStats.map(k => k[0])],
+                    body: [kadStats.map(k => k[1])],
+                    theme: "grid",
+                    styles: { halign: "center", fontSize: 9, fontStyle: "bold" },
+                    headStyles: { fillColor: [79, 70, 229], textColor: 255 },
                     margin: { left: marginX, right: marginX }
                 });
+                ySemasa = docSasaran.lastAutoTable.finalY + 8;
+            }
 
-                // =========================================================================
-                // BLOK PENGESAHAN & TANDATANGAN PEGAWAI (DINAMIK & SEIMBANG)
-                // =========================================================================
-                const p1Aktif = document.getElementById("chkPegawai1").checked;
-                const p2Aktif = document.getElementById("chkPegawai2").checked;
-                const disediakanOleh = [];
+            if (adaCartaUntukModulIni && (sertakanBar || sertakanPai)) {
+                const lebarTersedia = lebarHalaman - marginX * 2;
+                const tinggiCarta = orientasi === "landscape" ? 68 : 62;
 
-                if (p1Aktif) {
-                    disediakanOleh.push({
-                        nama: document.getElementById("inputNamaPegawai1").value.trim() || "-",
-                        jawatan: document.getElementById("inputJawatanPegawai1").value.trim() || "-"
-                    });
+                if (sertakanBar && sertakanPai) {
+                    const imgBar = document.getElementById("canvasCartaBar").toDataURL("image/png", 1.0);
+                    const imgPai = document.getElementById("canvasCartaPai").toDataURL("image/png", 1.0);
+                    const lebarBar = lebarTersedia * 0.56;
+                    const lebarPai = lebarTersedia * 0.40;
+                    docSasaran.addImage(imgBar, "PNG", marginX, ySemasa, lebarBar, tinggiCarta);
+                    docSasaran.addImage(imgPai, "PNG", marginX + lebarBar + (lebarTersedia * 0.04), ySemasa, lebarPai, tinggiCarta);
+                    ySemasa += tinggiCarta + 10;
+                } else if (sertakanBar) {
+                    const imgBar = document.getElementById("canvasCartaBar").toDataURL("image/png", 1.0);
+                    docSasaran.addImage(imgBar, "PNG", marginX, ySemasa, lebarTersedia, tinggiCarta + 10);
+                    ySemasa += tinggiCarta + 16;
+                } else if (sertakanPai) {
+                    const imgPai = document.getElementById("canvasCartaPai").toDataURL("image/png", 1.0);
+                    docSasaran.addImage(imgPai, "PNG", lebarHalaman / 2 - 48, ySemasa, 96, tinggiCarta + 4);
+                    ySemasa += tinggiCarta + 10;
                 }
-                if (p2Aktif) {
-                    disediakanOleh.push({
-                        nama: document.getElementById("inputNamaPegawai2").value.trim() || "-",
-                        jawatan: document.getElementById("inputJawatanPegawai2").value.trim() || "-"
-                    });
-                }
-                if (disediakanOleh.length === 0) {
-                    disediakanOleh.push({
-                        nama: document.getElementById("inputNamaPegawai1").value.trim() || "-",
-                        jawatan: document.getElementById("inputJawatanPegawai1").value.trim() || "-"
-                    });
-                }
+            }
 
-                const pegawai3 = {
-                    nama: document.getElementById("inputNamaPegawai3").value.trim() || "-",
-                    jawatan: document.getElementById("inputJawatanPegawai3").value.trim() || "-"
-                };
+            docSasaran.setTextColor(30, 41, 59);
+            docSasaran.setFont("helvetica", "bold");
+            docSasaran.setFontSize(10);
+            docSasaran.text(`Senarai Rekod Terperinci (${dataAkhir.length} Rekod)`, marginX, ySemasa);
 
-                let yPengesahan = doc.lastAutoTable.finalY + 12;
-                const anggaranTinggiPengesahan = 48;
-                if (yPengesahan + anggaranTinggiPengesahan > tinggiHalaman - 12) {
-                    doc.addPage();
-                    yPengesahan = 22;
-                }
+            return ySemasa + 3;
+        };
 
-                const senaraiKotak = [
-                    ...disediakanOleh.map(p => ({ peranan: "Disediakan oleh,", nama: p.nama, jawatan: p.jawatan })),
-                    { peranan: "Disahkan oleh,", nama: pegawai3.nama, jawatan: pegawai3.jawatan }
-                ];
+        // 1. Bina dokumen utama & uji sama ada ruang tanda tangan muat
+        let doc = new jsPDF({ orientation: orientasi, unit: "mm", format: "a4" });
+        let tinggiHalaman = doc.internal.pageSize.getHeight();
+        let startYJadual = binaBahagianAtas(doc);
 
-                const bilanganKotak = senaraiKotak.length;
-                const jarakAntaraKotak = 8;
-                const lebarSatuKotak = (lebarHalaman - marginX * 2 - jarakAntaraKotak * (bilanganKotak - 1)) / bilanganKotak;
+        doc.autoTable({
+            ...konfigurasiJadual,
+            startY: startYJadual
+        });
 
-                doc.setDrawColor(203, 213, 225);
-                doc.setLineWidth(0.3);
-                doc.line(marginX, yPengesahan - 4, lebarHalaman - marginX, yPengesahan - 4);
+        let yPengesahan = doc.lastAutoTable.finalY + 12;
 
-                senaraiKotak.forEach((k, idx) => {
-                    const xKotak = marginX + idx * (lebarSatuKotak + jarakAntaraKotak);
+        // 2. Jika tanda tangan tidak muat di muka surat semasa, bina semula dengan
+        //    memindahkan 1 rekod terakhir ke muka surat baharu bersama blok tanda tangan
+        if (yPengesahan + anggaranTinggiPengesahan > tinggiHalaman - marginBawah) {
+            if (bodyJadual.length > 1) {
+                doc = new jsPDF({ orientation: orientasi, unit: "mm", format: "a4" });
+                startYJadual = binaBahagianAtas(doc);
 
-                    doc.setTextColor(71, 85, 105);
-                    doc.setFont("helvetica", "bold");
-                    doc.setFontSize(8.5);
-                    doc.text(k.peranan, xKotak, yPengesahan + 2);
+                const bodyTanpaTerakhir = bodyJadual.slice(0, -1);
+                const barisTerakhir = [bodyJadual[bodyJadual.length - 1]];
 
-                    const yGaris = yPengesahan + 20;
-                    doc.setDrawColor(51, 65, 85);
-                    doc.setLineWidth(0.4);
-                    doc.line(xKotak, yGaris, xKotak + lebarSatuKotak - 4, yGaris);
-
-                    doc.setTextColor(15, 23, 42);
-                    doc.setFont("helvetica", "bold");
-                    doc.setFontSize(8.2);
-                    doc.text(k.nama.toUpperCase(), xKotak, yGaris + 5, { maxWidth: lebarSatuKotak - 4 });
-
-                    const barisNama = doc.splitTextToSize(k.nama.toUpperCase(), lebarSatuKotak - 4);
-                    const yJawatan = yGaris + 5 + (barisNama.length * 3.8) + 1;
-
-                    doc.setTextColor(51, 65, 85);
-                    doc.setFont("helvetica", "normal");
-                    doc.setFontSize(7.2);
-                    const barisJawatan = doc.splitTextToSize(k.jawatan.toUpperCase(), lebarSatuKotak - 4);
-                    doc.text(barisJawatan, xKotak, yJawatan);
-
-                    const yTarikh = yJawatan + (barisJawatan.length * 3.3) + 2;
-                    doc.setTextColor(100, 116, 139);
-                    doc.setFont("helvetica", "italic");
-                    doc.setFontSize(7);
-                    doc.text(`Tarikh: ${tarikhLaporanFmt}`, xKotak, yTarikh);
+                doc.autoTable({
+                    ...konfigurasiJadual,
+                    startY: startYJadual,
+                    body: bodyTanpaTerakhir
                 });
 
-                doc.save(`Laporan_CRIE_${modulLaporanAktif}_${new Date().toISOString().slice(0, 10)}.pdf`);
-                tutupModalLaporan();
-            } catch (e) {
-                console.error(e);
-                alert("Ralat semasa menjana fail PDF.");
-            } finally {
-                btn.disabled = false;
-                btn.innerHTML = teksAsal;
+                doc.addPage();
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                doc.setTextColor(30, 41, 59);
+                doc.text("Sambungan Rekod & Pengesahan Laporan", marginX, 16);
+
+                doc.autoTable({
+                    ...konfigurasiJadual,
+                    startY: 20,
+                    body: barisTerakhir
+                });
+
+                yPengesahan = doc.lastAutoTable.finalY + 12;
+            } else {
+                doc.addPage();
+                yPengesahan = 22;
             }
         }
+
+        // =========================================================================
+        // BLOK PENGESAHAN & TANDATANGAN PEGAWAI (DINAMIK & SEIMBANG)
+        // =========================================================================
+        const lebarHalaman = doc.internal.pageSize.getWidth();
+        const p1Aktif = document.getElementById("chkPegawai1").checked;
+        const p2Aktif = document.getElementById("chkPegawai2").checked;
+        const disediakanOleh = [];
+
+        if (p1Aktif) {
+            disediakanOleh.push({
+                nama: document.getElementById("inputNamaPegawai1").value.trim() || "-",
+                jawatan: document.getElementById("inputJawatanPegawai1").value.trim() || "-"
+            });
+        }
+        if (p2Aktif) {
+            disediakanOleh.push({
+                nama: document.getElementById("inputNamaPegawai2").value.trim() || "-",
+                jawatan: document.getElementById("inputJawatanPegawai2").value.trim() || "-"
+            });
+        }
+        if (disediakanOleh.length === 0) {
+            disediakanOleh.push({
+                nama: document.getElementById("inputNamaPegawai1").value.trim() || "-",
+                jawatan: document.getElementById("inputJawatanPegawai1").value.trim() || "-"
+            });
+        }
+
+        const pegawai3 = {
+            nama: document.getElementById("inputNamaPegawai3").value.trim() || "-",
+            jawatan: document.getElementById("inputJawatanPegawai3").value.trim() || "-"
+        };
+
+        const senaraiKotak = [
+            ...disediakanOleh.map(p => ({ peranan: "Disediakan oleh,", nama: p.nama, jawatan: p.jawatan })),
+            { peranan: "Disahkan oleh,", nama: pegawai3.nama, jawatan: pegawai3.jawatan }
+        ];
+
+        const bilanganKotak = senaraiKotak.length;
+        const jarakAntaraKotak = 8;
+        const lebarSatuKotak = (lebarHalaman - marginX * 2 - jarakAntaraKotak * (bilanganKotak - 1)) / bilanganKotak;
+
+        doc.setDrawColor(203, 213, 225);
+        doc.setLineWidth(0.3);
+        doc.line(marginX, yPengesahan - 4, lebarHalaman - marginX, yPengesahan - 4);
+
+        senaraiKotak.forEach((k, idx) => {
+            const xKotak = marginX + idx * (lebarSatuKotak + jarakAntaraKotak);
+
+            doc.setTextColor(71, 85, 105);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.5);
+            doc.text(k.peranan, xKotak, yPengesahan + 2);
+
+            const yGaris = yPengesahan + 20;
+            doc.setDrawColor(51, 65, 85);
+            doc.setLineWidth(0.4);
+            doc.line(xKotak, yGaris, xKotak + lebarSatuKotak - 4, yGaris);
+
+            doc.setTextColor(15, 23, 42);
+            doc.setFont("helvetica", "bold");
+            doc.setFontSize(8.2);
+            doc.text(k.nama.toUpperCase(), xKotak, yGaris + 5, { maxWidth: lebarSatuKotak - 4 });
+
+            const barisNama = doc.splitTextToSize(k.nama.toUpperCase(), lebarSatuKotak - 4);
+            const yJawatan = yGaris + 5 + (barisNama.length * 3.8) + 1;
+
+            doc.setTextColor(51, 65, 85);
+            doc.setFont("helvetica", "normal");
+            doc.setFontSize(7.2);
+            const barisJawatan = doc.splitTextToSize(k.jawatan.toUpperCase(), lebarSatuKotak - 4);
+            doc.text(barisJawatan, xKotak, yJawatan);
+
+            const yTarikh = yJawatan + (barisJawatan.length * 3.3) + 2;
+            doc.setTextColor(100, 116, 139);
+            doc.setFont("helvetica", "italic");
+            doc.setFontSize(7);
+            doc.text(`Tarikh: ${tarikhLaporanFmt}`, xKotak, yTarikh);
+        });
+
+        doc.save(`Laporan_CRIE_${modulLaporanAktif}_${new Date().toISOString().slice(0, 10)}.pdf`);
+        tutupModalLaporan();
+    } catch (e) {
+        console.error(e);
+        alert("Ralat semasa menjana fail PDF.");
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML = teksAsal;
+    }
+}
 
         function logKeluar() {
             if (confirm("Adakah anda pasti ingin log keluar dari sistem?")) {
