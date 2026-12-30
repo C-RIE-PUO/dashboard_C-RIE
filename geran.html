@@ -7,6 +7,7 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0"></script>
     <!-- Library untuk eksport PDF -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <script>
@@ -94,7 +95,7 @@
             </div>
         </div>
 
-        <div id="kpiCards" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-5">
+        <div id="kpiCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
             <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 text-center text-gray-500 animate-pulse col-span-full">Menyemak pangkalan data...</div>
         </div>
 
@@ -116,6 +117,20 @@
                 <div class="relative h-72 w-full flex-grow">
                     <canvas id="pieChart"></canvas>
                 </div>
+            </div>
+        </div>
+
+        <!-- CARTA BAR BAHARU: STATUS PROJEK MENGIKUT JABATAN -->
+        <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200 flex flex-col card-hover">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-6">
+                <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                    <span class="bg-emerald-100 text-emerald-600 p-1.5 rounded"><i class="fa-solid fa-chart-bar"></i></span> 
+                    Status Projek Mengikut Jabatan (Bilangan Projek)
+                </h3>
+                <span class="text-xs font-semibold text-slate-500">Status: AKTIF & SELESAI</span>
+            </div>
+            <div class="relative h-80 w-full flex-grow">
+                <canvas id="statusJabatanChart"></canvas>
             </div>
         </div>
 
@@ -436,27 +451,77 @@
                 <button onclick="tutupModalLaporan()" class="text-white hover:text-rose-200 text-2xl font-bold leading-none transition">&times;</button>
             </div>
             
-            <div class="p-5 border-b border-gray-200 bg-gray-50 flex gap-4 items-end flex-wrap flex-shrink-0">
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">Pilih Tahun</label>
-                    <input type="text" id="lap_tahun" placeholder="Cth: 2026 (Kosongkan utk Semua)" class="px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-rose-500 outline-none w-56">
+            <div class="p-5 border-b border-gray-200 bg-gray-50 flex flex-col gap-4 flex-shrink-0">
+                <!-- Baris 1: Tapisan Utama -->
+                <div class="flex gap-4 items-end flex-wrap">
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">Pilih Tahun</label>
+                        <input type="text" id="lap_tahun" placeholder="Cth: 2026 (Kosongkan utk Semua)" class="px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-rose-500 outline-none w-56">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">Pilih Jabatan</label>
+                        <select id="lap_jabatan" class="px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-rose-500 outline-none w-64">
+                            <option value="SEMUA">Semua Jabatan</option>
+                        </select>
+                    </div>
+                    <button onclick="janaLaporan()" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-md text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass-chart"></i> Jana
+                    </button>
+                    <button id="btnMuatTurunPDF" onclick="muatTurunPDF()" class="hidden ml-auto px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition shadow-md text-sm flex items-center gap-2">
+                        <i class="fa-solid fa-download"></i> Muat Turun PDF
+                    </button>
                 </div>
-                <div>
-                    <label class="block text-xs font-bold text-gray-700 mb-1 uppercase tracking-wide">Pilih Jabatan</label>
-                    <select id="lap_jabatan" class="px-4 py-2.5 bg-white border border-gray-300 rounded-xl text-sm font-bold text-gray-800 focus:ring-2 focus:ring-rose-500 outline-none w-64">
-                        <option value="SEMUA">Semua Jabatan</option>
-                    </select>
+
+                <!-- Baris 2: Pilihan Dinamik Ruang Tandatangan & Tarikh -->
+                <div class="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+                    <div class="flex items-center justify-between flex-wrap gap-2">
+                        <label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-gray-800 uppercase tracking-wide">
+                            <input type="checkbox" id="lap_papar_tandatangan" checked onchange="toggleRuangTandatanganInput()" class="w-4 h-4 text-rose-600 rounded border-gray-300 focus:ring-rose-500">
+                            Sertakan Ruang Tandatangan (Disediakan &amp; Disahkan Oleh) dalam Laporan
+                        </label>
+                        <span class="text-[11px] text-gray-500 font-medium">Format tarikh PDF: <b>DD/MM/YYYY</b></span>
+                    </div>
+
+                    <div id="panel_input_tandatangan" class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+                        <!-- Disediakan Oleh -->
+                        <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wider">Disediakan Oleh</p>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Nama</label>
+                                <input type="text" id="lap_nama_sedia" value="FAUZUL AZHAN BIN ABDUL AZIZ" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Jawatan</label>
+                                <input type="text" id="lap_jawatan_sedia" value="TIMBALAN KETUA (INOVASI), PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Tarikh Disediakan</label>
+                                <input type="date" id="lap_tarikh_sedia" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 focus:ring-2 focus:ring-blue-500 outline-none">
+                            </div>
+                        </div>
+
+                        <!-- Disahkan Oleh -->
+                        <div class="space-y-2 bg-slate-50 p-3 rounded-lg border border-slate-200">
+                            <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wider">Disahkan Oleh</p>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Nama</label>
+                                <input type="text" id="lap_nama_sah" value="DR. AHMAD FKRUDIN BIN MOHAMED YUSOFF" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Jawatan</label>
+                                <input type="text" id="lap_jawatan_sah" value="KETUA PUSAT KECEMERLANGAN PENYELIDIKAN DAN INOVASI" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-gray-600 uppercase mb-0.5">Tarikh Disahkan</label>
+                                <input type="date" id="lap_tarikh_sah" class="w-full px-3 py-1.5 bg-white border border-gray-300 rounded-lg text-xs font-semibold text-gray-800 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            </div>
+                        </div>
+                    </div>
                 </div>
-                <button onclick="janaLaporan()" class="px-6 py-2.5 bg-blue-600 text-white rounded-xl font-bold hover:bg-blue-700 transition shadow-md text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-magnifying-glass-chart"></i> Jana
-                </button>
-                <button id="btnMuatTurunPDF" onclick="muatTurunPDF()" class="hidden ml-auto px-6 py-2.5 bg-emerald-600 text-white rounded-xl font-bold hover:bg-emerald-700 transition shadow-md text-sm flex items-center gap-2">
-                    <i class="fa-solid fa-download"></i> Muat Turun PDF
-                </button>
             </div>
 
             <div class="p-6 overflow-y-auto flex-grow custom-scrollbar bg-gray-100">
-                <div id="kandunganLaporanPDF" class="bg-white p-10 rounded-xl shadow-sm border border-gray-200 min-h-[500px] hidden text-gray-800">
+                <div id="kandunganLaporanPDF" class="bg-white p-8 rounded-xl shadow-sm border border-gray-200 min-h-[500px] hidden text-gray-800">
                     <!-- Laporan will be injected here -->
                 </div>
                 <div id="placeholderLaporan" class="flex flex-col items-center justify-center h-full text-gray-400 py-10">
@@ -484,6 +549,7 @@
         let dataTapis = [];
         let barChartInstance = null;
         let pieChartInstance = null;
+		let statusJabatanChartInstance = null
         let halamanSemasa = 1;
         const rekodPerHalaman = 10;
 
@@ -732,7 +798,8 @@
                 const dbTajuk = String(row[6] || "").toLowerCase();
                 const dbJenis = String(row[7] || "").toLowerCase();
                 const dbNoRuj = String(row[8] || "").toLowerCase();
-                const dbTahun = String(row[9] || "");
+                const dbTahunMula = String(row[9] || "").trim();
+                const dbTahunTamat = String(row[10] || "").trim();
                 const dbStatus = String(row[13] || "").trim().toUpperCase(); 
                 
                 let matchAhli = false;
@@ -748,7 +815,8 @@
                                 dbJenis.includes(txtCari) || 
                                 matchAhli;
 
-                let matchTahun = valTahun === "" || dbTahun.includes(valTahun);
+                // Tapisan merangkumi Tahun Mula ATAU Tahun Tamat
+                let matchTahun = valTahun === "" || dbTahunMula.includes(valTahun) || dbTahunTamat.includes(valTahun);
                 let matchJabatan = valJabatan === "" || dbJabatanRaw === valJabatan;
                 let matchStatus = valStatus === "" || dbStatus === valStatus;
 
@@ -762,7 +830,10 @@
         function kiraStatsGeran(data) {
             let statsJabatan = {};
             let statsJenis = {};
+            let statsStatusJabatan = {};
             let totalNilai = 0;
+            let totalAktif = 0;
+            let totalSelesai = 0;
             
             data.forEach(r => {
                 let jbtAsal = String(r[3] || 'LAIN-LAIN').trim();
@@ -771,12 +842,38 @@
                 let jenis = String(r[7] || 'TIADA JENIS').trim().toUpperCase();
                 let nilaiRaw = String(r[11] || "0").replace(/[^0-9.-]+/g,"");
                 let nilai = parseFloat(nilaiRaw) || 0;
+                let status = String(r[13] || "").trim().toUpperCase();
+
+                let isSelesai = (status === "SELESAI" || status.includes("LULUS"));
+                let isAktif = (status === "AKTIF" || status.includes("SEDANG") || status.includes("ONGOING"));
+
+                if (!statsStatusJabatan[jbt]) {
+                    statsStatusJabatan[jbt] = { aktif: 0, selesai: 0, lain: 0 };
+                }
+
+                if (isSelesai) {
+                    totalSelesai++;
+                    statsStatusJabatan[jbt].selesai++;
+                } else if (isAktif) {
+                    totalAktif++;
+                    statsStatusJabatan[jbt].aktif++;
+                } else {
+                    statsStatusJabatan[jbt].lain++;
+                }
 
                 statsJabatan[jbt] = (statsJabatan[jbt] || 0) + nilai;
                 statsJenis[jenis] = (statsJenis[jenis] || 0) + 1;
                 totalNilai += nilai;
             });
-            return { jabatan: statsJabatan, jenis: statsJenis, totalNilai: totalNilai, totalProjek: data.length };
+			return {
+                jabatan: statsJabatan,
+                jenis: statsJenis,
+                statusJabatan: statsStatusJabatan,
+                totalNilai: totalNilai,
+                totalProjek: data.length,
+                totalAktif: totalAktif,
+                totalSelesai: totalSelesai
+            };
         }
 
         function kemaskiniDashboard(data) {
@@ -790,27 +887,56 @@
             const kpiContainer = document.getElementById('kpiCards');
             const purata = stats.totalProjek ? stats.totalNilai/stats.totalProjek : 0;
             kpiContainer.innerHTML = `
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-emerald-500 flex items-center justify-between card-hover">
-                    <div><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Jumlah Peruntukan</p><h4 class="text-2xl font-black text-slate-800">RM ${stats.totalNilai.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2})}</h4></div>
-                    <div class="bg-emerald-50/80 p-4 rounded-2xl"><i class="fa-solid fa-sack-dollar text-emerald-600 text-2xl"></i></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-emerald-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Jumlah Peruntukan</p>
+                        <h4 class="text-lg font-black text-slate-800">RM ${stats.totalNilai.toLocaleString('en-MY', {minimumFractionDigits:2, maximumFractionDigits:2})}</h4>
+                    </div>
+                    <div class="bg-emerald-50/80 p-3 rounded-xl"><i class="fa-solid fa-sack-dollar text-emerald-600 text-xl"></i></div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-blue-500 flex items-center justify-between card-hover">
-                    <div><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Bilangan Projek</p><h4 class="text-2xl font-black text-slate-800">${stats.totalProjek}</h4></div>
-                    <div class="bg-blue-50/80 p-4 rounded-2xl"><i class="fa-solid fa-list-check text-blue-600 text-2xl"></i></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-blue-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Bilangan Projek</p>
+                        <h4 class="text-2xl font-black text-slate-800">${stats.totalProjek}</h4>
+                    </div>
+                    <div class="bg-blue-50/80 p-3 rounded-xl"><i class="fa-solid fa-list-check text-blue-600 text-xl"></i></div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-purple-500 flex items-center justify-between card-hover">
-                    <div><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Purata Nilai Geran</p><h4 class="text-xl font-black text-slate-800 mt-1">RM ${purata.toLocaleString('en-MY', {maximumFractionDigits:0})}</h4></div>
-                    <div class="bg-purple-50/80 p-4 rounded-2xl"><i class="fa-solid fa-scale-balanced text-purple-600 text-2xl"></i></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-sky-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-sky-600 uppercase tracking-wider mb-1">Projek Aktif</p>
+                        <h4 class="text-2xl font-black text-sky-700">${stats.totalAktif}</h4>
+                        <p class="text-[10px] text-gray-400 font-semibold">Sedang Berjalan</p>
+                    </div>
+                    <div class="bg-sky-50/80 p-3 rounded-xl"><i class="fa-solid fa-spinner text-sky-600 text-xl"></i></div>
                 </div>
-                <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-orange-500 flex items-center justify-between card-hover">
-                    <div><p class="text-xs font-bold text-gray-500 uppercase tracking-wider mb-1">Jenis Kategori</p><h4 class="text-2xl font-black text-slate-800">${Object.keys(stats.jenis).length}</h4></div>
-                    <div class="bg-orange-50/80 p-4 rounded-2xl"><i class="fa-solid fa-tags text-orange-600 text-2xl"></i></div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-teal-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-teal-600 uppercase tracking-wider mb-1">Projek Selesai</p>
+                        <h4 class="text-2xl font-black text-teal-700">${stats.totalSelesai}</h4>
+                        <p class="text-[10px] text-gray-400 font-semibold">Tamat / Lulus</p>
+                    </div>
+                    <div class="bg-teal-50/80 p-3 rounded-xl"><i class="fa-solid fa-circle-check text-teal-600 text-xl"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-purple-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Purata Nilai</p>
+                        <h4 class="text-lg font-black text-slate-800 mt-0.5">RM ${purata.toLocaleString('en-MY', {maximumFractionDigits:0})}</h4>
+                    </div>
+                    <div class="bg-purple-50/80 p-3 rounded-xl"><i class="fa-solid fa-scale-balanced text-purple-600 text-xl"></i></div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 border-l-[6px] border-l-orange-500 flex items-center justify-between card-hover">
+                    <div>
+                        <p class="text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-1">Jenis Kategori</p>
+                        <h4 class="text-2xl font-black text-slate-800">${Object.keys(stats.jenis).length}</h4>
+                    </div>
+                    <div class="bg-orange-50/80 p-3 rounded-xl"><i class="fa-solid fa-tags text-orange-600 text-xl"></i></div>
                 </div>`;
         }
 
         function renderCarta(stats) {
             if (barChartInstance) barChartInstance.destroy();
             if (pieChartInstance) pieChartInstance.destroy();
+            if (statusJabatanChartInstance) statusJabatanChartInstance.destroy();
             
             const colors = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ef4444', '#06b6d4', '#ec4899', '#84cc16'];
 
@@ -822,9 +948,9 @@
                 },
                 options: { 
                     responsive: true, maintainAspectRatio: false, 
-                    plugins: { legend: { display: false }, tooltip: { callbacks: { label: (ctx) => 'RM ' + ctx.parsed.y.toLocaleString('en-MY') } } },
+                    plugins: { legend: { display: false }, datalabels: { display: false }, tooltip: { callbacks: { label: (ctx) => 'RM ' + ctx.parsed.y.toLocaleString('en-MY') } } },
                     scales: { y: { beginAtZero: true, grid: { borderDash: [2, 4], color: '#f1f5f9' } }, x: { grid: { display: false } } },
-                    animation: { duration: 1500, easing: 'easeOutQuart' }
+                    animation: { duration: 1200, easing: 'easeOutQuart' }
                 }
             });
 
@@ -836,12 +962,70 @@
                 },
                 options: { 
                     responsive: true, maintainAspectRatio: false, cutout: '65%',
-                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { family: "'Inter', sans-serif" } } } },
-                    animation: { animateScale: true, animateRotate: true, duration: 1500 }
+                    plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, padding: 20, font: { family: "'Inter', sans-serif" } } }, datalabels: { display: false } },
+                    animation: { animateScale: true, animateRotate: true, duration: 1200 }
+                }
+            });
+
+            // Carta Bar Status Projek Mengikut Jabatan dengan Label Bilangan Projek
+            const labelsJbt = Object.keys(stats.statusJabatan).sort();
+            const dataAktif = labelsJbt.map(j => stats.statusJabatan[j].aktif);
+            const dataSelesai = labelsJbt.map(j => stats.statusJabatan[j].selesai);
+
+            statusJabatanChartInstance = new Chart(document.getElementById('statusJabatanChart'), {
+                type: 'bar',
+                plugins: [ChartDataLabels],
+                data: {
+                    labels: labelsJbt,
+                    datasets: [
+                        {
+                            label: 'AKTIF (Sedang Berjalan)',
+                            data: dataAktif,
+                            backgroundColor: '#0284c7',
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        },
+                        {
+                            label: 'SELESAI (Tamat / Lulus)',
+                            data: dataSelesai,
+                            backgroundColor: '#10b981',
+                            borderRadius: 6,
+                            maxBarThickness: 38
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'top', labels: { usePointStyle: true, font: { weight: 'bold', size: 12 } } },
+                        datalabels: {
+                            anchor: 'end',
+                            align: 'top',
+                            color: '#1e293b',
+                            font: { weight: 'bold', size: 11 },
+                            formatter: (value) => value > 0 ? value : ''
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.y} Projek`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grace: '15%',
+                            ticks: { stepSize: 1, precision: 0 },
+                            grid: { borderDash: [2, 4], color: '#e2e8f0' },
+                            title: { display: true, text: 'Bilangan Projek', font: { weight: 'bold' } }
+                        },
+                        x: { grid: { display: false } }
+                    },
+                    animation: { duration: 1200, easing: 'easeOutQuart' }
                 }
             });
         }
-
         function paparJadual() {
             const tbody = document.getElementById('isiJadual');
             tbody.innerHTML = "";
@@ -1362,12 +1546,37 @@ function kemaskiniStatusGeran(id) {
             reader.readAsDataURL(fail);
         }
 
-        // ==========================================================
+// ==========================================================
         // 🌟 FUNGSI LAPORAN PDF (KEMASKINI BARU) 🌟
         // ==========================================================
+        function formatTarikhMalaysia(isoDateStr) {
+            if (!isoDateStr) return "____/____/________";
+            const parts = isoDateStr.split("-");
+            if (parts.length !== 3) return isoDateStr;
+            return `${parts[2]}/${parts[1]}/${parts[0]}`;
+        }
+
+        function toggleRuangTandatanganInput() {
+            const checked = document.getElementById('lap_papar_tandatangan').checked;
+            const panel = document.getElementById('panel_input_tandatangan');
+            if (checked) panel.classList.remove('hidden');
+            else panel.classList.add('hidden');
+        }
+
         function bukaModalLaporan() {
             document.getElementById('modalLaporan').classList.remove('hidden');
             
+            // Tetapkan tarikh lalai hari ini jika masih kosong (contoh: 2026-12-30)
+            const today = new Date();
+            const yyyy = today.getFullYear();
+            const mm = String(today.getMonth() + 1).padStart(2, '0');
+            const dd = String(today.getDate()).padStart(2, '0');
+            const todayISO = `${yyyy}-${mm}-${dd}`;
+            const elTkhSedia = document.getElementById('lap_tarikh_sedia');
+            const elTkhSah = document.getElementById('lap_tarikh_sah');
+            if (elTkhSedia && !elTkhSedia.value) elTkhSedia.value = todayISO;
+            if (elTkhSah && !elTkhSah.value) elTkhSah.value = todayISO;
+
             // Masukkan data Jabatan ke dalam dropdown (Hanya Menggunakan Singkatan Jabatan)
             const selJabatan = document.getElementById('lap_jabatan');
             selJabatan.innerHTML = '<option value="SEMUA">Semua Jabatan</option>';
@@ -1382,7 +1591,6 @@ function kemaskiniStatusGeran(id) {
                 selJabatan.disabled = true;
                 selJabatan.classList.add('bg-gray-200', 'cursor-not-allowed', 'opacity-70');
                 
-                // Pastikan jabatan wujud
                 if(!Array.from(selJabatan.options).some(opt => opt.value === userDept)) {
                     selJabatan.innerHTML += `<option value="${userDept}">${userDept}</option>`;
                 }
@@ -1397,52 +1605,206 @@ function kemaskiniStatusGeran(id) {
             document.getElementById('btnMuatTurunPDF').classList.add('hidden');
         }
 
+        function binaBarisProjekPDF(r, paparanIndex) {
+            const ketua = r[1] || "-";
+            const jbt = dapatkanNamaPendekJabatan(r[3] || "-");
+            
+            let htmlAhliPdf = "";
+            if (Array.isArray(r[4]) && r[4].length > 0) {
+                htmlAhliPdf = `<div class="mt-1 pt-1 border-t border-gray-200 text-[9.5px] text-gray-700 leading-tight">
+                    <span class="font-bold text-gray-600">Ahli:</span>
+                    <ul class="list-disc ml-3.5 mt-0.5 space-y-0.5">`;
+                r[4].forEach(a => {
+                    const namaAhli = a.nama || "-";
+                    const jbtAhli = (a.jabatan && a.jabatan !== "-") ? ` (${a.jabatan})` : "";
+                    htmlAhliPdf += `<li class="break-words">${namaAhli}${jbtAhli}</li>`;
+                });
+                htmlAhliPdf += `</ul></div>`;
+            }
+
+            const tajuk = r[6] || "-";
+            const thnMula = r[9] || "-"; 
+            const thnTamat = r[10] || "-"; 
+            const nilai = parseFloat(String(r[11] || "0").replace(/[^0-9.-]+/g,"")) || 0;
+            const status = String(r[13] || "-").toUpperCase();
+
+            return `
+                <tr style="page-break-inside: avoid; break-inside: avoid;">
+                    <td class="border border-gray-300 p-2 text-center align-top">${paparanIndex}</td>
+                    <td class="border border-gray-300 p-2 align-top break-words">
+                        <b>${ketua}</b><br>
+                        <span class="text-gray-500 text-[10px]">${jbt}</span>
+                        ${htmlAhliPdf}
+                    </td>
+                    <td class="border border-gray-300 p-2 align-top break-words">
+                        <div class="leading-snug">${tajuk}</div>
+                        <div class="mt-1 text-[10px] text-gray-600 font-medium">Tempoh: ${thnMula} - ${thnTamat}</div>
+                    </td>
+                    <td class="border border-gray-300 p-2 text-right align-top whitespace-nowrap">${nilai.toLocaleString('en-MY', {minimumFractionDigits:2})}</td>
+                    <td class="border border-gray-300 p-2 text-center align-top whitespace-nowrap">${status}</td>
+                </tr>
+            `;
+        }
+
         function janaLaporan() {
             let valTahun = document.getElementById('lap_tahun').value.trim();
             if(valTahun === "") valTahun = "SEMUA"; 
-            
             const valJabatan = document.getElementById('lap_jabatan').value;
 
-            // Tapis data mengikut pilihan tahun & dropdown
+            const paparTandatangan = document.getElementById('lap_papar_tandatangan').checked;
+            const namaSedia = (document.getElementById('lap_nama_sedia').value || "").trim().toUpperCase();
+            const jawatanSedia = (document.getElementById('lap_jawatan_sedia').value || "").trim().toUpperCase();
+            const tarikhSedia = formatTarikhMalaysia(document.getElementById('lap_tarikh_sedia').value);
+
+            const namaSah = (document.getElementById('lap_nama_sah').value || "").trim().toUpperCase();
+            const jawatanSah = (document.getElementById('lap_jawatan_sah').value || "").trim().toUpperCase();
+            const tarikhSah = formatTarikhMalaysia(document.getElementById('lap_tarikh_sah').value);
+
             let dataLap = dataGeranPenuh.filter(row => {
-                const dbTahun = String(row[9] || "").trim();
+                const dbTahunMula = String(row[9] || "").trim();
+                const dbTahunTamat = String(row[10] || "").trim();
                 const dbJabatan = dapatkanNamaPendekJabatan(String(row[3] || "").trim());
                 
-                let matchTahun = (valTahun === "SEMUA") || (dbTahun === valTahun);
+                let matchTahun = (valTahun === "SEMUA") || (dbTahunMula === valTahun) || (dbTahunTamat === valTahun);
                 let matchJabatan = (valJabatan === "SEMUA") || (dbJabatan === valJabatan);
                 return matchTahun && matchJabatan;
             });
 
             const stats = kiraStatsGeran(dataLap);
 
-            let html = `
-                <div class="text-center mb-8 border-b-2 border-gray-800 pb-6">
-                    <h1 class="text-2xl font-bold uppercase tracking-wider text-gray-900">Laporan Statistik Geran Penyelidikan</h1>
-                    <p class="text-gray-600 font-medium mt-2">Tahun: ${valTahun === 'SEMUA' ? 'Keseluruhan' : valTahun} | Jabatan: ${valJabatan === 'SEMUA' ? 'Semua Jabatan' : valJabatan}</p>
-                    <p class="text-gray-400 text-xs mt-1">Dijana pada: ${new Date().toLocaleString('ms-MY')}</p>
-                </div>
-                
-                <div class="grid grid-cols-2 gap-4 mb-8">
-                    <div class="bg-gray-50 border border-gray-200 p-4 rounded-lg text-center" style="page-break-inside: avoid;">
-                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Jumlah Projek</p>
-                        <p class="text-3xl font-black text-blue-700 mt-1">${stats.totalProjek}</p>
-                    </div>
-                    <div class="bg-gray-50 border border-gray-200 p-4 rounded-lg text-center" style="page-break-inside: avoid;">
-                        <p class="text-xs font-bold text-gray-500 uppercase tracking-wide">Jumlah Peruntukan (RM)</p>
-                        <p class="text-3xl font-black text-emerald-700 mt-1">${stats.totalNilai.toLocaleString('en-MY', {minimumFractionDigits:2})}</p>
-                    </div>
-                </div>
+            // Bina imej carta bar sementara
+            let htmlCartaPdf = "";
+            const labelsJbtPdf = Object.keys(stats.statusJabatan).sort();
+            if (labelsJbtPdf.length > 0) {
+                const tempCanvas = document.createElement('canvas');
+                tempCanvas.width = 900;
+                tempCanvas.height = 380;
+                const tempChart = new Chart(tempCanvas, {
+                    type: 'bar',
+                    plugins: [ChartDataLabels],
+                    data: {
+                        labels: labelsJbtPdf,
+                        datasets: [
+                            {
+                                label: 'AKTIF (Sedang Berjalan)',
+                                data: labelsJbtPdf.map(j => stats.statusJabatan[j].aktif),
+                                backgroundColor: '#0284c7',
+                                borderRadius: 4,
+                                maxBarThickness: 40
+                            },
+                            {
+                                label: 'SELESAI (Tamat / Lulus)',
+                                data: labelsJbtPdf.map(j => stats.statusJabatan[j].selesai),
+                                backgroundColor: '#10b981',
+                                borderRadius: 4,
+                                maxBarThickness: 40
+                            }
+                        ]
+                    },
+                    options: {
+                        responsive: false,
+                        animation: false,
+                        devicePixelRatio: 2,
+                        plugins: {
+                            legend: { position: 'top', labels: { font: { size: 12, weight: 'bold' } } },
+                            datalabels: {
+                                anchor: 'end',
+                                align: 'top',
+                                color: '#0f172a',
+                                font: { weight: 'bold', size: 12 },
+                                formatter: (v) => v > 0 ? v : ''
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                grace: '20%',
+                                ticks: { stepSize: 1, precision: 0 },
+                                title: { display: true, text: 'Bilangan Projek', font: { weight: 'bold' } }
+                            },
+                            x: { grid: { display: false } }
+                        }
+                    }
+                });
+                const imgDataUrl = tempCanvas.toDataURL('image/png', 1.0);
+                tempChart.destroy();
 
-                <div class="mb-8" style="page-break-inside: avoid;">
-                    <h3 class="text-sm font-bold text-gray-800 uppercase mb-3 border-b border-gray-200 pb-2">Pecahan Mengikut Jenis Geran</h3>
-                    <table class="w-full text-sm border-collapse border border-gray-300">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="border border-gray-300 p-2 text-left">Jenis Geran</th>
-                                <th class="border border-gray-300 p-2 text-center w-32">Bil. Projek</th>
-                            </tr>
-                        </thead>
-                        <tbody>
+                htmlCartaPdf = `
+                    <div class="mb-6 border border-gray-200 rounded-lg p-4 bg-white" style="page-break-inside: avoid;">
+                        <h3 class="text-sm font-bold text-gray-800 uppercase mb-3 border-b border-gray-200 pb-2">Carta Status Projek Mengikut Jabatan (Bilangan Projek)</h3>
+                        <img src="${imgDataUrl}" style="width:100%; height:auto; display:block;" />
+                    </div>
+                `;
+            }
+
+            // Blok Tandatangan (Disediakan & Disahkan)
+            const htmlTandatangan = paparTandatangan ? `
+                <div class="mt-6 pt-4" style="page-break-inside: avoid; break-inside: avoid;">
+                    <div class="grid grid-cols-2 gap-10 text-xs text-gray-800">
+                        <div>
+                            <p class="font-bold text-gray-600 uppercase tracking-wide mb-12">Disediakan oleh:</p>
+                            <div class="border-t border-gray-700 pt-2">
+                                <p class="font-bold uppercase text-gray-900">${namaSedia || "........................................"}</p>
+                                <p class="text-[10px] text-gray-700 leading-snug mt-0.5">${jawatanSedia}</p>
+                                <p class="text-[10px] text-gray-600 mt-2">Tarikh: <span class="font-semibold text-gray-800">${tarikhSedia}</span></p>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="font-bold text-gray-600 uppercase tracking-wide mb-12">Disahkan oleh:</p>
+                            <div class="border-t border-gray-700 pt-2">
+                                <p class="font-bold uppercase text-gray-900">${namaSah || "........................................"}</p>
+                                <p class="text-[10px] text-gray-700 leading-snug mt-0.5">${jawatanSah}</p>
+                                <p class="text-[10px] text-gray-600 mt-2">Tarikh: <span class="font-semibold text-gray-800">${tarikhSah}</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ` : "";
+
+            // Muka Surat 1: Ringkasan, Carta & Pecahan Jenis Geran
+            let html = `
+                <div style="page-break-inside: avoid;">
+                    <div class="text-center mb-5 border-b-2 border-gray-800 pb-4">
+                        <h1 class="text-2xl font-bold uppercase tracking-wider text-gray-900">Laporan Statistik Geran Penyelidikan</h1>
+                        <p class="text-gray-600 font-medium mt-2">Tahun: ${valTahun === 'SEMUA' ? 'Keseluruhan' : valTahun} | Jabatan: ${valJabatan === 'SEMUA' ? 'Semua Jabatan' : valJabatan}</p>
+                        <p class="text-gray-400 text-xs mt-1">Dijana pada: ${new Date().toLocaleString('ms-MY')}</p>
+                    </div>
+                    
+                    <div class="grid grid-cols-4 gap-3 mb-5">
+                        <div class="bg-blue-50 border border-blue-200 p-3 rounded-lg text-center">
+                            <p class="text-[11px] font-bold text-gray-600 uppercase">Jumlah Projek</p>
+                            <p class="text-2xl font-black text-blue-700 mt-1">${stats.totalProjek}</p>
+                        </div>
+                        <div class="bg-sky-50 border border-sky-200 p-3 rounded-lg text-center">
+                            <p class="text-[11px] font-bold text-sky-700 uppercase">Status Aktif</p>
+                            <p class="text-2xl font-black text-sky-700 mt-1">${stats.totalAktif}</p>
+                        </div>
+                        <div class="bg-emerald-50 border border-emerald-200 p-3 rounded-lg text-center">
+                            <p class="text-[11px] font-bold text-emerald-700 uppercase">Status Selesai</p>
+                            <p class="text-2xl font-black text-emerald-700 mt-1">${stats.totalSelesai}</p>
+                        </div>
+                        <div class="bg-gray-50 border border-gray-200 p-3 rounded-lg text-center">
+                            <p class="text-[11px] font-bold text-gray-600 uppercase">Peruntukan (RM)</p>
+                            <p class="text-lg font-black text-slate-800 mt-1.5">${stats.totalNilai.toLocaleString('en-MY', {minimumFractionDigits:2})}</p>
+                        </div>
+                    </div>
+
+                    ${htmlCartaPdf}
+
+                    <div class="mb-2">
+                        <h3 class="text-sm font-bold text-gray-800 uppercase mb-2 border-b border-gray-200 pb-1.5">Pecahan Mengikut Jenis Geran</h3>
+                        <table class="w-full text-sm border-collapse border border-gray-300 table-fixed">
+                            <colgroup>
+                                <col style="width: 78%;">
+                                <col style="width: 22%;">
+                            </colgroup>
+                            <thead class="bg-gray-100">
+                                <tr>
+                                    <th class="border border-gray-300 p-2 text-left">Jenis Geran</th>
+                                    <th class="border border-gray-300 p-2 text-center">Bil. Projek</th>
+                                </tr>
+                            </thead>
+                            <tbody>
             `;
             
             let sumProjek = 0;
@@ -1451,79 +1813,113 @@ function kemaskiniStatusGeran(id) {
                 sumProjek += stats.jenis[jenis];
             }
             if(sumProjek === 0) html += `<tr><td colspan="2" class="border border-gray-300 p-4 text-center text-gray-500">Tiada Data Ditemui</td></tr>`;
+            html += `</tbody></table></div></div>`;
 
-            html += `</tbody></table></div>`;
+            // Definisi colgroup & header jadual tetap supaya lebar lajur 100% seragam di setiap muka surat
+            const colgroupSenarai = `
+                <colgroup>
+                    <col style="width: 6%;">
+                    <col style="width: 34%;">
+                    <col style="width: 34%;">
+                    <col style="width: 14%;">
+                    <col style="width: 12%;">
+                </colgroup>
+            `;
+
+            const theadSenarai = `
+                <thead class="bg-gray-100">
+                    <tr>
+                        <th class="border border-gray-300 p-2 text-center">Bil</th>
+                        <th class="border border-gray-300 p-2 text-left">Ketua &amp; Ahli / Jabatan</th>
+                        <th class="border border-gray-300 p-2 text-left">Tajuk Projek</th>
+                        <th class="border border-gray-300 p-2 text-right">Peruntukan (RM)</th>
+                        <th class="border border-gray-300 p-2 text-center">Status</th>
+                    </tr>
+                </thead>
+            `;
+
+            // Anggaran unit tinggi setiap rekod (untuk elak muka surat kosong / terpotong)
+            function anggarUnitTinggiBaris(r) {
+                const bilAhli = Array.isArray(r[4]) ? r[4].length : 0;
+                const panjangTajuk = String(r[6] || "").length;
+                return 2.6 + (bilAhli * 0.9) + (panjangTajuk > 70 ? 1.0 : 0);
+            }
 
             if (dataLap.length === 0) {
                 html += `
-                    <div style="page-break-inside: avoid;">
+                    <div style="page-break-before: always; break-before: page;">
                         <h3 class="text-sm font-bold text-gray-800 uppercase mb-3 border-b border-gray-200 pb-2">Senarai Ringkas Projek</h3>
-                        <table class="w-full text-xs border-collapse border border-gray-300">
-                            <thead class="bg-gray-100">
-                                <tr>
-                                    <th class="border border-gray-300 p-2 text-center w-10">Bil</th>
-                                    <th class="border border-gray-300 p-2 text-left">Ketua / Jabatan</th>
-                                    <th class="border border-gray-300 p-2 text-left">Tajuk Projek</th>
-                                    <th class="border border-gray-300 p-2 text-right w-24">Peruntukan (RM)</th>
-                                    <th class="border border-gray-300 p-2 text-center w-20">Status</th>
-                                </tr>
-                            </thead>
+                        <table class="w-full text-[11px] border-collapse border border-gray-300 table-fixed">
+                            ${colgroupSenarai}
+                            ${theadSenarai}
                             <tbody>
                                 <tr><td colspan="5" class="border border-gray-300 p-4 text-center text-gray-500">Tiada projek direkodkan pada pilihan ini.</td></tr>
                             </tbody>
                         </table>
+                        ${htmlTandatangan}
                     </div>`;
             } else {
-                html += `
-                    <div> 
-                        <h3 class="text-sm font-bold text-gray-800 uppercase mb-3 border-b border-gray-200 pb-2">Senarai Ringkas Projek</h3>
-                        <table class="w-full text-xs border-collapse border border-gray-300" style="page-break-inside: auto;">
-                            <thead class="bg-gray-100" style="display: table-header-group;">
-                                <tr>
-                                    <th class="border border-gray-300 p-2 text-center w-10">Bil</th>
-                                    <th class="border border-gray-300 p-2 text-left">Ketua / Jabatan</th>
-                                    <th class="border border-gray-300 p-2 text-left">Tajuk Projek</th>
-                                    <th class="border border-gray-300 p-2 text-right w-24">Peruntukan (RM)</th>
-                                    <th class="border border-gray-300 p-2 text-center w-20">Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                `;
+                // Jika ruang tandatangan TIDAK dipilih (untick), guna kapasiti penuh muka surat A4 supaya rekod rapat & maksimum
+                // Jika dipilih, kurangkan sedikit had bagi memberi ruang kemas bersama tandatangan
+                const KAPASITI_HALAMAN = paparTandatangan ? 30 : 36;
+                const UNIT_TANDATANGAN = paparTandatangan ? 8.5 : 0;
+
+                const halamanSenarai = [];
+                let halamanSemasaArr = [];
+                let unitSemasa = 0;
 
                 dataLap.forEach((r, idx) => {
-                    const paparanIndex = idx + 1;
-                    const ketua = r[1] || "-";
-                    const jbt = dapatkanNamaPendekJabatan(r[3] || "-");
-                    const tajuk = r[6] || "-";
-                    const thnMula = r[9] || "-"; 
-                    const thnTamat = r[10] || "-"; 
-                    const nilai = parseFloat(String(r[11] || "0").replace(/[^0-9.-]+/g,"")) || 0;
-                    const status = String(r[13] || "-").toUpperCase();
-                    
+                    const unitBaris = anggarUnitTinggiBaris(r);
+                    // Masukkan bersama rekod sebelumnya jika masih muat; jika tidak muat, buka muka surat baharu
+                    if (halamanSemasaArr.length > 0 && (unitSemasa + unitBaris > KAPASITI_HALAMAN)) {
+                        halamanSenarai.push(halamanSemasaArr);
+                        halamanSemasaArr = [];
+                        unitSemasa = 0;
+                    }
+                    halamanSemasaArr.push({ row: r, index: idx + 1, unit: unitBaris });
+                    unitSemasa += unitBaris;
+                });
+                if (halamanSemasaArr.length > 0) {
+                    halamanSenarai.push(halamanSemasaArr);
+                }
+
+                // Logik ini HANYA aktif jika kotak tandatangan ditanda (checked)
+                // Jika untick, semua rekod kekal padat mengikut muka surat masing-masing
+                if (paparTandatangan && halamanSenarai.length > 0) {
+                    const halAkhir = halamanSenarai[halamanSenarai.length - 1];
+                    const jumlahUnitAkhir = halAkhir.reduce((sum, item) => sum + item.unit, 0);
+                    if (jumlahUnitAkhir + UNIT_TANDATANGAN > KAPASITI_HALAMAN) {
+                        if (halAkhir.length >= 3) {
+                            const duaRekod = halAkhir.splice(-2, 2);
+                            halamanSenarai.push(duaRekod);
+                        } else if (halAkhir.length === 2) {
+                            const satuRekod = halAkhir.pop();
+                            halamanSenarai.push([satuRekod]);
+                        }
+                    }
+                }
+
+                halamanSenarai.forEach((senaraiItem, pageIdx) => {
+                    const isLastPage = pageIdx === halamanSenarai.length - 1;
                     html += `
-                        <tr style="page-break-inside: avoid; break-inside: avoid;">
-                            <td class="border border-gray-300 p-2 text-center align-top">${paparanIndex}</td>
-                            <td class="border border-gray-300 p-2 align-top"><b>${ketua}</b><br><span class="text-gray-500">${jbt}</span></td>
-                            <td class="border border-gray-300 p-2 align-top">
-                                ${tajuk}
-                                <div class="mt-1 text-xs text-gray-600 font-medium">Tempoh: ${thnMula} - ${thnTamat}</div>
-                            </td>
-                            <td class="border border-gray-300 p-2 text-right align-top">${nilai.toLocaleString('en-MY', {minimumFractionDigits:2})}</td>
-                            <td class="border border-gray-300 p-2 text-center align-top">${status}</td>
-                        </tr>
+                        <div style="page-break-before: always; break-before: page;">
+                            <h3 class="text-sm font-bold text-gray-800 uppercase mb-3 border-b border-gray-200 pb-2">
+                                Senarai Ringkas Projek ${pageIdx > 0 ? '<span class="text-xs font-medium text-gray-500 lowercase">(sambungan)</span>' : ''}
+                            </h3>
+                            <table class="w-full text-[11px] border-collapse border border-gray-300 table-fixed">
+                                ${colgroupSenarai}
+                                ${theadSenarai}
+                                <tbody>
+                                    ${senaraiItem.map(item => binaBarisProjekPDF(item.row, item.index)).join('')}
+                                </tbody>
+                            </table>
+                            ${isLastPage ? htmlTandatangan : ''}
+                        </div>
                     `;
                 });
-
-                html += `
-                            </tbody>
-                        </table>
-                    </div>
-                `;
             }
-
             const container = document.getElementById('kandunganLaporanPDF');
             container.innerHTML = html;
-            
             container.classList.remove('hidden');
             document.getElementById('placeholderLaporan').classList.add('hidden');
             document.getElementById('btnMuatTurunPDF').classList.remove('hidden');
@@ -1539,16 +1935,17 @@ function kemaskiniStatusGeran(id) {
             const filename = `Laporan_Geran_${valJabatan}_${valTahun}.pdf`;
 
             const opt = {
-                margin:       [15, 10, 20, 10], 
+                margin:       [18, 10, 18, 10], 
                 filename:     filename,
                 image:        { type: 'jpeg', quality: 0.98 },
                 html2canvas:  { 
                     scale: 2, 
-                    scrollY: 0, // Memastikan enjin tidak mengambil kira scroll asal modal
-                    windowHeight: element.scrollHeight // Membaca sepenuhnya elemen tersembunyi 
+                    scrollY: 0,
+                    useCORS: true,
+                    windowHeight: element.scrollHeight
                 },
                 jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
-                pagebreak:    { mode: ['css', 'legacy'], avoid: 'tr' } 
+                pagebreak: { mode: ['css'], avoid: ['tr'] }
             };
 
             const btn = document.getElementById('btnMuatTurunPDF');
@@ -1560,15 +1957,15 @@ function kemaskiniStatusGeran(id) {
                 var totalPages = pdf.internal.getNumberOfPages();
                 for (let i = 1; i <= totalPages; i++) {
                     pdf.setPage(i);
-                    pdf.setFontSize(9); 
+                    pdf.setFontSize(8.5); 
                     pdf.setTextColor(100);
                     
                     let txtLabel = `Laporan Statistik Geran Penyelidikan | Tahun: ${valTahun === 'SEMUA' ? 'Keseluruhan' : valTahun} | Jabatan: ${valJabatan === 'SEMUA' ? 'Semua' : valJabatan}`;
-                    pdf.text(txtLabel, 10, 12);
-                    pdf.text(`Muka Surat ${i} / ${totalPages}`, pdf.internal.pageSize.getWidth() - 30, 12);
+                    pdf.text(txtLabel, 10, 11);
+                    pdf.text(`Muka Surat ${i} / ${totalPages}`, pdf.internal.pageSize.getWidth() - 32, 11);
                     
                     pdf.setDrawColor(200);
-                    pdf.line(10, 15, pdf.internal.pageSize.getWidth() - 10, 15);
+                    pdf.line(10, 13.5, pdf.internal.pageSize.getWidth() - 10, 13.5);
                 }
             }).save().then(() => {
                 btn.innerHTML = originalText;
