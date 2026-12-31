@@ -181,16 +181,17 @@
                     </a>
                     
                     <div id="infoPengguna" class="hidden items-center gap-2.5 text-right border-l-2 border-slate-200 pl-2.5 sm:pl-3">
-                        <div class="hidden md:block">
-                            <p id="paparNama" class="text-xs font-extrabold text-slate-800 uppercase leading-tight whitespace-nowrap">NAMA PENGGUNA</p>
-                            <p class="text-[10px] text-blue-600 font-bold uppercase tracking-wider mt-0.5">
-                                <span id="paparPeranan">PERANAN</span> • <span id="paparJabatan">JABATAN</span>
-                            </p>
-                        </div>
-                        <div class="bg-blue-100 text-blue-700 w-9 h-9 rounded-full flex items-center justify-center font-bold border border-blue-200 flex-shrink-0">
-                            <i class="fa-solid fa-user text-sm"></i>
-                        </div>
-                    </div>
+    <div class="hidden md:block">
+        <p id="paparNama" class="text-xs font-extrabold text-slate-800 uppercase leading-tight whitespace-nowrap">NAMA PENGGUNA</p>
+        <p class="text-[10px] text-blue-600 font-bold uppercase tracking-wider mt-0.5">
+            <span id="paparPeranan">PERANAN</span> • <span id="paparJabatan">JABATAN</span>
+        </p>
+    </div>
+    <button type="button" onclick="bukaModalProfilPengguna()" title="Kemaskini Profil &amp; Tukar Kata Laluan"
+        class="bg-blue-100 hover:bg-blue-600 text-blue-700 hover:text-white w-9 h-9 rounded-full flex items-center justify-center font-bold border border-blue-200 hover:border-blue-600 flex-shrink-0 transition-all shadow-sm cursor-pointer focus:outline-none">
+        <i class="fa-solid fa-user text-sm"></i>
+    </button>
+</div>
                     
                     <button id="btnLogKeluar" onclick="logKeluar()" class="hidden bg-red-50 text-red-700 hover:bg-red-600 hover:text-white font-bold px-3 py-2 rounded-xl text-xs md:text-sm transition-all duration-300 items-center gap-1.5 border border-red-200 hover:border-transparent">
                         <i class="fa-solid fa-right-from-bracket"></i> <span class="hidden lg:inline">LOG KELUAR</span>
@@ -1090,6 +1091,124 @@
     </div>
 </div>
 
+<!-- MODAL KEMASKINI PROFIL & TUKAR KATA LALUAN PENGGUNA -->
+<div id="modalProfilPengguna" class="fixed inset-0 z-[10001] hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-3 sm:p-6">
+    <div id="cardProfilPengguna" class="bg-white rounded-2xl shadow-2xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden border-t-4 border-blue-600 transform scale-95 opacity-0 transition-all duration-300">
+        
+        <div class="bg-gradient-to-r from-blue-900 to-indigo-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-lg bg-white/15 flex items-center justify-center text-yellow-300">
+                    <i class="fa-solid fa-user-gear"></i>
+                </div>
+                <div>
+                    <h3 class="text-base sm:text-lg font-black uppercase tracking-wide leading-tight">Profil &amp; Kata Laluan</h3>
+                    <p class="text-[11px] text-blue-200">Kemaskini maklumat profil dan tukar kata laluan anda</p>
+                </div>
+            </div>
+            <button type="button" onclick="tutupModalProfilPengguna()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-red-500 text-white flex items-center justify-center transition">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="borangProfilPengguna" class="flex-1 overflow-y-auto p-5 space-y-4 custom-scroll">
+            <div id="statusMesejProfil" class="hidden p-3 rounded-xl text-xs font-bold text-center border"></div>
+
+            <!-- Pilihan Tindakan (Checkbox) -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 space-y-2">
+                <p class="text-[11px] font-bold text-blue-800 uppercase tracking-wider">Pilih Tindakan Kemaskini:</p>
+                <div class="flex flex-wrap gap-4">
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+                        <input type="checkbox" id="chk_kemaskini_profil" checked onchange="togolPilihanProfil()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                        <span>Kemaskini Profil</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-800">
+                        <input type="checkbox" id="chk_kemaskini_password" onchange="togolPilihanProfil()" class="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500">
+                        <span>Kemaskini Kata Laluan</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Maklumat Pengenalan Asas (Sentiasa dipaparkan) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">No. Kad Pengenalan (Lajur A)</label>
+                    <input type="text" id="profil_ic" required class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-slate-50 focus:bg-white focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan No. IC">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Jabatan (Lajur D)</label>
+                    <input type="text" id="profil_jabatan" readonly class="w-full px-3.5 py-2 border border-slate-200 rounded-lg bg-slate-100 text-slate-600 text-sm uppercase cursor-not-allowed outline-none">
+                </div>
+            </div>
+
+            <!-- Seksyen Kemaskini Profil -->
+            <div id="seksyen_kemaskini_profil" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200">
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nama Penuh</label>
+                    <input type="text" id="profil_nama" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm uppercase focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Nama penuh (pilihan)">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">No. Telefon / HP (Lajur J)</label>
+                    <input type="text" id="profil_nohp" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: 0123456789">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">E-mel (Lajur K)</label>
+                    <input type="email" id="profil_email" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Contoh: nama@puo.edu.my">
+                </div>
+            </div>
+
+            <!-- Seksyen Pengesahan Kata Laluan Lama (Wajib untuk keselamatan) -->
+            <div class="border-t border-slate-200 pt-3">
+                <p class="text-[11px] font-bold text-blue-700 uppercase tracking-wider mb-2">
+                    <i class="fa-solid fa-shield-halved mr-1"></i> Pengesahan Keselamatan
+                </p>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan Semasa (Wajib untuk pengesahan)</label>
+                <div class="relative">
+                    <input type="password" id="profil_pass_lama" required class="w-full pl-3.5 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan kata laluan semasa">
+                    <button type="button" onclick="togolKataLaluan('profil_pass_lama', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600">
+                        <i class="fa-solid fa-eye text-sm"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Seksyen Kemaskini Kata Laluan Baru -->
+            <div id="seksyen_kemaskini_password" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-200">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Kata Laluan Baru</label>
+                    <div class="relative">
+                        <input type="password" id="profil_pass_baru" class="w-full pl-3.5 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Masukkan kata laluan baru">
+                        <button type="button" onclick="togolKataLaluan('profil_pass_baru', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Sahkan Kata Laluan Baru</label>
+                    <div class="relative">
+                        <input type="password" id="profil_pass_sahkan" class="w-full pl-3.5 pr-10 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 outline-none" placeholder="Ulang kata laluan baru">
+                        <button type="button" onclick="togolKataLaluan('profil_pass_sahkan', this)" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-blue-600">
+                            <i class="fa-solid fa-eye text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-end gap-2.5 pt-3 border-t border-slate-200">
+                <button type="button" onclick="tutupModalProfilPengguna()" class="px-4 py-2 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">
+                    Batal
+                </button>
+                <button type="submit" id="btnSimpanProfil" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow transition flex items-center gap-2">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span>Simpan Perubahan</span>
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
 // Set URL Global untuk Google Apps Script
 const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec";
@@ -1111,6 +1230,178 @@ function tutupSidebarMobile() {
         kemaskiniPaparanSidebar();
     }
 }
+
+function tutupModalProfilPengguna() {
+    const modal = document.getElementById("modalProfilPengguna");
+    const card = document.getElementById("cardProfilPengguna");
+    if (!modal || !card) return;
+
+    card.classList.remove("scale-100", "opacity-100");
+    card.classList.add("scale-95", "opacity-0");
+    setTimeout(() => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+    }, 200);
+}
+
+function togolPilihanProfil() {
+    const chkProfil = document.getElementById("chk_kemaskini_profil");
+    const chkPass = document.getElementById("chk_kemaskini_password");
+    const sekProfil = document.getElementById("seksyen_kemaskini_profil");
+    const sekPass = document.getElementById("seksyen_kemaskini_password");
+
+    if (chkProfil && sekProfil) {
+        sekProfil.classList.toggle("hidden", !chkProfil.checked);
+    }
+    if (chkPass && sekPass) {
+        sekPass.classList.toggle("hidden", !chkPass.checked);
+        document.getElementById("profil_pass_baru").required = chkPass.checked;
+        document.getElementById("profil_pass_sahkan").required = chkPass.checked;
+        if (!chkPass.checked) {
+            document.getElementById("profil_pass_baru").value = "";
+            document.getElementById("profil_pass_sahkan").value = "";
+        }
+    }
+}
+
+function bukaModalProfilPengguna() {
+    if (sessionStorage.getItem("userLulus") !== "YA") return;
+
+    const icLogin = sessionStorage.getItem("no_ic") || "";
+    const namaLogin = sessionStorage.getItem("namaPengguna") || "";
+    const jabLogin = sessionStorage.getItem("jabatan") || "";
+    const noHpLogin = sessionStorage.getItem("no_hp") || "";
+    const emailLogin = sessionStorage.getItem("email") || "";
+
+    document.getElementById("profil_ic").value = icLogin;
+    document.getElementById("profil_nama").value = namaLogin;
+    document.getElementById("profil_jabatan").value = jabLogin;
+    document.getElementById("profil_nohp").value = noHpLogin;
+    document.getElementById("profil_email").value = emailLogin;
+    document.getElementById("profil_pass_lama").value = "";
+    document.getElementById("profil_pass_baru").value = "";
+    document.getElementById("profil_pass_sahkan").value = "";
+
+    // Tetapan lalai bila modal dibuka: tick Kemaskini Profil sahaja
+    document.getElementById("chk_kemaskini_profil").checked = true;
+    document.getElementById("chk_kemaskini_password").checked = false;
+    togolPilihanProfil();
+
+    const msg = document.getElementById("statusMesejProfil");
+    if (msg) msg.classList.add("hidden");
+
+    const modal = document.getElementById("modalProfilPengguna");
+    const card = document.getElementById("cardProfilPengguna");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    setTimeout(() => {
+        card.classList.remove("scale-95", "opacity-0");
+        card.classList.add("scale-100", "opacity-100");
+    }, 10);
+}
+
+document.getElementById("borangProfilPengguna")?.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const btn = document.getElementById("btnSimpanProfil");
+    const msg = document.getElementById("statusMesejProfil");
+
+    const kemaskiniProfil = document.getElementById("chk_kemaskini_profil").checked;
+    const kemaskiniPassword = document.getElementById("chk_kemaskini_password").checked;
+
+    const noIc = document.getElementById("profil_ic").value.trim();
+    const jabatan = document.getElementById("profil_jabatan").value.trim().toUpperCase();
+    const nama = document.getElementById("profil_nama").value.trim().toUpperCase();
+    const noHp = document.getElementById("profil_nohp").value.trim();
+    const email = document.getElementById("profil_email").value.trim();
+    const passLama = document.getElementById("profil_pass_lama").value.trim();
+    const passBaru = document.getElementById("profil_pass_baru").value.trim();
+    const passSahkan = document.getElementById("profil_pass_sahkan").value.trim();
+
+    if (!kemaskiniProfil && !kemaskiniPassword) {
+        msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-amber-100 text-amber-800 border-amber-200";
+        msg.textContent = "Sila tandakan sekurang-kurangnya satu pilihan: Kemaskini Profil atau Kemaskini Kata Laluan.";
+        msg.classList.remove("hidden");
+        return;
+    }
+
+    if (!noIc || !passLama) {
+        msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-red-100 text-red-800 border-red-200";
+        msg.textContent = "Sila masukkan No. IC dan Kata Laluan Semasa untuk pengesahan.";
+        msg.classList.remove("hidden");
+        return;
+    }
+
+    if (kemaskiniPassword) {
+        if (!passBaru) {
+            msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-red-100 text-red-800 border-red-200";
+            msg.textContent = "Sila masukkan Kata Laluan Baru.";
+            msg.classList.remove("hidden");
+            return;
+        }
+        if (passBaru !== passSahkan) {
+            msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-red-100 text-red-800 border-red-200";
+            msg.textContent = "Kata Laluan Baru dan Sahkan Kata Laluan Baru tidak sepadan.";
+            msg.classList.remove("hidden");
+            return;
+        }
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner animate-spin"></i> Menyemak & Menyimpan...';
+    msg.classList.add("hidden");
+
+    fetch(SCRIPT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+            action: "kemaskiniProfilDanKataLaluan",
+            KEMASKINI_PROFIL: kemaskiniProfil,
+            KEMASKINI_PASSWORD: kemaskiniPassword,
+            NO_IC: noIc,
+            JABATAN: jabatan,
+            NAMA: nama,
+            NO_HP: noHp,
+            EMAIL: email,
+            KATA_LALUAN_LAMA: passLama,
+            KATA_LALUAN_BARU: kemaskiniPassword ? passBaru : ""
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.status === "BERJAYA") {
+            msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-emerald-100 text-emerald-800 border-emerald-200";
+            msg.textContent = "✅ " + (data.mesej || "Rekod berjaya dikemaskini!");
+            msg.classList.remove("hidden");
+
+            if (kemaskiniProfil) {
+                if (nama) {
+                    sessionStorage.setItem("namaPengguna", nama);
+                    const pNama = document.getElementById("paparNama");
+                    if (pNama) pNama.innerText = nama;
+                }
+                sessionStorage.setItem("no_hp", noHp);
+                sessionStorage.setItem("email", email);
+            }
+
+            setTimeout(() => {
+                tutupModalProfilPengguna();
+            }, 1500);
+        } else {
+            msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-red-100 text-red-800 border-red-200";
+            msg.textContent = data.mesej || "Gagal mengemaskini rekod.";
+            msg.classList.remove("hidden");
+        }
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+    })
+    .catch(() => {
+        msg.className = "p-3 rounded-xl text-xs font-bold text-center border bg-red-100 text-red-800 border-red-200";
+        msg.textContent = "Ralat sambungan pelayan.";
+        msg.classList.remove("hidden");
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan';
+    });
+});
 
 function kemaskiniPaparanSidebar() {
     const sidebar = document.getElementById("sidebarModul");
@@ -2431,9 +2722,11 @@ document.addEventListener("DOMContentLoaded", function() {
                 sessionStorage.setItem("peranan", data.peranan);
                 sessionStorage.setItem("jabatan", data.jabatan); 
                 sessionStorage.setItem("bahagian", data.bahagian || "");
-                sessionStorage.setItem("no_ic", icVal);
-                sessionStorage.setItem("sesi_semasa", data.sesi || "");
-                sessionStorage.setItem("tahun_semasa", data.tahun || "");
+               sessionStorage.setItem("no_ic", icVal);
+sessionStorage.setItem("no_hp", data.no_hp || "");
+sessionStorage.setItem("email", data.email || "");
+sessionStorage.setItem("sesi_semasa", data.sesi || "");
+sessionStorage.setItem("tahun_semasa", data.tahun || "");
 
                 kemaskiniAksesPengurusan();
 
