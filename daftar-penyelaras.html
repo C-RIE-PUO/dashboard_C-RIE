@@ -5,86 +5,112 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Pendaftaran & Pengurusan Pengguna</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Gaya kemas untuk pilihan peranan (Radio-style / Multi-select Pill) */
+        .role-pill-input:checked + .role-pill-label {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #4338ca;
+            box-shadow: 0 1px 2px rgba(79, 70, 229, 0.25);
+        }
+        .role-pill-input:checked + .role-pill-label .role-dot {
+            background-color: #ffffff;
+            border-color: #ffffff;
+        }
+        .role-pill-input:disabled + .role-pill-label {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans min-h-screen flex flex-col relative">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col relative">
 
-    <header class="bg-indigo-800 text-white shadow-md">
-        <div class="max-w-7xl mx-auto px-4 py-6 flex flex-col md:flex-row justify-between items-center">
+    <header class="bg-indigo-800 text-white shadow-md border-b border-indigo-900">
+        <div class="max-w-[96rem] mx-auto px-4 py-5 flex flex-col md:flex-row justify-between items-center gap-3">
             <div>
                 <h1 class="text-2xl md:text-3xl font-bold tracking-wide">👨‍🏫 Pengurusan Pengguna</h1>
-                <p class="text-indigo-200 mt-1 text-sm">Pendaftaran, Pengesahan & Kemaskini Profil</p>
+                <p class="text-indigo-200 mt-0.5 text-sm">Pendaftaran, Pengesahan & Kemaskini Pelbagai Peranan Secara Dinamik</p>
             </div>
-            <div class="mt-4 md:mt-0 flex gap-3">
-                <a href="paparan.html" class="bg-white text-indigo-800 px-5 py-2.5 rounded-full font-bold shadow hover:bg-indigo-50 transition flex items-center gap-2 text-sm">
+            <div class="flex items-center gap-3">
+                <span id="badgePenggunaSemasa" class="hidden bg-indigo-900/70 border border-indigo-500/40 text-indigo-100 px-4 py-1.5 rounded-full text-xs font-semibold"></span>
+                <a href="paparan.html" class="bg-white text-indigo-800 px-5 py-2 rounded-full font-bold shadow hover:bg-indigo-50 transition flex items-center gap-2 text-sm">
                     &larr; Laman Utama
                 </a>
             </div>
         </div>
     </header>
 
-<main class="max-w-[90rem] mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 lg:grid-cols-4 gap-8 lg:gap-12">
+<main class="max-w-[96rem] mx-auto px-4 py-8 flex-grow w-full grid grid-cols-1 xl:grid-cols-12 gap-6">
     
-    <div class="lg:col-span-1 min-w-[360px]">
-        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden sticky top-8">
-            <div class="bg-indigo-50 p-5 border-b border-gray-200">
-                <h2 class="text-lg font-bold text-indigo-800 flex items-center gap-2 whitespace-nowrap">📝 Daftar Penyelaras dan Penyelia</h2>
+    <!-- BAHAGIAN KIRI: BORANG PENDAFTARAN -->
+    <div class="xl:col-span-3">
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden sticky top-6">
+            <div class="bg-indigo-50/80 px-5 py-4 border-b border-slate-200">
+                <h2 class="text-base font-bold text-indigo-900 flex items-center gap-2">📝 Daftar Penyelaras & Penyelia</h2>
             </div>
-            <div class="p-6">
-                <div id="mesejBorang" class="hidden mb-4 p-3 rounded-xl text-center text-sm font-bold border"></div>
+            <div class="p-5">
+                <div id="mesejBorang" class="hidden mb-4 p-3 rounded-xl text-center text-xs font-bold border"></div>
                 
-                <form id="borangDaftar" onsubmit="hantarPendaftaran(event)" class="space-y-4">
+                <form id="borangDaftar" onsubmit="hantarPendaftaran(event)" class="space-y-3.5">
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Nama Penuh</label>
-                        <input type="text" id="nama" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase" placeholder="NAMA PENUH">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Nama Penuh</label>
+                        <input type="text" id="nama" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase" placeholder="NAMA PENUH">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">No. Kad Pengenalan</label>
-                        <input type="text" id="noIC" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 801231081234">
-                    </div>
-                    <!-- TAMBAH: Ruangan No. HP -->
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">No. Telefon (HP)</label>
-                        <input type="text" id="noHP" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 0123456789">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">No. Kad Pengenalan</label>
+                        <input type="text" id="noIC" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 801231081234">
                     </div>
                     <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Kata Laluan</label>
-                        <input type="password" id="katalaluan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">No. Telefon (HP)</label>
+                        <input type="text" id="noHP" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Contoh: 0123456789">
                     </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Sahkan Kata Laluan</label>
-                        <input type="password" id="katalaluan_sah" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Jabatan</label>
-                        <select id="jabatan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
-                            <option value="">⏳ Memuat turun...</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Bahagian / Unit (Pilihan)</label>
-                        <select id="bahagian" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
-                            <option value="">⏳ Memuat turun...</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-sm font-bold text-gray-700 mb-1">Peranan</label>
-                        <select id="peranan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
-                            <option value="">⏳ Memuat turun...</option>
-                        </select>
-                    </div>
-                    
-                    <div class="grid grid-cols-2 gap-4">
+                    <div class="grid grid-cols-2 gap-3">
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Sesi</label>
-                            <input type="text" id="sesi" readonly class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500 font-bold focus:outline-none cursor-not-allowed" value="⏳">
+                            <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Kata Laluan</label>
+                            <input type="password" id="katalaluan" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-gray-700 mb-1">Tahun</label>
-                            <input type="text" id="tahun" readonly class="w-full px-4 py-2 border border-gray-300 rounded-lg bg-gray-100 text-gray-500 font-bold focus:outline-none cursor-not-allowed" value="⏳">
+                            <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Sahkan</label>
+                            <input type="password" id="katalaluan_sah" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Jabatan</label>
+                        <select id="jabatan" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
+                            <option value="">⏳ Memuat turun...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Bahagian / Unit (Pilihan)</label>
+                        <select id="bahagian" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
+                            <option value="">⏳ Memuat turun...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <div class="flex justify-between items-center mb-1">
+                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wide">Peranan</label>
+                            <span id="labelInfoPerananDaftar" class="text-[10px] font-semibold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">Boleh pilih &gt; 1</span>
+                        </div>
+                        <div id="bekasPerananDaftar" class="p-2.5 border border-slate-300 rounded-lg bg-slate-50 flex flex-wrap gap-1.5">
+                            <!-- Dijana oleh JavaScript -->
+                        </div>
+                        <p id="notaAksesPeranan" class="text-[10px] text-amber-700 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 mt-1.5 font-medium">
+                            ℹ️ Pendaftaran baharu akan berstatus <strong>MENUNGGU PENGESAHAN</strong> sehingga disahkan oleh <strong>KUPIK</strong>, <strong>ADMIN</strong>, <strong>PENYELARAS INOVASI (C-RIE)</strong>, atau <strong>PENYELARAS PENYELIDIKAN (C-RIE)</strong>.
+                        </p>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Sesi</label>
+                            <input type="text" id="sesi" readonly class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-slate-100 text-slate-600 font-bold focus:outline-none cursor-not-allowed" value="⏳">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1 uppercase tracking-wide">Tahun</label>
+                            <input type="text" id="tahun" readonly class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg bg-slate-100 text-slate-600 font-bold focus:outline-none cursor-not-allowed" value="⏳">
                         </div>
                     </div>
                     
-                    <button type="submit" id="btnHantar" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg shadow-md transition mt-4">
+                    <button type="submit" id="btnHantar" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-lg shadow-sm transition mt-2 text-sm">
                         Hantar Pendaftaran
                     </button>
                 </form>
@@ -92,212 +118,454 @@
         </div>
     </div>
 
-    <div class="lg:col-span-3 lg:ml-4">
-        <div id="mesejDashboard" class="hidden mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border"></div>
+    <!-- BAHAGIAN KANAN: JADUAL PENGGUNA -->
+    <div class="xl:col-span-9">
+        <div id="mesejDashboard" class="hidden mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border"></div>
 
-        <div class="bg-white rounded-2xl shadow-md border border-gray-200 overflow-hidden">
-            <div class="bg-indigo-50 p-5 border-b border-gray-200 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                <h2 class="text-lg font-bold text-indigo-800 flex items-center gap-2">📊 Senarai Penuh Pengguna Sistem</h2>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="bg-indigo-50/80 p-5 border-b border-slate-200 space-y-3">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-indigo-900 flex items-center gap-2">📊 Senarai Penuh Pengguna Sistem</h2>
+                        <p id="infoJumlahRekod" class="text-xs text-slate-500 font-medium mt-0.5">Memuat turun rekod daripada Google Sheet...</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
+                        <!-- BUTANG KEMASKINI PUKAL (BAHARU) -->
+                        <button id="btnKemaskiniPukal" onclick="bukaModalPukal()" class="hidden bg-amber-500 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-amber-600 transition shadow-sm flex-1 md:flex-none flex items-center justify-center gap-1.5">
+                            ⚡ Kemaskini Pukal <span id="badgeBilPukal" class="hidden bg-white text-amber-700 px-1.5 py-0.5 rounded-full text-[10px] font-extrabold">0</span>
+                        </button>
+                        <button id="btnMuatTurunCSV" onclick="muatTurunCSV()" class="hidden bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 transition shadow-sm flex-1 md:flex-none">
+                            📥 Muat Turun CSV
+                        </button>
+                        <button onclick="muatSenaraiPenyelaras()" class="bg-indigo-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-indigo-700 transition shadow-sm flex-1 md:flex-none">
+                            🔄 Refresh
+                        </button>
+                    </div>
+                </div>
                 
-                <div class="flex flex-wrap items-center gap-2 w-full md:w-auto">
-                    <input type="number" id="carianTahun" oninput="terapkanTapisan()" placeholder="Cari Tahun..." class="px-3 py-1.5 border border-indigo-300 rounded-lg text-sm font-bold focus:ring-indigo-500 outline-none text-gray-700 w-full md:w-auto sm:w-32">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <input type="text" id="carianNama" oninput="terapkanTapisan()" placeholder="🔍 Cari Nama..." class="px-3 py-2 border border-indigo-200 bg-white rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700">
 
-                    <select id="filterJabatan" onchange="terapkanTapisan()" class="px-3 py-1.5 border border-indigo-300 rounded-lg text-sm font-bold focus:ring-indigo-500 outline-none text-gray-700 w-full md:w-auto">
+                    <input type="number" id="carianTahun" oninput="terapkanTapisan()" placeholder="Cari Tahun..." class="px-3 py-2 border border-indigo-200 bg-white rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700">
+
+                    <select id="filterJabatan" onchange="terapkanTapisan()" class="px-3 py-2 border border-indigo-200 bg-white rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700">
                         <option value="">Semua Jabatan</option>
                     </select>
 
-                    <!-- TAMBAH: Filter Bahagian -->
-                    <select id="filterBahagian" onchange="terapkanTapisan()" class="px-3 py-1.5 border border-indigo-300 rounded-lg text-sm font-bold focus:ring-indigo-500 outline-none text-gray-700 w-full md:w-auto">
+                    <select id="filterBahagian" onchange="terapkanTapisan()" class="px-3 py-2 border border-indigo-200 bg-white rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700">
                         <option value="">Semua Bahagian</option>
                     </select>
+                </div>
 
-                    <select id="filterPeranan" onchange="terapkanTapisan()" class="px-3 py-1.5 border border-indigo-300 rounded-lg text-sm font-bold focus:ring-indigo-500 outline-none text-gray-700 w-full md:w-auto">
+                <div class="flex flex-wrap items-center gap-2 pt-1">
+                    <select id="filterPeranan" onchange="terapkanTapisan()" class="px-3 py-1.5 border border-indigo-200 bg-white rounded-lg text-xs font-semibold focus:ring-2 focus:ring-indigo-500 outline-none text-slate-700 min-w-[200px]">
                         <option value="">Semua Peranan</option>
                     </select>
-
-                    <!-- KEMAS KINI: ID ditambah dan disetkan kepada hidden secara lalai -->
-                    <button id="btnMuatTurunCSV" onclick="muatTurunCSV()" class="hidden bg-emerald-600 text-white px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-emerald-700 transition shadow-sm flex-1 md:flex-none">
-                        📥 CSV
-                    </button>
-                    
-                    <button onclick="muatSenaraiPenyelaras()" class="bg-indigo-600 text-white px-4 py-1.5 rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-sm flex-1 md:flex-none">
-                        🔄 Refresh
-                    </button>
+                    <span class="text-[11px] text-slate-500">
+                        💡 Senarai peranan disegerakkan secara dinamik daripada tab <strong>PENGGUNA (Lajur E)</strong>. Memilih <strong>STAF</strong> akan menetapkan hanya STAF sahaja.
+                    </span>
                 </div>
             </div>
             
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse text-sm">
                     <thead>
-                        <tr class="bg-indigo-600 text-white uppercase tracking-wide text-xs">
-                            <th class="p-3 border-b text-center w-12">BIL</th>
-                            <th class="p-3 border-b w-1/4">NAMA</th>
-                            <!-- TAMBAH: Header No HP (Sembunyi secara lalai) -->
-                            <th id="thNoHP" class="p-3 border-b text-center hidden">NO. HP</th>
-                            <th class="p-3 border-b text-center">JABATAN</th>
-                            <th class="p-3 border-b text-center">PERANAN</th>
-                            <th class="p-3 border-b text-center">BAHAGIAN</th>
-                            <th class="p-3 border-b text-center">SESI</th>
-                            <th class="p-3 border-b text-center">TAHUN</th>
-                            <th class="p-3 border-b text-center">STATUS</th>
-                            <th id="thTindakan" class="p-3 border-b text-center hidden w-28">TINDAKAN</th>
+                        <tr class="bg-indigo-700 text-white uppercase tracking-wide text-[11px]">
+                            <th id="thPilih" class="p-3 border-b text-center w-10 hidden">
+                                <input type="checkbox" id="cbPilihSemuaHalaman" onchange="togglePilihSemuaHalaman(this)" class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" title="Pilih semua di muka surat ini">
+                            </th>
+                            <th class="p-3 border-b text-center w-10">BIL</th>
+                            <th class="p-3 border-b min-w-[180px]">NAMA</th>
+                            <th id="thNoHP" class="p-3 border-b text-center hidden whitespace-nowrap">NO. HP</th>
+                            <th class="p-3 border-b text-center whitespace-nowrap">JABATAN</th>
+                            <th class="p-3 border-b min-w-[280px]">PERANAN <span class="font-normal opacity-80">(Dinamik &bull; Pilih &gt; 1)</span></th>
+                            <th class="p-3 border-b text-center whitespace-nowrap">BAHAGIAN</th>
+                            <th class="p-3 border-b text-center whitespace-nowrap">SESI / TAHUN</th>
+                            <th class="p-3 border-b text-center whitespace-nowrap">STATUS</th>
+                            <th id="thTindakan" class="p-3 border-b text-center hidden w-32">TINDAKAN</th>
                         </tr>
                     </thead>
-                    <tbody id="isiJadual" class="text-gray-700 bg-white">
-                        <tr><td colspan="10" class="p-10 text-center font-bold text-indigo-500 animate-pulse">⏳ Memuat turun senarai...</td></tr>
+                    <tbody id="isiJadual" class="text-slate-700 bg-white divide-y divide-slate-100">
+                        <tr><td colspan="10" class="p-10 text-center font-bold text-indigo-500 animate-pulse">⏳ Memuat turun senarai pengguna...</td></tr>
                     </tbody>
                 </table>
             </div>
 
-            <div id="kawalanNavigasi" class="bg-gray-50 border-t border-gray-200 p-4 flex justify-between items-center hidden">
-                <button id="btnPrev" onclick="tukarMukaSurat(-1)" class="bg-indigo-200 text-indigo-800 hover:bg-indigo-300 px-4 py-2 rounded text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">Terdahulu</button>
-                <span id="teksMukaSurat" class="text-sm font-bold text-gray-700">Muka 1 / 1</span>
-                <button id="btnNext" onclick="tukarMukaSurat(1)" class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded text-sm font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">Seterusnya</button>
+            <div id="kawalanNavigasi" class="bg-slate-50 border-t border-slate-200 p-4 flex justify-between items-center hidden">
+                <button id="btnPrev" onclick="tukarMukaSurat(-1)" class="bg-indigo-100 text-indigo-800 hover:bg-indigo-200 px-4 py-2 rounded-lg text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">&larr; Terdahulu</button>
+                <span id="teksMukaSurat" class="text-xs font-bold text-slate-700">Muka 1 / 1</span>
+                <button id="btnNext" onclick="tukarMukaSurat(1)" class="bg-indigo-600 text-white hover:bg-indigo-700 px-4 py-2 rounded-lg text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed transition">Seterusnya &rarr;</button>
             </div>
         </div>
     </div>
 </main>
 
+    <!-- MODAL KEMASKINI PROFIL -->
     <div id="modalKemaskini" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
-            <div class="bg-amber-500 p-4 text-white flex justify-between items-center">
-                <h3 class="font-bold text-lg flex items-center gap-2">✏️ Kemaskini Profil</h3>
-                <button onclick="tutupModal()" class="text-white hover:text-amber-200 text-2xl font-bold leading-none">&times;</button>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all">
+            <div class="bg-amber-500 px-5 py-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">✏️ Kemaskini Profil Pengguna</h3>
+                <button onclick="tutupModal()" class="text-white hover:text-amber-100 text-2xl font-bold leading-none">&times;</button>
             </div>
             
-            <form id="formKemaskini" onsubmit="simpanKemaskini(event)" class="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+            <form id="formKemaskini" onsubmit="simpanKemaskini(event)" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
                 <input type="hidden" id="editIC_Lama"> 
                
                 <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Nama Pengguna <span class="text-red-500">*</span></label>
-                    <input type="text" id="editNama" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase">
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Nama Pengguna <span class="text-red-500">*</span></label>
+                    <input type="text" id="editNama" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">No. Kad Pengenalan (IC) <span class="text-red-500">*</span></label>
+                        <input type="text" id="editIC_Baru" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">No. Telefon (HP) <span class="text-red-500">*</span></label>
+                        <input type="text" id="editNoHP" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Jabatan</label>
+                        <select id="editJabatan" required class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50/40">
+                            <option value="">⏳ Memuat turun...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Bahagian / Unit</label>
+                        <select id="editBahagian" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50/40">
+                            <option value="">⏳ Memuat turun...</option>
+                        </select>
+                    </div>
                 </div>
 
                 <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">No. Kad Pengenalan (IC) <span class="text-red-500">*</span></label>
-                    <input type="text" id="editIC_Baru" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
-                </div>
-                
-                <!-- TAMBAH: Edit No HP dalam modal -->
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">No. Telefon (HP) <span class="text-red-500">*</span></label>
-                    <input type="text" id="editNoHP" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Jabatan</label>
-                    <select id="editJabatan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50">
-                        <option value="">⏳ Memuat turun...</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Bahagian / Unit</label>
-                    <select id="editBahagian" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50">
-                        <option value="">⏳ Memuat turun...</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Peranan Sistem</label>
-                    <select id="editPeranan" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50">
-                        <option value="">⏳ Memuat turun...</option>
-                    </select>
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-xs font-bold text-slate-700 uppercase">Peranan Sistem</label>
+                        <span class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">Kosong / STAF = Hanya STAF</span>
+                    </div>
+                    <div id="bekasPerananEdit" class="p-3 border border-slate-300 rounded-lg bg-amber-50/40 max-h-44 overflow-y-auto flex flex-wrap gap-1.5">
+                        <span class="text-xs text-slate-500">⏳ Memuat turun...</span>
+                    </div>
                 </div>
 				
-				<div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Status Sistem</label>
-                    <select id="editStatus" required class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50">
-                        <option value="MENUNGGU PENGESAHAN">MENUNGGU PENGESAHAN</option>
+				<div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Status Sistem</label>
+                        <select id="editStatus" required class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase bg-amber-50/40">
+                            <option value="MENUNGGU PENGESAHAN">MENUNGGU PENGESAHAN</option>
+                            <option value="AKTIF">AKTIF</option>
+                            <option value="TIDAK AKTIF">TIDAK AKTIF</option>
+                            <option value="DISAHKAN">DISAHKAN</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Sesi</label>
+                        <input type="text" id="editSesi" placeholder="1 atau 2" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Tahun</label>
+                        <input type="number" id="editTahun" placeholder="2026" class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-4 flex justify-end gap-3 border-t border-slate-200 mt-4">
+                    <button type="button" onclick="tutupModal()" class="px-5 py-2 bg-slate-200 text-slate-800 rounded-lg text-sm font-bold hover:bg-slate-300 transition">Batal</button>
+                    <button type="submit" id="btnSimpanKemaskini" class="px-5 py-2 bg-amber-500 text-white rounded-lg text-sm font-bold hover:bg-amber-600 transition shadow-sm">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL KEMASKINI PUKAL (BAHARU) -->
+    <div id="modalKemaskiniPukal" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
+            <div class="bg-indigo-700 px-5 py-4 text-white flex justify-between items-center">
+                <h3 class="font-bold text-lg flex items-center gap-2">⚡ Kemaskini Pukal</h3>
+                <button onclick="tutupModalPukal()" class="text-white hover:text-indigo-200 text-2xl font-bold leading-none">&times;</button>
+            </div>
+
+            <form id="formKemaskiniPukal" onsubmit="simpanKemaskiniPukal(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-2 uppercase">Skop Kemaskini</label>
+                    <div class="space-y-2">
+                        <label class="flex items-center gap-2.5 p-2.5 border border-slate-200 rounded-lg cursor-pointer hover:bg-indigo-50/50 transition">
+                            <input type="radio" name="skopPukal" value="PILIHAN" checked class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-semibold text-slate-700">
+                                Rekod dipilih sahaja (<span id="teksBilPilihan" class="font-extrabold text-indigo-700">0</span> rekod)
+                            </span>
+                        </label>
+                        <label class="flex items-center gap-2.5 p-2.5 border border-slate-200 rounded-lg cursor-pointer hover:bg-indigo-50/50 transition">
+                            <input type="radio" name="skopPukal" value="SEMUA" class="text-indigo-600 focus:ring-indigo-500">
+                            <span class="text-xs font-semibold text-slate-700">
+                                Semua rekod dalam pangkalan data (<span id="teksBilSemua" class="font-extrabold text-indigo-700">0</span> rekod)
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-[11px] text-amber-800">
+                    💡 Biarkan medan kosong atau pilih <strong>"-- Jangan Ubah --"</strong> jika anda tidak mahu mengubah nilai sedia ada bagi medan tersebut.
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Status Baharu</label>
+                    <select id="pukalStatus" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase bg-white">
+                        <option value="">-- Jangan Ubah --</option>
                         <option value="AKTIF">AKTIF</option>
+                        <option value="MENUNGGU PENGESAHAN">MENUNGGU PENGESAHAN</option>
                         <option value="TIDAK AKTIF">TIDAK AKTIF</option>
                         <option value="DISAHKAN">DISAHKAN</option>
                     </select>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Sesi</label>
-                    <input type="text" id="editSesi" placeholder="Contoh: 1 Atau 2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none uppercase">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Sesi Baharu</label>
+                        <input type="text" id="pukalSesi" placeholder="Cth: 1 atau 2" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none uppercase">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1 uppercase">Tahun Baharu</label>
+                        <input type="number" id="pukalTahun" placeholder="Cth: 2026" class="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:ring-2 focus:ring-indigo-500 outline-none">
+                    </div>
                 </div>
 
-                <div>
-                    <label class="block text-sm font-bold text-gray-700 mb-1">Tahun</label>
-                    <input type="number" id="editTahun" placeholder="Contoh: 2024" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none">
-                </div>
-
-                <div class="pt-5 flex justify-end gap-3 border-t mt-6">
-                    <button type="button" onclick="tutupModal()" class="px-5 py-2.5 bg-gray-200 text-gray-800 rounded-lg font-bold hover:bg-gray-300 transition">Batal</button>
-                    <button type="submit" id="btnSimpanKemaskini" class="px-5 py-2.5 bg-amber-500 text-white rounded-lg font-bold hover:bg-amber-600 transition shadow-md">Simpan</button>
+                <div class="pt-3 flex justify-end gap-3 border-t border-slate-200">
+                    <button type="button" onclick="tutupModalPukal()" class="px-4 py-2 bg-slate-200 text-slate-800 rounded-lg text-sm font-bold hover:bg-slate-300 transition">Batal</button>
+                    <button type="submit" id="btnSimpanPukal" class="px-5 py-2 bg-indigo-600 text-white rounded-lg text-sm font-bold hover:bg-indigo-700 transition shadow-sm">
+                        Terapkan Kemaskini
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 
     <script>
-        // ⚠️ MASUKKAN URL WEB APP ANDA DI SINI
+        // ⚠️ URL WEB APP ANDA
         const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxh9pAf8LKl5CU7HFcr5TfKZYy1O5XeFhAX9GgiojzCvB81IOfnNBOuzQoV7zntObI/exec'; 
 
-        const userPeranan = (sessionStorage.getItem("peranan") || "").toUpperCase();
-        const userJabatan = (sessionStorage.getItem("jabatan") || "").toUpperCase(); // TAMBAH: Dapatkan jabatan pengguna login
+        const userNama = (sessionStorage.getItem("namaPengguna") || sessionStorage.getItem("nama") || "").toUpperCase();
+        const userPerananRaw = (sessionStorage.getItem("peranan") || "").toUpperCase();
+        const userPerananList = userPerananRaw.split(",").map(r => r.trim()).filter(Boolean);
+        const userPeranan = userPerananList[0] || "";
+        const userJabatan = (sessionStorage.getItem("jabatan") || "").toUpperCase();
         const rawIC = sessionStorage.getItem("ic") || sessionStorage.getItem("noIC") || sessionStorage.getItem("NO_IC") || sessionStorage.getItem("no_ic") || ""; 
         const userICSemasa = String(rawIC).trim();
+		
+
         
-        // 1. Kumpulkan semua peranan Penyelaras yang setara ke dalam satu tatasusunan (array)
+        // Peranan yang dibenarkan mengesahkan, mengemaskini peranan, status & kemaskini pukal
         const senaraiPenyelaras = [
-            "PENYELARAS INOVASI", 
-            "PENYELARAS PENYELIDIKAN",
             "PENYELARAS INOVASI (C-RIE)",
             "PENYELARAS PENYELIDIKAN (C-RIE)"
         ];
-        // 2. Tentukan jika pengguna log masuk adalah Approver
-        // (Gabungkan ADMIN, KUPIK, dan senaraiPenyelaras menggunakan sintaks penyebaran '...')
-        const isApprover = ["ADMIN", "KUPIK", ...senaraiPenyelaras].includes(userPeranan);
+        const senaraiApprover = ["ADMIN", "KUPIK", ...senaraiPenyelaras];
 
-        // 3. KAWALAN: Senarai peranan yang dibenarkan muat turun CSV
-        const allowedCSVRoles = [
-            "ADMIN", 
-            "KUPIK", 
-            ...senaraiPenyelaras
+        const PERANAN_BORANG_DAFTAR = [
+            "STAF",
+            "PENYELARAS JABATAN",
+            "PENYELIA PROJEK PELAJAR"
         ];
+
+        const isApprover = userPerananList.some(r => senaraiApprover.includes(r));
+        const isAdminOrKupik = userPerananList.some(r => r === "ADMIN" || r === "KUPIK");
+        const allowedCSVRoles = senaraiApprover;
 
         let dataPenggunaGlobal = []; 
         let dataDitapis = []; 
+        let senaraiPerananDinamik = ["STAF"];
+        let rekodDipilihPukal = new Set(); // Menyimpan NO_IC yang dipilih merentas muka surat
         let mukaSuratSemasa = 1;
         const rekodPerMukaSurat = 10;
         
-        // Simpan nilai global supaya tidak hilang bila form reset
         let sesiSistem = ""; 
         let tahunSistem = "";
 
-        // ==========================================
-        // DIPERBAIKI: SATUKAN window.onload & KAWALAN AKSES
-        // ==========================================
+        function singkatkanJabatan(namaJabatan) {
+            const teks = String(namaJabatan || "").trim();
+            if (!teks || teks === "-") return teks || "-";
+            const padanan = teks.match(/\(([^()]+)\)\s*$/);
+            return padanan ? padanan[1].trim().toUpperCase() : teks.toUpperCase();
+        }
+
+        function pecahPeranan(strPeranan) {
+            return String(strPeranan || "")
+                .split(",")
+                .map(p => p.trim().toUpperCase())
+                .filter(p => p !== "" && p !== "-");
+        }
+
+        function escapeHtml(str) {
+            return String(str || "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function segerakkanSenaraiPeranan(perananTambahan = []) {
+            const setPeranan = new Set(["STAF", ...senaraiPerananDinamik]);
+            perananTambahan.forEach(item => {
+                pecahPeranan(item).forEach(p => setPeranan.add(p));
+            });
+
+            senaraiPerananDinamik = Array.from(setPeranan).sort();
+            renderFilterPeranan();
+        }
+
+        function renderPilihanPerananBorang() {
+            const bekas = document.getElementById('bekasPerananDaftar');
+            const labelInfo = document.getElementById('labelInfoPerananDaftar');
+            const notaAkses = document.getElementById('notaAksesPeranan');
+            if (!bekas) return;
+
+            if (labelInfo) labelInfo.textContent = "Boleh pilih > 1";
+            if (notaAkses) {
+                if (isApprover) notaAkses.classList.add('hidden');
+                else notaAkses.classList.remove('hidden');
+            }
+
+            bekas.innerHTML = PERANAN_BORANG_DAFTAR.map((p, idx) => {
+                const safeId = `daftar_peranan_${idx}`;
+                const isStaf = (p === "STAF");
+                const checked = isStaf ? "checked" : "";
+                return `
+                    <div class="inline-flex">
+                        <input type="checkbox" id="${safeId}" name="perananDaftar" value="${escapeHtml(p)}" ${checked} onchange="kawalPilihanPerananDaftar(this)" class="role-pill-input hidden">
+                        <label for="${safeId}" class="role-pill-label cursor-pointer hover:border-indigo-400 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold transition select-none">
+                            <span class="role-dot w-2.5 h-2.5 rounded-full border border-slate-400 inline-block"></span>
+                            ${escapeHtml(p)}
+                        </label>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function kawalPilihanPerananDaftar(checkboxDiubah) {
+            const semua = Array.from(document.querySelectorAll('input[name="perananDaftar"]'));
+            const cbStaf = semua.find(cb => cb.value === "STAF");
+            const cbLain = semua.filter(cb => cb.value !== "STAF");
+            if (!cbStaf) return;
+
+            if (checkboxDiubah.value === "STAF") {
+                if (cbStaf.checked) cbLain.forEach(cb => cb.checked = false);
+                else if (!cbLain.some(cb => cb.checked)) cbStaf.checked = true;
+            } else {
+                cbStaf.checked = !cbLain.some(cb => cb.checked);
+            }
+        }
+
+        function kawalPilihanPerananBaris(checkboxDiubah, ic) {
+            const semua = Array.from(document.querySelectorAll(`input[name="role_row_${CSS.escape(ic)}"]`));
+            const cbStaf = semua.find(cb => cb.value === "STAF");
+            const cbLain = semua.filter(cb => cb.value !== "STAF");
+            if (!cbStaf) return;
+
+            if (checkboxDiubah.value === "STAF") {
+                if (cbStaf.checked) cbLain.forEach(cb => cb.checked = false);
+                else if (!cbLain.some(cb => cb.checked)) cbStaf.checked = true;
+            } else {
+                cbStaf.checked = !cbLain.some(cb => cb.checked);
+            }
+        }
+
+        function kawalPilihanPerananModal(checkboxDiubah) {
+            const semua = Array.from(document.querySelectorAll('input[name="perananEdit"]'));
+            const cbStaf = semua.find(cb => cb.value === "STAF");
+            const cbLain = semua.filter(cb => cb.value !== "STAF");
+            if (!cbStaf) return;
+
+            if (checkboxDiubah.value === "STAF") {
+                if (cbStaf.checked) cbLain.forEach(cb => cb.checked = false);
+                else if (!cbLain.some(cb => cb.checked)) cbStaf.checked = true;
+            } else {
+                cbStaf.checked = !cbLain.some(cb => cb.checked);
+            }
+        }
+
+        function renderPilihanPerananModal(perananTerpilihStr = "") {
+            const bekas = document.getElementById('bekasPerananEdit');
+            if (!bekas) return;
+
+            const terpilih = pecahPeranan(perananTerpilihStr);
+            const setGabung = new Set(["STAF", ...senaraiPerananDinamik, ...terpilih]);
+            const senarai = Array.from(setGabung).sort();
+            const isTargetPenyelaras = terpilih.some(r => senaraiPenyelaras.includes(r));
+            const bolehEditPeranan = isApprover && (!isTargetPenyelaras || isAdminOrKupik);
+
+            if (senarai.length === 0) {
+                bekas.innerHTML = `<span class="text-xs text-slate-500">Tiada peranan ditemui.</span>`;
+                return;
+            }
+
+            bekas.innerHTML = senarai.map((p, idx) => {
+                const safeId = `edit_peranan_${idx}`;
+                const checked = terpilih.includes(p) ? "checked" : "";
+                const isRestrictedRole = senaraiPenyelaras.includes(p);
+                const disabled = (!bolehEditPeranan || (isRestrictedRole && !isAdminOrKupik)) ? "disabled" : "";
+                return `
+                    <div class="inline-flex">
+                        <input type="checkbox" id="${safeId}" name="perananEdit" value="${escapeHtml(p)}" ${checked} ${disabled} onchange="kawalPilihanPerananModal(this)" class="role-pill-input hidden">
+                        <label for="${safeId}" class="role-pill-label ${!disabled ? 'cursor-pointer hover:border-amber-400' : 'cursor-not-allowed'} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-300 bg-white text-slate-700 text-[11px] font-semibold transition select-none">
+                            <span class="role-dot w-2.5 h-2.5 rounded-full border border-slate-400 inline-block"></span>
+                            ${escapeHtml(p)}
+                        </label>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function renderFilterPeranan() {
+            const select = document.getElementById('filterPeranan');
+            if (!select) return;
+            const nilaiSemasa = select.value;
+            let html = '<option value="">Semua Peranan</option>';
+            senaraiPerananDinamik.forEach(p => {
+                html += `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`;
+            });
+            select.innerHTML = html;
+            if (nilaiSemasa) select.value = nilaiSemasa;
+        }
+
         window.onload = () => {
             const thTindakan = document.getElementById('thTindakan');
             const thNoHP = document.getElementById('thNoHP');
+            const thPilih = document.getElementById('thPilih');
+            const btnPukal = document.getElementById('btnKemaskiniPukal');
+            const badgePengguna = document.getElementById('badgePenggunaSemasa');
 
-            // KAWALAN: Jika tiada pengguna login, sembunyikan TINDAKAN
-            if (!userPeranan) {
-                if(thTindakan) thTindakan.classList.add('hidden');
-                if(thNoHP) thNoHP.classList.add('hidden');
-            } 
-            // KAWALAN: Jika pengguna login adalah Approver
-            else if (isApprover) { 
-                if(thTindakan) thTindakan.classList.remove('hidden'); 
-                if(thNoHP) thNoHP.classList.remove('hidden'); // Papar NO HP untuk Approver
-            } 
-            // KAWALAN: Pengguna biasa (STAF, PENYELARAS JABATAN, PENYELIA PROJEK PELAJAR)
-            else {
-                if(thTindakan) thTindakan.classList.remove('hidden'); 
+            if (userPerananRaw && badgePengguna) {
+                const namaPapar = userNama || "PENGGUNA";
+                const jabatanSingkat = singkatkanJabatan(userJabatan);
+                const teksJabatan = (jabatanSingkat && jabatanSingkat !== "-") ? ` • ${jabatanSingkat}` : "";
+                badgePengguna.textContent = `👤 ${namaPapar} | ${userPerananRaw}${teksJabatan}`;
+                badgePengguna.classList.remove('hidden');
+            }
+
+            if (!userPerananRaw) {
+                if (thTindakan) thTindakan.classList.add('hidden');
+                if (thNoHP) thNoHP.classList.add('hidden');
+                if (thPilih) thPilih.classList.add('hidden');
+                if (btnPukal) btnPukal.classList.add('hidden');
+            } else if (isApprover) {
+                if (thTindakan) thTindakan.classList.remove('hidden');
+                if (thNoHP) thNoHP.classList.remove('hidden');
+                if (thPilih) thPilih.classList.remove('hidden');
+                if (btnPukal) btnPukal.classList.remove('hidden');
+            } else {
+                if (thTindakan) thTindakan.classList.remove('hidden');
             }
             
-            // Semak adakah peranan dibenarkan melihat butang CSV
-            if (allowedCSVRoles.includes(userPeranan)) {
+            if (userPerananList.some(r => allowedCSVRoles.includes(r))) {
                 const btnCSV = document.getElementById('btnMuatTurunCSV');
                 if (btnCSV) btnCSV.classList.remove('hidden');
             }
             
-            // Panggil fungsi untuk muat sesi dan tahun dari pangkalan data
+            renderPilihanPerananBorang();
             muatSesiDanTahunGlobal();
             muatTetapanDropdown(); 
             muatSenaraiPenyelaras();
@@ -308,60 +576,35 @@
             .then(res => res.json())
             .then(data => {
                 if (data.status === "BERJAYA") {
-                    // --- SETUP JABATAN ---
                     let htmlJabatan = '<option value="">-- Pilih Jabatan --</option>';
-                    data.JABATAN.forEach(j => {
+                    let htmlFilterJab = '<option value="">Semua Jabatan</option>';
+                    (data.JABATAN || []).forEach(j => {
                         if (j.toString().trim().toUpperCase() !== "LAIN-LAIN INSTITUSI") {
-                            htmlJabatan += `<option value="${j}">${j}</option>`;
+                            const singkatan = singkatkanJabatan(j);
+                            htmlJabatan += `<option value="${escapeHtml(j)}" title="${escapeHtml(j)}">${escapeHtml(singkatan)}</option>`;
+                            htmlFilterJab += `<option value="${escapeHtml(j)}" title="${escapeHtml(j)}">${escapeHtml(singkatan)}</option>`;
                         }
                     });
                     document.getElementById('jabatan').innerHTML = htmlJabatan;
                     document.getElementById('editJabatan').innerHTML = htmlJabatan;
-                    
-                    let htmlFilterJab = '<option value="">Semua Jabatan</option>';
-                    data.JABATAN.forEach(j => {
-                        if (j.toString().trim().toUpperCase() !== "LAIN-LAIN INSTITUSI") {
-                            htmlFilterJab += `<option value="${j}">${j}</option>`;
-                        }
-                    });
                     document.getElementById('filterJabatan').innerHTML = htmlFilterJab;
 
-                    // --- SETUP BAHAGIAN ---
                     let htmlBahagian = '<option value="">-- Pilih Bahagian (Pilihan) --</option>';
-                    data.BAHAGIAN.forEach(b => htmlBahagian += `<option value="${b}">${b}</option>`);
+                    let htmlFilterBahagian = '<option value="">Semua Bahagian</option>';
+                    (data.BAHAGIAN || []).forEach(b => {
+                        htmlBahagian += `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`;
+                        htmlFilterBahagian += `<option value="${escapeHtml(b)}">${escapeHtml(b)}</option>`;
+                    });
                     document.getElementById('bahagian').innerHTML = htmlBahagian;
                     document.getElementById('editBahagian').innerHTML = htmlBahagian;
-
-                    // TAMBAH: SETUP FILTER BAHAGIAN
-                    let htmlFilterBahagian = '<option value="">Semua Bahagian</option>';
-                    data.BAHAGIAN.forEach(b => htmlFilterBahagian += `<option value="${b}">${b}</option>`);
                     document.getElementById('filterBahagian').innerHTML = htmlFilterBahagian;
 
-                    // --- SETUP PERANAN ---
-                    let htmlPeranan = '<option value="">-- Pilih Peranan --</option>';
-                    data.PERANAN.forEach(p => {
-                        // Semak dan abaikan jika peranan adalah STAF
-                        if (p.toString().trim().toUpperCase() !== "STAF") {
-                            htmlPeranan += `<option value="${p}">${p}</option>`;
-                        }
-                    });
-                    document.getElementById('peranan').innerHTML = htmlPeranan; // Untuk Daftar
-                    document.getElementById('editPeranan').innerHTML = htmlPeranan; // Untuk Edit
-
-                    // FILTER PERANAN 
-                    let htmlFilterPeranan = '<option value="">Semua Peranan</option>';
-                    data.PERANAN.forEach(p => {
-                        if (p.toString().trim().toUpperCase() !== "STAF") {
-                            htmlFilterPeranan += `<option value="${p}">${p}</option>`;
-                        }
-                    });
-                    document.getElementById('filterPeranan').innerHTML = htmlFilterPeranan;
+                    segerakkanSenaraiPeranan(data.PERANAN || []);
                 }
             })
-            .catch(err => console.log("Gagal memuat turun tetapan dropdown."));
+            .catch(() => console.log("Gagal memuat turun tetapan dropdown."));
         }
 
-        // FUNGSI BAHARU: Ambil Sesi dan Tahun
         function muatSesiDanTahunGlobal() {
             fetch(SCRIPT_URL, {
                 method: 'POST',
@@ -378,13 +621,11 @@
                 } else {
                     document.getElementById('sesi').value = "RALAT";
                     document.getElementById('tahun').value = "RALAT";
-                    console.error("Gagal dapatkan sesi:", data.mesej);
                 }
             })
-            .catch(err => {
+            .catch(() => {
                 document.getElementById('sesi').value = "RALAT";
                 document.getElementById('tahun').value = "RALAT";
-                console.error("Ralat Rangkaian (Sesi):", err);
             });
         }
 
@@ -399,50 +640,32 @@
                 return;
             }
 
+            const pilihanPengurusan = Array.from(document.querySelectorAll('input[name="perananDaftar"]:checked'))
+                .map(cb => cb.value.trim().toUpperCase())
+                .filter(p => p === "PENYELARAS JABATAN" || p === "PENYELIA PROJEK PELAJAR");
+            
+            const terpilih = pilihanPengurusan.length > 0 ? pilihanPengurusan : ["STAF"];
+
             const btn = document.getElementById('btnHantar');
             const mesej = document.getElementById('mesejBorang');
             btn.disabled = true; btn.innerHTML = '⏳ Menghantar...'; mesej.classList.add('hidden');
             
-            // TAMBAHAN BAHARU: KAWALAN PENGESAHAN AUTOMATIK
-            const perananDipilih = document.getElementById('peranan').value.toUpperCase();
-            
-            const pendaftarLayak = [
-                "KUPIK", 
-                "ADMIN", 
-                "PENYELARAS INOVASI (C-RIE)", 
-                "PENYELARAS PENYELIDIKAN (C-RIE)"
-            ];
-            
-            const perananAutoSah = [
-                "PENYELARAS JABATAN", 
-                "PENYELIA PROJEK PELAJAR", 
-                "PENYELARAS PROJEK (CRIE)", 
-				"PENYELARAS KIK (CRIE)",
-                "PENYELARAS HARTA INTELEK (C-RIE)",
-                "PENYELARAS GERAN (C-RIE)", 
-                "PENYELARAS PENGKOMERSILAN (C-RIE)"
-            ];
-            
-            let statusDaftar = "MENUNGGU PENGESAHAN";
-            
-            // Semak jika peranan semasa layak dan peranan dipilih ada dalam senarai disahkan automatik
-            if (pendaftarLayak.includes(userPeranan) && perananAutoSah.includes(perananDipilih)) {
-                statusDaftar = "AKTIF"; // Boleh terus ke status disahkan/aktif
-            }
+            const perananDipilih = terpilih.join(", ");
+            const statusDaftar = "MENUNGGU PENGESAHAN";
 
             const payload = {
                 action: "tambahPengguna",
                 NAMA: document.getElementById('nama').value.toUpperCase(),
                 NO_IC: document.getElementById('noIC').value, 
-                NO_HP: document.getElementById('noHP').value, // TAMBAH: No HP ke payload
+                NO_HP: document.getElementById('noHP').value,
                 KATA_LALUAN: pass1,
                 JABATAN: document.getElementById('jabatan').value.toUpperCase(),
                 BAHAGIAN: document.getElementById('bahagian').value.toUpperCase(), 
                 PERANAN: perananDipilih,
                 SESI: document.getElementById('sesi').value,
                 TAHUN: document.getElementById('tahun').value,
-                STATUS: statusDaftar, // KEMAS KINI: Gunakan status dinamik
-				LOGIN_ROLE: userPeranan // <--- TAMBAHKAN BARIS INI
+                STATUS: statusDaftar,
+                LOGIN_ROLE: userPerananRaw
             };
 
             fetch(SCRIPT_URL, { 
@@ -452,30 +675,26 @@
             })
             .then(res => res.json()).then(data => {
                 if (data.status === "BERJAYA") {
-                    const isDuplicate = data.mesej.includes("sedia ada");
-
-                    if (isDuplicate) {
-                        mesej.className = 'mb-4 p-3 rounded-xl text-center text-sm font-bold bg-yellow-100 text-yellow-800 border border-yellow-200';
-                        mesej.innerHTML = `ℹ️ <strong>MAKLUMAN:</strong> <br> ${data.mesej}`;
-                    } else {
-                        mesej.className = 'mb-4 p-3 rounded-xl text-center text-sm font-bold bg-green-100 text-green-800 border border-green-200';
-                        mesej.innerText = "✅ " + data.mesej;
-                    }
+                    const isDuplicate = (data.mesej || "").includes("sedia ada");
+                    mesej.className = isDuplicate
+                        ? 'mb-4 p-3 rounded-xl text-center text-xs font-bold bg-yellow-100 text-yellow-800 border border-yellow-200'
+                        : 'mb-4 p-3 rounded-xl text-center text-xs font-bold bg-green-100 text-green-800 border border-green-200';
+                    mesej.innerHTML = isDuplicate
+                        ? `ℹ️ <strong>MAKLUMAN:</strong> <br> ${data.mesej}`
+                        : `✅ ${data.mesej}<br><span class="text-[10px] font-semibold">Peranan: ${perananDipilih} &bull; Status: MENUNGGU PENGESAHAN</span>`;
 
                     document.getElementById('borangDaftar').reset();
                     document.getElementById('sesi').value = sesiSistem;
                     document.getElementById('tahun').value = tahunSistem;
-                    
+                    renderPilihanPerananBorang();
                     muatSenaraiPenyelaras(); 
-
                 } else {
-                    mesej.className = 'mb-4 p-3 rounded-xl text-center text-sm font-bold bg-red-100 text-red-800 border border-red-200';
+                    mesej.className = 'mb-4 p-3 rounded-xl text-center text-xs font-bold bg-red-100 text-red-800 border border-red-200';
                     mesej.innerText = "❌ Ralat: " + data.mesej;
                 }
-        
                 mesej.classList.remove('hidden');
-            }).catch(err => {
-                mesej.className = 'mb-4 p-3 rounded-xl text-center text-sm font-bold bg-red-100 text-red-800 border-red-200';
+            }).catch(() => {
+                mesej.className = 'mb-4 p-3 rounded-xl text-center text-xs font-bold bg-red-100 text-red-800 border border-red-200';
                 mesej.innerText = "⚠️ Gagal menghubungi pangkalan data.";
                 mesej.classList.remove('hidden');
             }).finally(() => { btn.disabled = false; btn.innerHTML = 'Hantar Pendaftaran'; });
@@ -488,43 +707,196 @@
             fetch(`${SCRIPT_URL}?action=ambilPengguna`)
             .then(res => res.json()).then(result => {
                 if (result.status === "BERJAYA") { 
-                    // Reverse awal supaya yang terbaru duduk di atas
                     dataPenggunaGlobal = (result.data || []).reverse(); 
+                    // Bersihkan IC yang mungkin sudah tiada daripada set pilihan pukal
+                    const semuaIC = new Set(dataPenggunaGlobal.map(r => String(r.ic).trim()));
+                    rekodDipilihPukal.forEach(ic => {
+                        if (!semuaIC.has(ic)) rekodDipilihPukal.delete(ic);
+                    });
+                    kemaskiniBadgePukal();
+
+                    const perananDariSheet = dataPenggunaGlobal.map(row => row.peranan || "");
+                    segerakkanSenaraiPeranan(perananDariSheet);
                     terapkanTapisan(); 
-                } 
-                else { tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-red-600 font-bold">❌ Mesej: ${result.mesej}</td></tr>`; }
-            }).catch(err => { tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-red-600 font-bold">⚠️ Ralat menyambung ke pangkalan data.</td></tr>`; });
+                } else {
+                    tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-red-600 font-bold">❌ Mesej: ${result.mesej}</td></tr>`;
+                }
+            }).catch(() => {
+                tbody.innerHTML = `<tr><td colspan="10" class="p-6 text-center text-red-600 font-bold">⚠️ Ralat menyambung ke pangkalan data.</td></tr>`;
+            });
         }
 
-        // ==========================================
-        // KEMASKINI: FUNGSI TERAPKAN TAPISAN
-        // ==========================================
         function terapkanTapisan() {
+            const valNama = document.getElementById('carianNama').value.trim().toUpperCase();
             const valJab = document.getElementById('filterJabatan').value;
-            const valBahagian = document.getElementById('filterBahagian').value; // TAMBAH: Ambil nilai Bahagian
-            const valPeranan = document.getElementById('filterPeranan').value;
+            const valBahagian = document.getElementById('filterBahagian').value;
+            const valPeranan = document.getElementById('filterPeranan').value.toUpperCase();
             const valTahun = document.getElementById('carianTahun').value.trim();
 
-            // Tapis dataGlobal berdasarkan 4 kriteria
             dataDitapis = dataPenggunaGlobal.filter(row => {
-                let padanJabatan = (valJab === "") || (row.jabatan === valJab);
-                let padanBahagian = (valBahagian === "") || (row.bahagian === valBahagian); // TAMBAH: Tapisan Bahagian
-                let padanPeranan = (valPeranan === "") || (String(row.peranan).toUpperCase() === String(valPeranan).toUpperCase());
-                let padanTahun = (valTahun === "") || (String(row.tahun).includes(valTahun));
-
-                return padanJabatan && padanBahagian && padanPeranan && padanTahun;
+                const namaBaris = String(row.nama || "").toUpperCase();
+                const senaraiRoleBaris = pecahPeranan(row.peranan);
+                const padanNama = (valNama === "") || namaBaris.includes(valNama);
+                const padanJabatan = (valJab === "") || (row.jabatan === valJab);
+                const padanBahagian = (valBahagian === "") || (row.bahagian === valBahagian);
+                const padanPeranan = (valPeranan === "") || senaraiRoleBaris.includes(valPeranan);
+                const padanTahun = (valTahun === "") || (String(row.tahun).includes(valTahun));
+                return padanNama && padanJabatan && padanBahagian && padanPeranan && padanTahun;
             });
             
-            // Reset kembali ke muka surat 1 setiap kali tapisan ditukar
+            const info = document.getElementById('infoJumlahRekod');
+            if (info) info.textContent = `Memaparkan ${dataDitapis.length} daripada ${dataPenggunaGlobal.length} rekod pengguna.`;
+
             mukaSuratSemasa = 1;
             paparJadualPaginasi();
         }
 
-        // FUNGSI TUKAR MUKA SURAT
         function tukarMukaSurat(arah) {
             mukaSuratSemasa += arah;
             paparJadualPaginasi();
         }
+
+        // --- FUNGSI PILIHAN PUKAL (BAHARU) ---
+        function kemaskiniBadgePukal() {
+            const badge = document.getElementById('badgeBilPukal');
+            if (!badge) return;
+            const bil = rekodDipilihPukal.size;
+            badge.textContent = bil;
+            if (bil > 0) badge.classList.remove('hidden');
+            else badge.classList.add('hidden');
+        }
+
+        function togglePilihBaris(checkbox, ic) {
+            const icBersih = String(ic).trim();
+            if (checkbox.checked) rekodDipilihPukal.add(icBersih);
+            else rekodDipilihPukal.delete(icBersih);
+            kemaskiniBadgePukal();
+            segerakStatusCheckboxHeader();
+        }
+
+        function togglePilihSemuaHalaman(masterCb) {
+            const semuaCbBaris = Array.from(document.querySelectorAll('.cb-pilih-baris:not(:disabled)'));
+            semuaCbBaris.forEach(cb => {
+                cb.checked = masterCb.checked;
+                const icBersih = String(cb.value).trim();
+                if (masterCb.checked) rekodDipilihPukal.add(icBersih);
+                else rekodDipilihPukal.delete(icBersih);
+            });
+            kemaskiniBadgePukal();
+        }
+
+        function segerakStatusCheckboxHeader() {
+            const masterCb = document.getElementById('cbPilihSemuaHalaman');
+            if (!masterCb) return;
+            const semuaCbBaris = Array.from(document.querySelectorAll('.cb-pilih-baris:not(:disabled)'));
+            if (semuaCbBaris.length === 0) {
+                masterCb.checked = false;
+                return;
+            }
+            masterCb.checked = semuaCbBaris.every(cb => cb.checked);
+        }
+
+        function bukaModalPukal() {
+            if (!isApprover) return alert("🔒 Anda tidak mempunyai kebenaran untuk kemaskini pukal.");
+
+            const bilPilihan = rekodDipilihPukal.size;
+            document.getElementById('teksBilPilihan').textContent = bilPilihan;
+            document.getElementById('teksBilSemua').textContent = dataPenggunaGlobal.length;
+
+            // Reset borang modal pukal
+            document.getElementById('pukalStatus').value = "";
+            document.getElementById('pukalSesi').value = "";
+            document.getElementById('pukalTahun').value = "";
+
+            const radioPilihan = document.querySelector('input[name="skopPukal"][value="PILIHAN"]');
+            const radioSemua = document.querySelector('input[name="skopPukal"][value="SEMUA"]');
+            if (bilPilihan === 0 && radioSemua) {
+                radioSemua.checked = true;
+            } else if (radioPilihan) {
+                radioPilihan.checked = true;
+            }
+
+            document.getElementById('modalKemaskiniPukal').classList.remove('hidden');
+        }
+
+        function tutupModalPukal() {
+            document.getElementById('modalKemaskiniPukal').classList.add('hidden');
+        }
+
+        function simpanKemaskiniPukal(e) {
+            e.preventDefault();
+            if (!isApprover) return alert("🔒 Anda tidak mempunyai kebenaran.");
+
+            const skop = document.querySelector('input[name="skopPukal"]:checked').value;
+            const statusBaru = document.getElementById('pukalStatus').value.trim().toUpperCase();
+            const sesiBaru = document.getElementById('pukalSesi').value.trim().toUpperCase();
+            const tahunBaru = document.getElementById('pukalTahun').value.trim();
+
+            if (!statusBaru && !sesiBaru && !tahunBaru) {
+                return alert("⚠️ Sila isi sekurang-kurangnya satu medan (Status, Sesi, atau Tahun) untuk dikemaskini.");
+            }
+
+            const senaraiIC = (skop === "PILIHAN") ? Array.from(rekodDipilihPukal) : [];
+            if (skop === "PILIHAN" && senaraiIC.length === 0) {
+                return alert("⚠️ Tiada rekod dipilih. Sila tandakan kotak semak pada jadual terlebih dahulu atau pilih 'Semua rekod'.");
+            }
+
+            const ringkasanPerubahan = [];
+            if (statusBaru) ringkasanPerubahan.push(`Status: ${statusBaru}`);
+            if (sesiBaru) ringkasanPerubahan.push(`Sesi: ${sesiBaru}`);
+            if (tahunBaru) ringkasanPerubahan.push(`Tahun: ${tahunBaru}`);
+
+            const labelSkop = skop === "SEMUA" ? `SEMUA REKOD (${dataPenggunaGlobal.length} pengguna)` : `${senaraiIC.length} REKOD DIPILIH`;
+            if (!confirm(`Adakah anda pasti mahu mengemaskini ${labelSkop}?\n\nPerubahan:\n- ${ringkasanPerubahan.join("\n- ")}`)) {
+                return;
+            }
+
+            const btn = document.getElementById('btnSimpanPukal');
+            const teksAsal = btn.innerText;
+            btn.disabled = true;
+            btn.innerText = "⏳ Memproses...";
+
+            const payload = {
+                action: "kemaskiniPukalPengguna",
+                SKOP: skop,
+                SENARAI_IC: senaraiIC,
+                STATUS: statusBaru,
+                SESI: sesiBaru,
+                TAHUN: tahunBaru,
+                LOGIN_ROLE: userPerananRaw
+            };
+
+            const msgBox = document.getElementById('mesejDashboard');
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "BERJAYA") {
+                    msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200';
+                    msgBox.innerText = "✅ " + data.mesej;
+                    msgBox.classList.remove('hidden');
+                    if (skop === "PILIHAN") {
+                        rekodDipilihPukal.clear();
+                        kemaskiniBadgePukal();
+                    }
+                    tutupModalPukal();
+                    muatSenaraiPenyelaras();
+                } else {
+                    alert("❌ Ralat: " + data.mesej);
+                }
+            })
+            .catch(() => alert("⚠️ Gagal menghubungi pelayan."))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = teksAsal;
+                setTimeout(() => msgBox.classList.add('hidden'), 6000);
+            });
+        }
+        // --- TAMAT FUNGSI PILIHAN PUKAL ---
 
         function paparJadualPaginasi() {
             const tbody = document.getElementById('isiJadual');
@@ -532,119 +904,162 @@
             tbody.innerHTML = "";
 
             if (dataDitapis.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-gray-500 font-medium">Tiada pengguna dijumpai.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="10" class="p-10 text-center text-slate-500 font-medium">Tiada pengguna dijumpai.</td></tr>`;
                 navBar.classList.add('hidden');
+                segerakStatusCheckboxHeader();
                 return;
             }
 
-            // 🌟 PENAMBAHBAIKAN BARU: Susun (Sort) dataDitapis mengikut TAHUN (Terkini) dan SESI (Terkini)
+            // Susun rekod mengikut keutamaan Status (Menunggu Pengesahan -> AKTIF -> TIDAK AKTIF),
+            // kemudian Jabatan (A-Z), Tahun (terkini), Sesi (terkini), dan Nama (A-Z)
+            const getKeutamaanStatus = (status) => {
+                const s = String(status || "MENUNGGU PENGESAHAN").trim().toUpperCase();
+                if (s === "MENUNGGU PENGESAHAN") return 1;
+                if (["AKTIF", "SAH", "DISAHKAN"].includes(s)) return 2;
+                if (s === "TIDAK AKTIF") return 3;
+                return 4;
+            };
+
             dataDitapis.sort((a, b) => {
+                const prioA = getKeutamaanStatus(a.status);
+                const prioB = getKeutamaanStatus(b.status);
+                if (prioA !== prioB) return prioA - prioB;
+
+                const jabA = singkatkanJabatan(a.jabatan || "");
+                const jabB = singkatkanJabatan(b.jabatan || "");
+                if (jabA !== jabB) return jabA.localeCompare(jabB, 'ms');
+
                 const tahunA = parseInt(a.tahun) || 0;
                 const tahunB = parseInt(b.tahun) || 0;
+                if (tahunB !== tahunA) return tahunB - tahunA;
+
                 const sesiA = parseInt(a.sesi) || 0;
                 const sesiB = parseInt(b.sesi) || 0;
+                if (sesiB !== sesiA) return sesiB - sesiA;
 
-                if (tahunB !== tahunA) return tahunB - tahunA; 
-                else return sesiB - sesiA;   
+                const namaA = String(a.nama || "").trim().toUpperCase();
+                const namaB = String(b.nama || "").trim().toUpperCase();
+                return namaA.localeCompare(namaB, 'ms');
             });
 
             const jumlahMukaSurat = Math.ceil(dataDitapis.length / rekodPerMukaSurat);
             const indexMula = (mukaSuratSemasa - 1) * rekodPerMukaSurat;
-            const indexTamat = indexMula + rekodPerMukaSurat;
-            const rekodSemasa = dataDitapis.slice(indexMula, indexTamat);
-
+            const rekodSemasa = dataDitapis.slice(indexMula, indexMula + rekodPerMukaSurat);
             const fragment = document.createDocumentFragment();
 
+            const senaraiUntukJadual = Array.from(new Set(["STAF", ...senaraiPerananDinamik])).sort();
+
             rekodSemasa.forEach((row, index) => {
-                const statusCaps = (row.status || "MENUNGGU").toUpperCase();
-                let badgeStatus = `<span class="bg-orange-100 text-orange-800 border border-orange-300 px-2 py-1 rounded text-[11px] font-bold whitespace-nowrap">⏳ ${statusCaps}</span>`;
-                
+                const statusCaps = (row.status || "MENUNGGU PENGESAHAN").toUpperCase();
+                let badgeStatus = `<span class="bg-orange-100 text-orange-800 border border-orange-300 px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">⏳ ${escapeHtml(statusCaps)}</span>`;
                 if (["SAH", "DISAHKAN", "AKTIF"].includes(statusCaps)) {
-                    badgeStatus = `<span class="bg-green-100 text-green-800 border border-green-300 px-2 py-1 rounded text-[11px] font-bold whitespace-nowrap">✅ AKTIF</span>`;
+                    badgeStatus = `<span class="bg-emerald-100 text-emerald-800 border border-emerald-300 px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">✅ ${escapeHtml(statusCaps)}</span>`;
+                } else if (statusCaps === "TIDAK AKTIF") {
+                    badgeStatus = `<span class="bg-red-100 text-red-800 border border-red-300 px-2.5 py-1 rounded-full text-[10px] font-bold whitespace-nowrap">⛔ TIDAK AKTIF</span>`;
                 }
 
-                let strBahagian = row.bahagian || "-";
-                let strSesi = row.sesi || "-";
-                let strTahun = row.tahun || "-";
-                let strNoHp = row.no_hp || "-"; 
+                const strBahagian = row.bahagian || "-";
+                const strSesi = row.sesi || "-";
+                const strTahun = row.tahun || "-";
+                const strNoHp = row.no_hp || "-";
+                const barisIC = String(row.ic).trim();
+                const senaraiRoleBaris = pecahPeranan(row.peranan);
+                const isSelf = (userICSemasa !== "" && barisIC === userICSemasa);
+                const rowJabatan = String(row.jabatan || "").toUpperCase();
+                const rowJabatanSingkat = singkatkanJabatan(row.jabatan);
+                const isSameJabatan = (userJabatan !== "" && rowJabatan === userJabatan);
+                const isTargetPenyelaras = senaraiRoleBaris.some(r => senaraiPenyelaras.includes(r));
+                const bolehUbahBaris = isApprover && (!isTargetPenyelaras || isAdminOrKupik);
 
-                let safeBahagian = strBahagian.replace(/'/g, "\\'");
-                let safeNama = (row.nama || "").replace(/'/g, "\\'");
-                let safeSesi = String(strSesi).replace(/'/g, "\\'");
-                let safeTahun = String(strTahun).replace(/'/g, "\\'");
-                let safeNoHp = String(strNoHp).replace(/'/g, "\\'"); 
-                let barisIC = String(row.ic).trim(); 
-                
-                let roleBaris = String(row.peranan || "").toUpperCase().trim();
-                let isSelf = (userICSemasa !== "" && barisIC === userICSemasa);
-                
-                // TAMBAHAN: Semak jika dalam jabatan yang sama (untuk Penyelaras Jabatan/Penyelia)
-                let rowJabatan = String(row.jabatan || "").toUpperCase();
-                let isSameJabatan = (userJabatan !== "" && rowJabatan === userJabatan);
+                const checkedPukal = rekodDipilihPukal.has(barisIC) ? "checked" : "";
+                const tdPilih = isApprover
+                    ? `<td class="p-3 text-center align-top">
+                        <input type="checkbox" value="${escapeHtml(barisIC)}" ${checkedPukal} ${!bolehUbahBaris ? "disabled" : ""} onchange="togglePilihBaris(this, '${escapeHtml(barisIC)}')" class="cb-pilih-baris w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 ${!bolehUbahBaris ? 'cursor-not-allowed opacity-40' : 'cursor-pointer'}">
+                       </td>`
+                    : ``;
 
-                let btnTindakan = `<span class="text-gray-300">-</span>`;
-                
-                // FUNGSI EDIT DENGAN PENGESAHAN NO IC
-                let btnEdit = `<button onclick="sahkanDanBukaModal('${barisIC}', '${safeNama}', '${row.jabatan}', '${safeBahagian}', '${row.peranan}', '${statusCaps}', '${safeSesi}', '${safeTahun}', '${safeNoHp}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2 py-1 rounded font-bold shadow-sm transition text-xs w-full flex items-center justify-center gap-1 mb-1">✏️ Edit</button>`;
+                let tdPerananHTML = "";
+                if (isApprover) {
+                    const pilHTML = senaraiUntukJadual.map((p, pIdx) => {
+                        const checked = senaraiRoleBaris.includes(p) ? "checked" : "";
+                        const inputId = `row_${indexMula + index}_role_${pIdx}`;
+                        const isRestrictedRole = senaraiPenyelaras.includes(p);
+                        const disabled = (!bolehUbahBaris || (isRestrictedRole && !isAdminOrKupik)) ? "disabled" : "";
+                        return `
+                            <div class="inline-flex">
+                                <input type="checkbox" id="${inputId}" name="role_row_${escapeHtml(barisIC)}" value="${escapeHtml(p)}" ${checked} ${disabled} onchange="kawalPilihanPerananBaris(this, '${escapeHtml(barisIC)}')" class="role-pill-input hidden">
+                                <label for="${inputId}" class="role-pill-label ${!disabled ? 'cursor-pointer hover:border-indigo-400' : 'cursor-not-allowed'} inline-flex items-center gap-1 px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 text-[10px] font-semibold transition select-none">
+                                    <span class="role-dot w-2 h-2 rounded-full border border-slate-400 inline-block"></span>
+                                    ${escapeHtml(p)}
+                                </label>
+                            </div>
+                        `;
+                    }).join("");
+                    tdPerananHTML = `<div class="flex flex-wrap gap-1">${pilHTML}</div>`;
+                } else {
+                    tdPerananHTML = senaraiRoleBaris.length > 0
+                        ? `<div class="flex flex-wrap gap-1 justify-center">${senaraiRoleBaris.map(p => `<span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full text-[10px] font-bold">${escapeHtml(p)}</span>`).join("")}</div>`
+                        : `<div class="flex flex-wrap gap-1 justify-center"><span class="bg-indigo-50 text-indigo-700 border border-indigo-200 px-2 py-0.5 rounded-full text-[10px] font-bold">STAF</span></div>`;
+                }
 
-                // KAWALAN PAPARAN BUTANG TINDAKAN
-                if (!userPeranan) {
-                    // Jika tiada peranan (belum log masuk / role kosong), tiada butang akan dipapar
-                    btnTindakan = `<span class="text-gray-300">-</span>`;
-                } else if (isApprover) {
-                    // Role Approver (Admin, Kupik, Inovasi, Penyelidikan)
+                const safeNama = (row.nama || "").replace(/'/g, "\\'");
+                const safeBahagian = strBahagian.replace(/'/g, "\\'");
+                const safeSesi = String(strSesi).replace(/'/g, "\\'");
+                const safeTahun = String(strTahun).replace(/'/g, "\\'");
+                const safeNoHp = String(strNoHp).replace(/'/g, "\\'");
+                const safePeranan = String(row.peranan || "").replace(/'/g, "\\'");
+
+                const btnEdit = bolehUbahBaris || (!isApprover && (isSameJabatan || isSelf))
+                    ? `<button onclick="sahkanDanBukaModal('${barisIC}', '${safeNama}', '${escapeHtml(row.jabatan || "")}', '${safeBahagian}', '${safePeranan}', '${statusCaps}', '${safeSesi}', '${safeTahun}', '${safeNoHp}')" class="bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded-md font-bold shadow-sm transition text-[11px] w-full flex items-center justify-center gap-1">✏️ Edit</button>`
+                    : `<button disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded-md font-bold text-[11px] w-full cursor-not-allowed">🔒 Edit</button>`;
+                let btnTindakan = `<span class="text-slate-300">-</span>`;
+
+                if (isApprover) {
+                    const btnSimpanPeranan = bolehUbahBaris
+                        ? `<button onclick="simpanPerananBaris('${barisIC}', this)" class="bg-indigo-600 hover:bg-indigo-700 text-white px-2.5 py-1 rounded-md font-bold shadow-sm transition text-[11px] w-full flex items-center justify-center gap-1">💾 Simpan</button>`
+                        : `<button disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded-md font-bold text-[11px] w-full cursor-not-allowed">🔒 Simpan</button>`;
                     let btnSahkan = "";
-                    if (!["SAH", "AKTIF", "DISAHKAN"].includes(statusCaps)) {
-                        btnSahkan = `<button onclick="sahkanPengguna('${barisIC}', '${safeNama}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2 py-1 rounded font-bold shadow-sm transition text-xs w-full mb-1">Sahkan</button>`;
+                    if (!["SAH", "AKTIF", "DISAHKAN"].includes(statusCaps) && bolehUbahBaris) {
+                        btnSahkan = `<button onclick="sahkanPengguna('${barisIC}', '${safeNama}')" class="bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-md font-bold shadow-sm transition text-[11px] w-full">✅ Sahkan</button>`;
                     }
-                    
-                    let isAdminRole = (roleBaris === "ADMIN");
-                    let perananLogin = userPeranan;
-                    let isSekatKupik = (perananLogin === "KUPIK") && senaraiPenyelaras.includes(roleBaris);
+
+                    const isAdminRole = senaraiRoleBaris.includes("ADMIN");
+                    const isSekatKupik = userPerananList.includes("KUPIK") && !userPerananList.includes("ADMIN") && isTargetPenyelaras;
 
                     let btnPadam = "";
-                    if (isSelf || isAdminRole || isSekatKupik) {
-                        let tajukKunci = "Tindakan disekat";
-                        if (isSelf) tajukKunci = "Anda tidak boleh memadam akaun sendiri";
-                        else if (isAdminRole) tajukKunci = "Akaun ADMIN tidak boleh dipadam";
-                        else if (isSekatKupik) tajukKunci = "KUPIK tidak mempunyai kuasa memadam rekod ini";
-                        
-                        btnPadam = `<button disabled class="bg-gray-200 text-gray-400 px-2 py-1 rounded font-bold shadow-sm text-xs w-full flex items-center justify-center gap-1 cursor-not-allowed" title="${tajukKunci}">🗑️ Padam</button>`;
+                    if (isSelf || isAdminRole || isSekatKupik || !bolehUbahBaris) {
+                        btnPadam = `<button disabled class="bg-slate-200 text-slate-400 px-2.5 py-1 rounded-md font-bold text-[11px] w-full cursor-not-allowed">🗑️ Padam</button>`;
                     } else {
-                        btnPadam = `<button onclick="padamPengguna('${barisIC}', '${safeNama}')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded font-bold shadow-sm transition text-xs w-full flex items-center justify-center gap-1">🗑️ Padam</button>`;
+                        btnPadam = `<button onclick="padamPengguna('${barisIC}', '${safeNama}')" class="bg-red-500 hover:bg-red-600 text-white px-2.5 py-1 rounded-md font-bold shadow-sm transition text-[11px] w-full flex items-center justify-center gap-1">🗑️ Padam</button>`;
                     }
-                    
-                    btnTindakan = `<div class="flex flex-col gap-1 w-full">${btnSahkan}${btnEdit}${btnPadam}</div>`;
-                } else if (isSameJabatan || isSelf) {
-                    // Role seperti PENYELARAS JABATAN / PENYELIA PROJEK PELAJAR
-                    // Hanya memaparkan butang Edit jika mereka dalam JABATAN yang sama ATAU diri sendiri
+
+                    btnTindakan = `<div class="flex flex-col gap-1 w-full">${btnSimpanPeranan}${btnSahkan}${btnEdit}${btnPadam}</div>`;
+                } else if (userPerananRaw && (isSameJabatan || isSelf)) {
                     btnTindakan = `<div class="flex flex-col gap-1 w-full">${btnEdit}</div>`;
                 }
 
-                // Kawalan Paparan No. HP 
-                let tdNoHP = isApprover ? `<td class="p-3 text-center font-bold text-gray-600 text-xs">${strNoHp}</td>` : ``;
+                const tdNoHP = isApprover ? `<td class="p-3 text-center font-semibold text-slate-600 text-xs whitespace-nowrap">${escapeHtml(strNoHp)}</td>` : ``;
+                const tdTindakan = userPerananRaw ? `<td class="p-3 text-center align-top">${btnTindakan}</td>` : ``;
 
                 const tr = document.createElement('tr');
-                tr.className = "border-b hover:bg-indigo-50 transition";
-                
-                let tdContent = `
-                    <td class="p-3 text-center font-bold text-gray-600">${indexMula + index + 1}</td>
-                    <td class="p-3 font-bold text-gray-800 text-xs uppercase">${row.nama || "-"}</td>
+                tr.className = "hover:bg-indigo-50/40 transition";
+                tr.innerHTML = `
+                    ${tdPilih}
+                    <td class="p-3 text-center font-bold text-slate-500 text-xs align-top">${indexMula + index + 1}</td>
+                    <td class="p-3 font-bold text-slate-800 text-xs uppercase align-top">${escapeHtml(row.nama || "-")}</td>
                     ${tdNoHP}
-                    <td class="p-3 text-center font-bold text-indigo-700 text-xs uppercase">${row.jabatan || "-"}</td>
-                    <td class="p-3 text-center font-semibold text-gray-600 text-[11px] uppercase">${row.peranan || "-"}</td>
-                    <td class="p-3 text-center font-semibold text-gray-500 text-[11px] uppercase">${strBahagian}</td>
-                    <td class="p-3 text-center font-semibold text-gray-600 text-xs">${strSesi}</td>
-                    <td class="p-3 text-center font-semibold text-gray-600 text-xs">${strTahun}</td>
-                    <td class="p-3 text-center">${badgeStatus}</td>
-                    <td class="p-3 text-center">${btnTindakan}</td>
+                    <td class="p-3 text-center font-bold text-indigo-700 text-xs uppercase align-top whitespace-nowrap" title="${escapeHtml(row.jabatan || "-")}">${escapeHtml(rowJabatanSingkat)}</td>
+                    <td class="p-3 align-top">${tdPerananHTML}</td>
+                    <td class="p-3 text-center font-semibold text-slate-500 text-[11px] uppercase align-top">${escapeHtml(strBahagian)}</td>
+                    <td class="p-3 text-center font-semibold text-slate-600 text-xs align-top whitespace-nowrap">S${escapeHtml(strSesi)} / ${escapeHtml(strTahun)}</td>
+                    <td class="p-3 text-center align-top">${badgeStatus}</td>
+                    ${tdTindakan}
                 `;
-
-                tr.innerHTML = tdContent; 
                 fragment.appendChild(tr);
             });
 
             tbody.appendChild(fragment);
+            segerakStatusCheckboxHeader();
 
             if (jumlahMukaSurat > 1) {
                 navBar.classList.remove('hidden');
@@ -656,11 +1071,77 @@
             }
         }
 
-        // ==========================================
-        // FUNGSI KESELAMATAN SEBELUM BUKA MODAL
-        // ==========================================
+        function simpanPerananBaris(ic, btnEl) {
+            if (!isApprover) return alert("🔒 Anda tidak mempunyai kebenaran untuk mengemaskini peranan.");
+
+            const rekod = dataPenggunaGlobal.find(r => String(r.ic).trim() === String(ic).trim());
+            if (!rekod) return alert("❌ Rekod pengguna tidak dijumpai.");
+
+            const perananLama = pecahPeranan(rekod.peranan);
+            const isTargetPenyelaras = perananLama.some(r => senaraiPenyelaras.includes(r));
+
+            let terpilih = Array.from(document.querySelectorAll(`input[name="role_row_${CSS.escape(ic)}"]:checked`))
+                .map(cb => cb.value.trim().toUpperCase());
+
+            if (terpilih.length === 0 || terpilih.includes("STAF")) {
+                terpilih = ["STAF"];
+            }
+
+            const isNewPenyelaras = terpilih.some(r => senaraiPenyelaras.includes(r));
+            if ((isTargetPenyelaras || isNewPenyelaras) && !isAdminOrKupik) {
+                return alert("🔒 Hanya peranan KUPIK dan ADMIN sahaja boleh mengemaskini rekod peranan PENYELARAS INOVASI (C-RIE) atau PENYELARAS PENYELIDIKAN (C-RIE).");
+            }
+
+            const teksAsal = btnEl.innerHTML;
+            btnEl.disabled = true;
+            btnEl.innerHTML = "⏳ Menyimpan...";
+
+            const payload = {
+                action: "kemaskiniPenggunaAdmin",
+                NO_IC: ic,
+                NO_IC_BARU: ic,
+                NAMA: String(rekod.nama || "").toUpperCase(),
+                NO_HP: String(rekod.no_hp || ""),
+                JABATAN: String(rekod.jabatan || ""),
+                BAHAGIAN: String(rekod.bahagian || ""),
+                PERANAN: terpilih.join(", "),
+                STATUS: String(rekod.status || ""),
+                SESI: String(rekod.sesi || ""),
+                TAHUN: String(rekod.tahun || "")
+            };
+
+            const msgBox = document.getElementById('mesejDashboard');
+
+            fetch(SCRIPT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === "BERJAYA") {
+                    msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200';
+                    msgBox.innerText = `✅ Peranan bagi ${rekod.nama} berjaya dikemaskini kepada: ${payload.PERANAN}`;
+                    msgBox.classList.remove('hidden');
+                    muatSenaraiPenyelaras();
+                } else {
+                    alert("❌ Ralat: " + data.mesej);
+                }
+            })
+            .catch(() => alert("⚠️ Gagal menghubungi pelayan."))
+            .finally(() => {
+                btnEl.disabled = false;
+                btnEl.innerHTML = teksAsal;
+                setTimeout(() => msgBox.classList.add('hidden'), 5000);
+            });
+        }
+
         function sahkanDanBukaModal(ic, nama, jabatan, bahagian, peranan, status, sesi, tahun, noHp) {
-            // Jika bukan approver, perlukan No IC sebagai pengesahan
+            const perananList = pecahPeranan(peranan);
+            const isTargetPenyelaras = perananList.some(r => senaraiPenyelaras.includes(r));
+            if (isTargetPenyelaras && !isAdminOrKupik) {
+                return alert("🔒 Hanya peranan KUPIK dan ADMIN sahaja boleh mengemaskini rekod PENYELARAS INOVASI (C-RIE) atau PENYELARAS PENYELIDIKAN (C-RIE).");
+            }
             if (!isApprover) {
                 const kataLaluan = prompt("🔒 Keselamatan: Sila masukkan NO. IC anda sebagai pengesahan identiti:", "");
                 if (kataLaluan !== ic) {
@@ -671,47 +1152,33 @@
             bukaModalKemaskini(ic, nama, jabatan, bahagian, peranan, status, sesi, tahun, noHp);
         }
 
-
-        // ==========================================
-        // DIPERBAIKI: BUKA MODAL (Dengan Kawalan Akses Disable Input)
-        // ==========================================
         function bukaModalKemaskini(ic, nama, jabatan, bahagian, peranan, status, sesi, tahun, noHp) {
             document.getElementById('editIC_Lama').value = ic;
             document.getElementById('editIC_Baru').value = ic;
             document.getElementById('editNama').value = nama;
-            
-            // Edit no hp dipaparkan ke dalam modal kemas kini
             document.getElementById('editNoHP').value = (noHp === "-" || !noHp) ? "" : noHp; 
-
             document.getElementById('editJabatan').value = jabatan;
-            document.getElementById('editBahagian').value = (bahagian === "-" || !bahagian) ? "" : bahagian; 
-            document.getElementById('editPeranan').value = peranan;
-            
-            // SET DATA STATUS, SESI & TAHUN KE DALAM MODAL
+            document.getElementById('editBahagian').value = (bahagian === "-" || !bahagian) ? "" : bahagian;
             document.getElementById('editStatus').value = status ? status.toUpperCase() : "MENUNGGU PENGESAHAN";
             document.getElementById('editSesi').value = (sesi === "-" || !sesi) ? "" : sesi;
             document.getElementById('editTahun').value = (tahun === "-" || !tahun) ? "" : tahun;
-            
-            // 🌟 KAWALAN AKSES: Lumpuhkan Status, Sesi, dan Tahun untuk pengguna selain Approver
-            if (!isApprover) {
-                document.getElementById('editStatus').disabled = true;
-                document.getElementById('editStatus').classList.add('bg-gray-200', 'cursor-not-allowed');
-                
-                document.getElementById('editSesi').disabled = true;
-                document.getElementById('editSesi').classList.add('bg-gray-200', 'cursor-not-allowed');
-                
-                document.getElementById('editTahun').disabled = true;
-                document.getElementById('editTahun').classList.add('bg-gray-200', 'cursor-not-allowed');
-            } else {
-                document.getElementById('editStatus').disabled = false;
-                document.getElementById('editStatus').classList.remove('bg-gray-200', 'cursor-not-allowed');
-                
-                document.getElementById('editSesi').disabled = false;
-                document.getElementById('editSesi').classList.remove('bg-gray-200', 'cursor-not-allowed');
-                
-                document.getElementById('editTahun').disabled = false;
-                document.getElementById('editTahun').classList.remove('bg-gray-200', 'cursor-not-allowed');
-            }
+
+            renderPilihanPerananModal(peranan);
+
+            const perananList = pecahPeranan(peranan);
+            const isTargetPenyelaras = perananList.some(r => senaraiPenyelaras.includes(r));
+            const bolehEditStatus = isAdminOrKupik || (isApprover && !isTargetPenyelaras);
+
+            document.getElementById('editStatus').disabled = !bolehEditStatus;
+            document.getElementById('editStatus').classList.toggle('bg-gray-200', !bolehEditStatus);
+            document.getElementById('editStatus').classList.toggle('cursor-not-allowed', !bolehEditStatus);
+
+            ['editSesi', 'editTahun'].forEach(id => {
+                const el = document.getElementById(id);
+                el.disabled = !isApprover;
+                el.classList.toggle('bg-gray-200', !isApprover);
+                el.classList.toggle('cursor-not-allowed', !isApprover);
+            });
 
             document.getElementById('modalKemaskini').classList.remove('hidden');
         }
@@ -720,28 +1187,40 @@
             document.getElementById('modalKemaskini').classList.add('hidden'); 
         }
 
-        // ==========================================
-        // DIPERBAIKI: SIMPAN MODAL
-        // ==========================================
         function simpanKemaskini(e) {
             e.preventDefault();
-            
+            const icLama = document.getElementById('editIC_Lama').value;
+            const rekodAsal = dataPenggunaGlobal.find(r => String(r.ic).trim() === String(icLama).trim());
+            const perananLama = rekodAsal ? pecahPeranan(rekodAsal.peranan) : [];
+            const isTargetPenyelaras = perananLama.some(r => senaraiPenyelaras.includes(r));
+
+            let terpilih = Array.from(document.querySelectorAll('input[name="perananEdit"]:checked')).map(cb => cb.value.trim().toUpperCase());
+            if (terpilih.length === 0 || terpilih.includes("STAF")) {
+                terpilih = ["STAF"];
+            }
+
+            const isNewPenyelaras = terpilih.some(r => senaraiPenyelaras.includes(r));
+            const perananBerubah = perananLama.sort().join(",") !== [...terpilih].sort().join(",");
+
+            if ((isTargetPenyelaras || isNewPenyelaras) && !isAdminOrKupik) {
+                return alert("🔒 Hanya peranan KUPIK dan ADMIN sahaja boleh mengemaskini rekod peranan PENYELARAS INOVASI (C-RIE) atau PENYELARAS PENYELIDIKAN (C-RIE).");
+            }
+
             const btn = document.getElementById('btnSimpanKemaskini');
             btn.disabled = true; 
             btn.innerText = "⏳ Menyimpan...";
 
+            const statusDipilih = document.getElementById('editStatus').disabled ? "" : document.getElementById('editStatus').value;
             const payload = {
                 action: "kemaskiniPenggunaAdmin",
-                NO_IC: document.getElementById('editIC_Lama').value,
+                NO_IC: icLama,
                 NO_IC_BARU: document.getElementById('editIC_Baru').value.trim(), 
                 NAMA: document.getElementById('editNama').value.trim().toUpperCase(), 
                 NO_HP: document.getElementById('editNoHP').value.trim(),      
                 JABATAN: document.getElementById('editJabatan').value, 
-                PERANAN: document.getElementById('editPeranan').value, 
+                PERANAN: terpilih.join(", "), 
                 BAHAGIAN: document.getElementById('editBahagian').value, 
-                
-                // 🌟 Pastikan jika input disabled (pengguna biasa), ia menghantar rentetan kosong ("")
-                STATUS: document.getElementById('editStatus').disabled ? "" : document.getElementById('editStatus').value,          
+                STATUS: (perananBerubah && !isAdminOrKupik) ? String(rekodAsal?.status || "") : statusDipilih,
                 SESI: document.getElementById('editSesi').disabled ? "" : document.getElementById('editSesi').value.trim(),       
                 TAHUN: document.getElementById('editTahun').disabled ? "" : document.getElementById('editTahun').value.trim()      
             };
@@ -753,108 +1232,73 @@
             })
             .then(res => res.json())
             .then(data => {
-                if(data.status === "BERJAYA") {
-                    alert("✅ Maklumat Profil berjaya dikemaskini!");
+                if (data.status === "BERJAYA") {
+                    alert(`✅ Maklumat Profil berjaya dikemaskini! (Peranan: ${payload.PERANAN})`);
                     tutupModal(); 
                     muatSenaraiPenyelaras(); 
                 } else { 
                     alert("❌ Ralat: " + data.mesej); 
                 }
             })
-            .catch(err => { 
-                console.error("Ralat Fetch:", err);
-                alert("⚠️ Gagal menghubungi server. Sila semak sambungan internet anda."); 
-            })
+            .catch(() => alert("⚠️ Gagal menghubungi server."))
             .finally(() => { 
                 btn.disabled = false; 
                 btn.innerText = "Simpan"; 
             });
         }
 
-        // MUAT TURUN CSV (Diubah suai untuk include SESI, TAHUN, NO_HP dan Format Anti-Pecah)
         function muatTurunCSV() {
             if (dataDitapis.length === 0) return alert("Tiada data untuk dimuat turun.");
 
-            // PENAMBAHBAIKAN: \uFEFF ialah BOM UTF-8 supaya Excel dapat baca aksara khas dengan betul
             let csvContent = "data:text/csv;charset=utf-8,\uFEFF"; 
             csvContent += "BIL,NAMA,NO_HP,NO_IC,JABATAN,PERANAN,BAHAGIAN,SESI,TAHUN,STATUS\r\n";
-            
-            // PENAMBAHBAIKAN: Fungsi format teks untuk memastikan struktur koma dalam CSV tidak rosak
-            const formatCSV = (text) => {
-                let str = String(text || "");
-                str = str.replace(/"/g, '""'); // Ganti 1 quote dengan 2 quote (Standard format CSV)
-                return `"${str}"`;
-            };
+            const formatCSV = (text) => `"${String(text || "").replace(/"/g, '""')}"`;
 
             dataDitapis.forEach((row, index) => {
-                let bil = index + 1;
-                let nama = formatCSV(row.nama);
-                let noHp = formatCSV(row.no_hp); // TAMBAH: No HP diproses
-                let ic = `="${row.ic || ""}"`; 
-                let jab = formatCSV(row.jabatan);
-                let per = formatCSV(row.peranan);
-                let bah = formatCSV(row.bahagian);
-                let sesi = formatCSV(row.sesi);
-                let tahun = formatCSV(row.tahun);
-                let stat = formatCSV(row.status);
-                
-                csvContent += `${bil},${nama},${noHp},${ic},${jab},${per},${bah},${sesi},${tahun},${stat}\r\n`;
+                csvContent += `${index + 1},${formatCSV(row.nama)},${formatCSV(row.no_hp)},="${row.ic || ""}",${formatCSV(row.jabatan)},${formatCSV(row.peranan)},${formatCSV(row.bahagian)},${formatCSV(row.sesi)},${formatCSV(row.tahun)},${formatCSV(row.status)}\r\n`;
             });
 
-            const encodedUri = encodeURI(csvContent);
             const link = document.createElement("a");
-            link.setAttribute("href", encodedUri);
+            link.setAttribute("href", encodeURI(csvContent));
             link.setAttribute("download", "Data_Pengguna_Sistem.csv");
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
         }
 
-        // SAHKAN PENGGUNA
         function sahkanPengguna(noIC, nama) {
-            if(!confirm(`Adakah anda pasti mahu SAHKAN pengguna ini?\n\nNama: ${nama}`)) return;
-            
+            if (!isApprover) return alert("🔒 Anda tidak mempunyai kebenaran untuk mengesahkan pengguna.");
+            if (!confirm(`Adakah anda pasti mahu SAHKAN pengguna ini?\n\nNama: ${nama}`)) return;
             const msgBox = document.getElementById('mesejDashboard');
-            // Ambil peranan login semasa untuk dihantar ke server
-            const roleLoginSemasa = sessionStorage.getItem("peranan") || ""; 
-
-            msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-blue-100 text-blue-800 border-blue-200';
+            msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-blue-100 text-blue-800 border-blue-200';
             msgBox.innerText = '⏳ Sedang memproses pengesahan...'; 
             msgBox.classList.remove('hidden');
 
             fetch(SCRIPT_URL, { 
                 method: 'POST', 
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body: JSON.stringify({ 
-                    action: "sahkanPengguna", 
-                    NO_IC: noIC,
-                    LOGIN_ROLE: roleLoginSemasa 
-                }) 
+                body: JSON.stringify({ action: "sahkanPengguna", NO_IC: noIC, LOGIN_ROLE: userPerananRaw }) 
             })
             .then(res => res.json()).then(data => {
-                if(data.status === "BERJAYA") {
-                    msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200';
-                    msgBox.innerText = "✅ " + data.mesej; 
-                    muatSenaraiPenyelaras();
-                } else {
-                    msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
-                    msgBox.innerText = "❌ Ralat: " + data.mesej;
-                }
+                msgBox.className = data.status === "BERJAYA"
+                    ? 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200'
+                    : 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
+                msgBox.innerText = (data.status === "BERJAYA" ? "✅ " : "❌ Ralat: ") + data.mesej;
+                if (data.status === "BERJAYA") muatSenaraiPenyelaras();
                 setTimeout(() => msgBox.classList.add('hidden'), 5000);
-            }).catch(err => {
-                msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
+            }).catch(() => {
+                msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
                 msgBox.innerText = "⚠️ Gagal menghubungi server."; 
-                msgBox.classList.remove('hidden');
             });
         }
 
-        // PADAM PENGGUNA
         function padamPengguna(ic, nama) {
-            if(!confirm(`⚠️ Adakah anda pasti mahu memadam pengguna ini secara kekal?\n\nNama: ${nama}`)) return;
-            
+            if (!isApprover) return alert("🔒 Anda tidak mempunyai kebenaran untuk memadam pengguna.");
+            if (!confirm(`⚠️ Adakah anda pasti mahu memadam pengguna ini secara kekal?\n\nNama: ${nama}`)) return;
             const msgBox = document.getElementById('mesejDashboard');
-            msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-blue-100 text-blue-800 border-blue-200';
-            msgBox.innerText = '⏳ Sedang memadam pengguna...'; msgBox.classList.remove('hidden');
+            msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-blue-100 text-blue-800 border-blue-200';
+            msgBox.innerText = '⏳ Sedang memadam pengguna...';
+            msgBox.classList.remove('hidden');
 
             fetch(SCRIPT_URL, { 
                 method: 'POST', 
@@ -862,18 +1306,15 @@
                 body: JSON.stringify({ action: "padamPenggunaAdmin", NO_IC: ic }) 
             })
             .then(res => res.json()).then(data => {
-                if(data.status === "BERJAYA") {
-                    msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200';
-                    msgBox.innerText = "✅ " + data.mesej; 
-                    muatSenaraiPenyelaras();
-                } else {
-                    msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
-                    msgBox.innerText = "❌ Ralat: " + data.mesej;
-                }
+                msgBox.className = data.status === "BERJAYA"
+                    ? 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-green-100 text-green-800 border-green-200'
+                    : 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
+                msgBox.innerText = (data.status === "BERJAYA" ? "✅ " : "❌ Ralat: ") + data.mesej;
+                if (data.status === "BERJAYA") muatSenaraiPenyelaras();
                 setTimeout(() => msgBox.classList.add('hidden'), 5000);
-            }).catch(err => {
-                msgBox.className = 'mb-4 p-4 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
-                msgBox.innerText = "⚠️ Gagal menghubungi server."; msgBox.classList.remove('hidden');
+            }).catch(() => {
+                msgBox.className = 'mb-4 p-3.5 rounded-xl text-center text-sm font-bold shadow-sm border bg-red-100 text-red-800 border-red-200';
+                msgBox.innerText = "⚠️ Gagal menghubungi server.";
             });
         }
     </script>
